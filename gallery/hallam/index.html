@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hallam, piano tuning at home</title>
+<link rel="icon" href="art/kit.webp"><link rel="stylesheet" href="../engine/page.css"><style>
+@font-face{font-family:"league-gothic";src:url(fonts/league-gothic-latin-wdth-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"schibsted-grotesk";src:url(fonts/schibsted-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
+:root{--cp-display:"league-gothic",sans-serif;--cp-body:"schibsted-grotesk",sans-serif;--cp-ground:#f08a63;--cp-ink:#330714;--cp-accent:#330714}
+.cp-headline{left:0;top:0;width:100%;height:100%;pointer-events:none;text-transform:uppercase}
+.cp-headline span{position:absolute;top:calc(46*var(--u));font-size:calc(790*var(--u));line-height:1;white-space:nowrap}
+.cp-headline .a{right:calc(1110*var(--u))}.cp-headline .b{left:calc(806*var(--u))}
+.cp-headline i{font-style:normal}
+.cp-line{--x:64;--y:792;max-width:15em}
+@media (max-aspect-ratio:1/1){.cp-headline span{font-size:calc(360*var(--u))}.cp-headline .a{top:calc(41*var(--u));right:calc(219*var(--u))}
+.cp-headline .b{left:0;top:calc(323*var(--u));width:100%;height:1em}.b i{position:absolute}.b i:first-child{right:calc(157*var(--u))}.b i:last-child{left:calc(252*var(--u))}
+.cp-line{--x:24;--y:664;max-width:10.5em}.cp-action{display:block;margin-top:.3em}}
+</style></head><body><main class="cp">
+<picture><source media="(max-aspect-ratio:1/1)" srcset="art/art-tall.webp"><img class="cp-art" src="art/art-wide.webp" alt="A tall steel tuning fork standing in for the letter U"></picture>
+<header class="cp-top"><a class="cp-brand" href="#">Hallam</a><nav class="cp-nav" id="nav"><a href="#" aria-current="page">Tuning</a><a href="#">Repairs</a><a href="#">Prices</a></nav><button class="cp-menu" aria-expanded="false" aria-controls="nav">Menu</button></header>
+<div class="cp-stage"><h1 class="at cp-headline" aria-label="Tune"><span class="a">T</span><span class="b"><i>n</i><i>e</i></span></h1><p class="at cp-line">We come to your piano, wherever it stands. <a class="cp-action" href="#">Book a visit</a></p></div>
+</main><script>const t=document.querySelector(".cp-top"),b=t.querySelector(".cp-menu");b.onclick=()=>b.setAttribute("aria-expanded",t.classList.toggle("open"))</script></body></html>

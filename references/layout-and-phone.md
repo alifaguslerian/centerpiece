@@ -1,0 +1,81 @@
+# Layout, and the phone version
+
+## One unit for everything
+
+The picture and the words share a coordinate system, so they stay together on every screen.
+
+| | Wide | Tall |
+| --- | --- | --- |
+| **Safe area:** visible on every screen of that shape | 1600 × 900 | 390 × 844 |
+| **Bleed:** painted, but seen only on screens of another shape | 2100 × 1200 | 640 × 960 |
+| Used when | the window is wider than it is tall | the window is square or taller |
+
+- `(0, 0)` is the top-left corner of the **safe area**, in `scene.js` and in CSS. The bleed has negative coordinates.
+- In CSS, `--u` is one page pixel. `calc(300*var(--u))` is 300 page pixels at any window size.
+- `.cp-stage` is the safe area. Put everything fused to the object in it. `class="at"` with `--x` and `--y` places an element.
+- `.cp-top` holds the brand and nav and follows the window's edges instead. So can a sentence that is not fused to the object, positioned with `var(--edge)`.
+- **Read positions off the screenshots.** `shots/wide.png` is 1600 × 900, so one image pixel is one page pixel. `shots/phone.png` is twice the size, so halve its numbers. Use this to line a letter up with the object: capitals usually start a little below the `top` you set, and fill about 70% of the font size.
+- Font sizes in `.cp-headline` come from `--size`, in page pixels. Small text has a floor of 16 px, so on small windows it takes up relatively more room. Leave space under it.
+
+**Keep the object's important parts and all the words inside the safe area.** Always paint the background, the ground and anything that leaves the screen right out into the bleed. `stage.fill()` covers it. For your own shapes, use `stage.origin` (width of the bleed on each side) and `stage.bleed` (full size).
+
+## scene.js
+
+```js
+export const layers = {
+  art: {                                   // drawn twice: art-wide.webp and art-tall.webp
+    views: { wide: { at: [942, 454], unit: 223 }, tall: { at: [206, 404], unit: 128 } },
+    draw(stage, place, view) { … },
+  },
+  kit: { size: [256, 256], draw: (stage) => … },   // the object alone, transparent, one file
+};
+```
+
+- `views` holds only **where and how big**. The object's shape is defined once, above. This is what makes the phone version cheap.
+- A layer with `size` becomes a single transparent image, saved at twice that size. Every page needs `kit`: it is also the favicon.
+- `quality` (default 0.82) and `scale` lower the file size of a very detailed picture. The limits are 300 KB wide and 250 KB tall.
+
+## The phone version is a second composition
+
+Shrinking the wide page cuts off the object or the words. Keep the object and the relation, then compose again for a tall screen.
+
+| Relation | Wide | Phone |
+| --- | --- | --- |
+| Becomes a letter | One line | Two or three lines, so the letters stay huge |
+| Splits | Left and right | Above and below, or a stem at the side |
+| Embraces | One on each side | One above, one below |
+| Curves | One arc | Two arcs, one inside the other |
+| Cropped giant | Leaves through a corner | Leaves through the top or a side, with the words under it |
+| Dark side | Shadow at the left | Light from the upper right, shadow at the bottom |
+| Landscape | Wide horizon | Same word, more sky |
+| Full texture | Words in one fold | Words low, where it is darkest |
+
+Rules that hold for all of them:
+
+- The nav becomes a single Menu button. The starter already does this.
+- The action sits where a thumb reaches, or directly under the sentence.
+- If you move the light for the phone, keep it above the object. Dents lit from below look like bumps.
+- Leave out parts instead of shrinking them: fewer drips, one tree less.
+
+## The seven screens
+
+`render.mjs` photographs all of them and `check.mjs` measures all of them.
+
+| Shot | Size | What tends to go wrong |
+| --- | --- | --- |
+| `wide` | 1600 × 900 | The one you design on |
+| `laptop` | 1366 × 680 | Short, so the nav meets a high headline |
+| `tablet-wide` | 1180 × 820 | Small text reaches its minimum size and grows into the object |
+| `ultrawide` | 2100 × 900 | Unpainted bleed at the sides |
+| `phone` | 390 × 844 | The second one you design on |
+| `phone-short` | 375 × 600 | Text pinned to the bottom meets the headline |
+| `tablet` | 820 × 1180 | Uses the tall picture. Look at the sides |
+
+When two texts collide on only one screen, move the fused text a few page pixels or shorten the line. Do not add a breakpoint for a single device.
+
+## Checklist for the HTML
+
+- One `h1.cp-headline`, one `.cp-line`, one `.cp-action`, up to three nav links.
+- `lang` on `<html>`, and a real `<title>`.
+- `alt` on the picture says what it shows. Leave it empty only when the headline's `aria-label` already covers it.
+- Links go somewhere real, or are listed for the user as placeholders.

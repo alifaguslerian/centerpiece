@@ -1,6 +1,6 @@
 {
   "name": "centerpiece",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "One page. One object. Drawn in code.",
@@ -8,7 +8,9 @@
   "scripts": {
     "render": "node scripts/render.mjs",
     "check": "node scripts/check.mjs",
-    "export": "node scripts/export.mjs"
+    "export": "node scripts/export.mjs",
+    "preview": "node scripts/preview.mjs",
+    "recipes": "node scripts/recipes.mjs"
   },
   "dependencies": {
     "playwright": "^1.50.0"

@@ -1,0 +1,71 @@
+# How the words and the object need each other
+
+Choose the relation before you draw. It decides the camera, the empty space and the length of the headline.
+
+## The catalogue
+
+| Relation | How it works | Gallery | Watch out for |
+| --- | --- | --- | --- |
+| **Becomes a letter** | The object replaces a letter it already looks like | bolong, hallam | The word must still read. Give the `h1` an `aria-label` |
+| **The words are the object** | The letters are made of the material: tubes, thread, smoke | warung-malam, tenun | Keep the real `h1` in the HTML with class `cp-drawn` |
+| **Part of the material** | The words are buried in the object or lit by it | kawah | The words need the strongest contrast on the page |
+| **Becomes the page** | The screen itself is the object: a stamp, a ticket, a label | sahabat-pena | Leave a margin so its edge is visible |
+| **Splits** | The object stands between two words | gelato-nona, tungku | Never cover a letter. Use the narrowest part of the object as the gap |
+| **Frames** | The words sit in a hollow | akik | The hollow must be calm and even |
+| **Embraces** | Two parts hold the words from both sides | kolam | Two short words at most |
+| **Shelters** | The object is a roof and the words stand under it | rimba | The words take the light of the place they stand in |
+| **Hangs over** | Something reaches down and fades where the words begin | palung | Fade it out before the letters |
+| **Stands on the words** | The headline is the ground, or the ground just left | layang | One long line works better than two |
+| **Curves** | The words follow the outline | mentari | About 25 letters at most. Generous letter size |
+| **Divides the world** | A natural edge cuts the sentence, and the meaning, in two | kutub | Both halves must mean something different |
+| **Dark side** | The words lie on the unlit part of the object | purnama | Measure contrast where the light begins |
+| **Cropped giant** | The object is so big that it leaves the screen, and the words answer from the opposite corner | peras, seduh, lantai-dua | What remains must still be recognisable |
+| **Enters from the edge** | The object grows or drips in from outside | lebah-rimba, merak | The nav must stay readable on top of it |
+| **Landscape** | One word as wide as the horizon | kafilah | Only for four to six letters |
+| **Full texture** | The material fills the screen, and the words lie in its darkest fold | kakao-kita, rintik | Darken that area in the drawing, not with a box |
+
+Text beside the object is what is left when none of these fit. If you end up there, write in `PLAN.md` why every other relation failed.
+
+New relations are welcome. The test is the same: move the object, and the words should look lost.
+
+## Which one suits which object
+
+- **Round:** becomes a letter, curves, cropped giant, frames
+- **Tall and narrow:** splits, shelters, hangs over
+- **Wide and low:** stands on the words, landscape, divides the world
+- **No outline, only material:** full texture, part of the material, the words are the object
+- **Flat, made of paper or cloth:** becomes the page, the words are the object
+
+## The markup for each
+
+Everything fused to the object goes inside `.cp-stage` and is placed in page pixels, so it scales with the picture. `layout-and-phone.md` explains the units.
+
+**One block at a point.** Most relations need only this.
+
+```html
+<div class="cp-stage"><div class="at words"><h1 class="cp-headline">Two<br>words</h1><p class="cp-line">…</p></div></div>
+```
+
+**Two words with the object between them.** Pin each word to its own side of the gap, so a longer word grows outward and never into the object.
+
+```css
+.cp-headline{left:0;top:0;width:100%;height:100%;pointer-events:none}
+.cp-headline span{position:absolute;top:calc(478*var(--u));font-size:calc(100*var(--u));white-space:nowrap}
+.cp-headline .a{right:calc(966*var(--u))}  /* ends 966 px from the right edge of the stage */
+.cp-headline .b{left:calc(966*var(--u))}
+```
+
+**An object as a letter.** Draw it as its own layer with a `size`, then set it in the line like a character.
+
+```html
+<h1 class="at cp-headline" aria-label="Bolong"><span>B<img src="art/pink.webp" alt=""></span>…</h1>
+```
+```css
+.cp-headline img{width:.7em;height:.7em;vertical-align:-.115em}
+```
+
+**Along a curve.** Use SVG text, with one `svg` for wide and one for tall. See `gallery/mentari/index.html`.
+
+**Letters drawn into the picture.** In `scene.js`, load the font with `await stage.font(...)`, call `stage.keepInside(...)` so nothing is cut off, and draw. In the HTML, write `<h1 class="cp-headline cp-drawn">` with the same words. People who cannot see the picture, and search engines, read that one. `check.mjs` cannot see drawn letters, so judge their contrast yourself.
+
+**An object in front of the words.** Draw it as a second layer on a transparent background and place that image after the text in `.cp-stage`. Cover at most a sliver of one letter.

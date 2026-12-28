@@ -2,84 +2,64 @@
 
 **One page. One object. Drawn in code.**
 
-A page made of one big thing, with the words built around it. No cards, no boxes, no divider lines. Every object below is drawn by code. There are no photos, no stock images and no image generator.
+A skill that teaches AI coding agents to build a landing page around one big thing, with the words built into it. No cards, no boxes, no divider lines. The object is drawn by code: no photos, no stock images, no image generator.
 
-![Twenty-three home pages, each built around one large object](docs/gallery.webp)
+![Twenty-four home pages, each built around one large object](docs/gallery.webp)
 
-Every page has a second composition for phones, not a squeezed copy of the wide one.
+## Install
+
+```sh
+npx skills add <owner>/centerpiece
+```
+
+This works with Claude Code, Codex, Cursor and the other agents that the [skills CLI](https://github.com/vercel-labs/skills) supports. To install by hand for Claude Code:
+
+```sh
+git clone https://github.com/<owner>/centerpiece ~/.claude/skills/centerpiece
+```
+
+You need Node 20 or newer. The first time it runs, your agent installs Playwright and its Chromium.
+
+## Use
+
+Ask for a page in your own words.
+
+> Make a landing page for a piano tuner who visits people at home.
+
+> My site looks like every other AI-made site. Fix the home page.
+
+> Home page for a shop that sells second-hand cameras. In French, please.
+
+The agent writes down five candidate objects and picks one. It decides how the words and the object need each other, then draws, looks at the result, fixes the worst part and measures the rest. You get plain HTML, CSS and images. Visitors never run the drawing code.
+
+Its choices are in a file called `PLAN.md`, so you can disagree before the drawing starts. Say so if you want to approve the plan first.
+
+## Phones get their own composition
+
+Same object, same idea, composed again for a tall screen.
 
 ![Seven of the same pages on a phone](docs/phone.webp)
 
-## Status
+## When not to use it
 
-Centerpiece is becoming a skill for AI coding agents. The drawing engine, the scripts and the 23 example pages work today. The instructions that teach an agent to do this alone (`SKILL.md`) are **not written yet**, so you cannot install it as a skill for now.
+Dashboards, tables, long forms, catalogues and checkouts. People come to those to finish something, and a giant object is in the way. Use Centerpiece for the front door and let the pages behind it borrow its colours and type. The export includes a small kit for that.
 
-## Try it
+It also will not draw real people, characters someone owns or other companies' logos.
 
-You need Node 20 or newer.
+## How far it has been tested
 
-```sh
-npm install
-npx playwright install chromium
-
-node scripts/render.mjs gallery/bolong     # draw the object, then photograph the page
-node scripts/check.mjs gallery/bolong      # measure everything that can be measured
-```
-
-The photographs land in `gallery/bolong/shots/`.
-
-## Make a page
-
-1. Copy the empty page and fill in its `PLAN.md`: the product, five candidate objects, and how the words need the object.
-
-   ```sh
-   cp -r assets/starter gallery/my-page
-   ```
-
-2. Fetch a font. The script saves the file with its licence and prints an `@font-face` line. Paste that line into `index.html`, then put the font's name in `--cp-display` or `--cp-body`.
-
-   ```sh
-   node scripts/font.mjs gallery/my-page fredoka
-   ```
-
-3. Draw the object in `scene.js`, once for wide screens and once for phones. Put the words in `index.html`: a headline, one sentence, one action.
-
-4. Render, look at the picture, fix the worst thing, repeat. Drop `--draft` for the final size.
-
-   ```sh
-   node scripts/render.mjs gallery/my-page --draft
-   ```
-
-5. Check it, then export it.
-
-   ```sh
-   node scripts/check.mjs gallery/my-page
-   node scripts/export.mjs gallery/my-page --out site
-   ```
-
-The exported folder is plain HTML, CSS and images. Visitors never run the drawing code.
-
-## What the checker measures
-
-`check.mjs` opens the page at seven screen sizes and fails it when:
-
-- text has too little contrast against the picture behind it, measured at the letters themselves
-- text overlaps other text, leaves the screen or gets too small
-- the headline is over five words, the sentence over twelve or the action over three
-- the picture is too heavy, or a border or a box has crept in
-- a font is missing its licence
-
-A pass means nothing is broken. Whether the page is any good is still for your eyes.
+The first 23 pages were made while the skill was being developed. The last one, [Hallam](gallery/hallam), was made by following the finished instructions from an installed copy, but by the same AI that wrote them. Tests with agents that have never seen the project have not been done yet.
 
 ## Gallery
 
-The brands are invented and the words are Indonesian. Each folder has the plan, the drawing code and the finished art.
+The businesses are invented, and most of the words are Indonesian. Each folder has a preview, the plan, the drawing code and the finished art.
 
 | Page | Object | How it is drawn |
 | --- | --- | --- |
 | [Akik](gallery/akik) | A slice of green agate with a pale crystal hollow | Surface |
 | [Bolong](gallery/bolong) | Iced doughnuts from slightly above, one pink and one cocoa | Solid |
 | [Gelato Nona](gallery/gelato-nona) | A cone with pistachio on strawberry | Solid |
+| [Hallam](gallery/hallam) | A steel tuning fork, seen straight on, taller than the screen | Solid |
 | [Kafilah](gallery/kafilah) | Dunes at sunset | Solid |
 | [Kakao Kita](gallery/kakao-kita) | Melted chocolate, mid-swirl, filling the whole screen | Surface |
 | [Kawah](gallery/kawah) | A volcano cut open | Surface |
@@ -105,14 +85,29 @@ The brands are invented and the words are Indonesian. Each folder has the plan, 
 
 | Folder | What it does |
 | --- | --- |
+| `SKILL.md` | What the agent reads first: seven rules and eight steps |
+| `references/` | How to choose, compose, colour and draw, read one at a time |
 | `engine/` | Solids, clear liquids, materials, light and strand drawing |
 | `scripts/` | Render, check, fetch a font, export |
-| `assets/starter/` | The empty page you copy to begin |
-| `gallery/` | The 23 examples |
+| `assets/starter/` | The empty page every new one begins with |
+| `gallery/` | The 24 examples |
 
-## When not to use it
+## Without an agent
 
-Dashboards, tables, long forms and checkouts. People come to those to finish something, and a giant object is in the way. Use Centerpiece for the front door, then let the pages behind it borrow its colours and type. `export.mjs` writes a small kit for that.
+Everything also works by hand. `references/layout-and-phone.md` explains the coordinates.
+
+```sh
+npm install && npx playwright install chromium
+cp -r assets/starter my-page
+node scripts/font.mjs my-page fredoka        # prints an @font-face line to paste into index.html
+node scripts/render.mjs my-page --draft      # draws, then photographs seven screen sizes
+node scripts/check.mjs my-page               # contrast, overlaps, fonts, file size, copy length
+node scripts/export.mjs my-page --out site   # plain files, ready to host
+```
+
+A pass from `check.mjs` means nothing is broken. Whether the page is any good is still for your eyes.
+
+If you change the engine or a drawing recipe, run `node scripts/recipes.mjs`. It draws every recipe straight from the documentation.
 
 ## Licence
 

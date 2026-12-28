@@ -15,18 +15,20 @@ const measure = () => {
   const words = (s) => s.trim().split(/\s+/).filter(Boolean).length, name = (e) => (e.getAttribute('aria-label') || e.innerText || '').replace(/\s+/g, ' ').trim();
   const kind = (e) => e?.getAttribute('class').split(' ').find((c) => /^cp-/.test(c)) || 'other';
   const out = { texts: [], problems: [], copy: {} };
+  const pen = document.createElement('canvas').getContext('2d');
+  const glyphs = (text, s) => { pen.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; return pen.measureText(s.textTransform === 'uppercase' ? text.toUpperCase() : s.textTransform === 'lowercase' ? text.toLowerCase() : text); };
   const walk = document.createTreeWalker(document.querySelector('.cp') || document.body, NodeFilter.SHOW_TEXT); let n;
   while ((n = walk.nextNode())) {
     if (!n.data.trim() || !vis(n.parentElement) || n.parentElement.closest('.cp-drawn,script,style')) continue;
     const s = getComputedStyle(n.parentElement), range = document.createRange(); range.selectNodeContents(n);
     const role = n.parentElement.closest('.cp-headline,.cp-line,.cp-action,.cp-nav,.cp-brand,.cp-menu');
-    // Glyph boxes: a line box is taller than its letters, so shrink it before asking whether two texts collide.
+    // Glyph boxes: a line box is taller than its letters, so measure from the top of the tallest letter to the bottom of the lowest one.
     const svg = n.parentElement.closest('text');
     if (svg) { // Curved text: measure each letter, because the box around an arc covers most of the picture.
       const m = svg.getScreenCTM(), k = Math.hypot(m.a, m.b), rects = []; for (let i = 0; i < svg.getNumberOfChars(); i++) { const c = svg.getExtentOfChar(i), a = (svg.getRotationOfChar(i) * Math.PI) / 180, st = svg.getStartPositionOfChar(i), en = svg.getEndPositionOfChar(i), up = c.height * 0.32, cx = (st.x + en.x) / 2 + Math.sin(a) * up, cy = (st.y + en.y) / 2 - Math.cos(a) * up, r = Math.min(c.width, c.height) * 0.4; rects.push({ x: m.a * (cx - r) + m.e, y: m.d * (cy - r) + m.f, w: 2 * r * k, h: 2 * r * k }); }
       out.texts.push({ text: n.data.trim().slice(0, 40), role: kind(role), color: s.fill, size: parseFloat(s.fontSize) * k, bold: +s.fontWeight >= 700, family: s.fontFamily.split(',')[0].replace(/["']/g, '').trim(), rects }); continue;
     }
-    const size = parseFloat(s.fontSize), rects = [...range.getClientRects()].filter((r) => r.width > 1).map((r) => { const h = Math.min(r.height, size * 0.98), y = r.top + (r.height - h) / 2; return { x: r.left, y, w: r.width, h }; });
+    const size = parseFloat(s.fontSize), g = glyphs(n.data, s), rects = [...range.getClientRects()].filter((r) => r.width > 1).map((r) => { const base = r.top + (r.height * g.fontBoundingBoxAscent) / (g.fontBoundingBoxAscent + g.fontBoundingBoxDescent); return { x: r.left, y: base - g.actualBoundingBoxAscent, w: r.width, h: g.actualBoundingBoxAscent + g.actualBoundingBoxDescent }; });
     out.texts.push({ text: n.data.trim().slice(0, 40), role: kind(role), color: s.webkitTextFillColor || s.color, size, bold: +s.fontWeight >= 700, family: s.fontFamily.split(',')[0].replace(/["']/g, '').trim(), rects });
   }
   const headline = q('.cp-headline'), line = q('.cp-line'), action = q('.cp-action');
