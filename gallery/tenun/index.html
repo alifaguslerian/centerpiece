@@ -1,0 +1,12 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tenun, kain pesanan</title>
+<link rel="icon" href="art/kit.webp"><link rel="stylesheet" href="../engine/page.css"><style>
+@font-face{font-family:"bodoni-moda";src:url(fonts/bodoni-moda-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:"albert-sans";src:url(fonts/albert-sans-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{--cp-display:"bodoni-moda",serif;--cp-body:"albert-sans",sans-serif;--cp-ground:#3a0c16;--cp-ink:#ffeadb;--cp-accent:#ffd98c}
+.cp-brand{color:#f3cd7f;font-weight:500}.cp-top{text-shadow:none}.cp-line{--x:64;--y:572;max-width:34em}.cp-action{margin-left:.6em;white-space:nowrap}
+@media (max-aspect-ratio:1/1){.cp-line{--x:24;--y:478;max-width:17em}.cp-action{display:block;margin:.5em 0 0}}
+</style></head><body><main class="cp">
+<picture><source media="(max-aspect-ratio:1/1)" srcset="art/art-tall.webp"><img class="cp-art" src="art/art-wide.webp" alt="Kain merah dengan tulisan Ditenun pelan-pelan dari benang emas"></picture>
+<header class="cp-top"><a class="cp-brand" href="#">Tenun</a><nav class="cp-nav" id="nav"><a href="#" aria-current="page">Pesanan</a><a href="#">Motif</a><a href="#">Penenun</a></nav><button class="cp-menu" aria-expanded="false" aria-controls="nav">Menu</button></header>
+<div class="cp-stage"><h1 class="cp-headline cp-drawn">Ditenun pelan-pelan</h1><p class="at cp-line">Ikuti kainmu dari benang pertama sampai jadi selendang. <a class="cp-action" href="#">Lihat pesananku</a></p></div>
+</main><script>const t=document.querySelector(".cp-top"),b=t.querySelector(".cp-menu");b.onclick=()=>b.setAttribute("aria-expanded",t.classList.toggle("open"))</script></body></html>

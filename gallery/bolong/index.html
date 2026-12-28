@@ -1,0 +1,16 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bolong, donat hangat</title>
+<link rel="icon" href="art/kit.webp"><link rel="stylesheet" href="../engine/page.css"><style>
+@font-face{font-family:"fredoka";src:url(fonts/fredoka-latin-wght-normal.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"rubik";src:url(fonts/rubik-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--cp-display:"fredoka",sans-serif;--cp-body:"rubik",sans-serif;--cp-ground:#b9c8ff;--cp-ink:#2b2468;--cp-accent:#760836}
+.cp-brand,.cp-headline{font-weight:700;color:#2f2a86}
+.cp-headline{--size:412;left:0;width:100%;top:calc(206*var(--u));text-align:center;line-height:1;letter-spacing:-.035em;white-space:nowrap}
+.cp-headline img{width:.7em;height:.7em;vertical-align:-.115em;margin:0 .004em}
+.cp-line{left:0;width:100%;top:calc(730*var(--u));text-align:center}.cp-action{display:block;margin-top:.4em}
+@media (max-aspect-ratio:1/1){.cp-headline{--size:226;top:calc(92*var(--u));line-height:.86}.cp-headline span{display:block}.cp-line{top:calc(738*var(--u))}}
+</style></head><body><main class="cp">
+<picture><source media="(max-aspect-ratio:1/1)" srcset="art/art-tall.webp"><img class="cp-art" src="art/art-wide.webp" alt=""></picture>
+<header class="cp-top"><a class="cp-brand" href="#">Bolong</a><nav class="cp-nav" id="nav"><a href="#" aria-current="page">Donat</a><a href="#">Kedai</a><a href="#">Pesanan besar</a></nav><button class="cp-menu" aria-expanded="false" aria-controls="nav">Menu</button></header>
+<div class="cp-stage"><h1 class="at cp-headline" aria-label="Bolong"><span>B<img src="art/pink.webp" alt=""></span><span>l<img src="art/cocoa.webp" alt=""></span><span>ng</span></h1>
+<p class="at cp-line">Donat hangat, habis sebelum siang. <a class="cp-action" href="#">Pesan selusin</a></p></div>
+</main><script>const t=document.querySelector(".cp-top"),b=t.querySelector(".cp-menu");b.onclick=()=>b.setAttribute("aria-expanded",t.classList.toggle("open"))</script></body></html>

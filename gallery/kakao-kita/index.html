@@ -1,0 +1,12 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kakao Kita, cokelat batangan</title>
+<link rel="icon" href="art/kit.webp"><link rel="stylesheet" href="../engine/page.css"><style>
+@font-face{font-family:"fraunces";src:url(fonts/fraunces-latin-full-italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"plus-jakarta-sans";src:url(fonts/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+:root{--cp-display:"fraunces",serif;--cp-body:"plus-jakarta-sans",sans-serif;--cp-ground:#2a120a;--cp-ink:#ffeedb;--cp-accent:#ffc27d}
+.cp-headline{--size:300;--x:52;--y:572;line-height:.8;font-weight:600;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;letter-spacing:-.045em}.cp-brand{font-weight:600}.cp-line{position:absolute;right:var(--edge);bottom:var(--edge);width:15em;text-align:right}.cp-action{display:block;margin-top:.5em}
+@media (max-aspect-ratio:1/1){.cp-headline{--size:148;--x:18;--y:520}.cp-line{left:var(--edge);right:auto;text-align:left;width:17em}}
+</style></head><body><main class="cp">
+<picture><source media="(max-aspect-ratio:1/1)" srcset="art/art-tall.webp"><img class="cp-art" src="art/art-wide.webp" alt="Cokelat leleh yang berputar"></picture>
+<header class="cp-top"><a class="cp-brand" href="#">Kakao Kita</a><nav class="cp-nav" id="nav"><a href="#" aria-current="page">Cokelat</a><a href="#">Asal kakao</a><a href="#">Toko</a></nav><button class="cp-menu" aria-expanded="false" aria-controls="nav">Menu</button></header>
+<div class="cp-stage"><h1 class="at cp-headline">Lumer</h1></div><p class="cp-line">Cokelat 70 persen, digiling dua hari. <a class="cp-action" href="#">Coba sebatang</a></p>
+</main><script>const t=document.querySelector(".cp-top"),b=t.querySelector(".cp-menu");b.onclick=()=>b.setAttribute("aria-expanded",t.classList.toggle("open"))</script></body></html>

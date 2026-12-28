@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>stage</title>
+<script type="module">
+import { Stage, VIEWS } from './stage.js';
+const q = new URLSearchParams(location.search);
+try {
+  const scene = await import(q.get('scene'));
+  const layer = scene.layers[q.get('layer')], view = q.get('view');
+  const size = layer.size ? { safe: layer.size, bleed: layer.size, scale: layer.scale || 2 } : { ...VIEWS[view], ...(layer.scale ? { scale: layer.scale } : {}) };
+  const stage = new Stage(size, +(q.get('draft') || 1)), t = performance.now();
+  await layer.draw(stage, layer.views?.[view] ?? {}, view);
+  const quality = layer.quality ?? 0.82;
+  window.result = { data: stage.canvas.toDataURL('image/webp', quality), width: stage.canvas.width, height: stage.canvas.height, ms: Math.round(performance.now() - t) };
+} catch (e) { window.result = { error: String(e?.stack || e) }; }
+</script>

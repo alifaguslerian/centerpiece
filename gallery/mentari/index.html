@@ -1,0 +1,18 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mentari, bibit bunga matahari</title>
+<link rel="icon" href="art/kit.webp"><link rel="stylesheet" href="../engine/page.css"><style>
+@font-face{font-family:"berkshire-swash";src:url(fonts/berkshire-swash-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"quicksand";src:url(fonts/quicksand-latin-wght-normal.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{--cp-display:"berkshire-swash",serif;--cp-body:"quicksand",sans-serif;--cp-ground:#04585c;--cp-ink:#effff8;--cp-accent:#ffe07a}
+.cp{font-weight:600}.cp-top{color:#fff6d6}
+.cp-headline{left:0;top:0;width:100%;height:100%;pointer-events:none}.cp-headline svg{width:100%;height:100%;overflow:visible;display:block}.cp-headline text{fill:#fff6d6;font-family:var(--cp-display)}
+.cp-headline .tall{display:none}
+.cp-line{position:absolute;left:var(--edge);bottom:var(--edge);width:min(15em,24vw)}.cp-action{position:absolute;right:var(--edge);bottom:var(--edge);font-size:clamp(1.0625rem,calc(22*var(--u)),1.75rem);font-weight:700}
+@media (max-aspect-ratio:1/1){.cp-headline .tall{display:block}.cp-headline .wide{display:none}.cp-line{top:calc(var(--edge)*1.6 + 3rem);bottom:auto;width:15em}.cp-action{left:var(--edge);right:auto;bottom:auto;top:calc(var(--edge)*1.6 + 3rem + 3.6em)}}
+</style></head><body><main class="cp">
+<picture><source media="(max-aspect-ratio:1/1)" srcset="art/art-tall.webp"><img class="cp-art" src="art/art-wide.webp" alt="Bunga matahari besar"></picture>
+<header class="cp-top"><a class="cp-brand" href="#">Mentari</a><nav class="cp-nav" id="nav"><a href="#" aria-current="page">Bibit</a><a href="#">Kebun</a><a href="#">Panen</a></nav><button class="cp-menu" aria-expanded="false" aria-controls="nav">Menu</button></header>
+<div class="cp-stage"><h1 class="at cp-headline" aria-label="Selalu hadap yang terang">
+<svg class="wide" viewBox="0 0 1600 900" aria-hidden="true"><path id="w" d="M208 880A592 592 0 0 1 1392 880" fill="none"/><text font-size="112"><textPath href="#w" startOffset="50%" text-anchor="middle">Selalu hadap yang terang</textPath></text></svg>
+<svg class="tall" viewBox="0 0 390 844" aria-hidden="true"><path id="o" d="M-125 822A320 320 0 0 1 515 822" fill="none"/><path id="i" d="M-53 822A248 248 0 0 1 443 822" fill="none"/><text font-size="62"><textPath href="#o" startOffset="50%" text-anchor="middle">Selalu hadap</textPath></text><text font-size="62"><textPath href="#i" startOffset="50%" text-anchor="middle">yang terang</textPath></text></svg></h1></div>
+<p class="cp-line">Bibit bunga matahari siap tanam.</p><a class="cp-action" href="#">Pilih bibit</a>
+</main><script>const t=document.querySelector(".cp-top"),b=t.querySelector(".cp-menu");b.onclick=()=>b.setAttribute("aria-expanded",t.classList.toggle("open"))</script></body></html>

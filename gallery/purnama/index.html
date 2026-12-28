@@ -1,0 +1,12 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Purnama, kalender bulan</title>
+<link rel="icon" href="art/kit.webp"><link rel="stylesheet" href="../engine/page.css"><style>
+@font-face{font-family:"syne";src:url(fonts/syne-latin-wght-normal.woff2) format("woff2");font-weight:400 800;font-style:normal;font-display:swap}
+@font-face{font-family:"space-grotesk";src:url(fonts/space-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
+:root{--cp-display:"syne",sans-serif;--cp-body:"space-grotesk",sans-serif;--cp-ground:#0c0d10;--cp-ink:#eceae4;--cp-accent:#ffffff}
+.cp-nav{margin-left:1.25rem}.words{--x:64;--y:232}.cp-headline{--size:90;font-weight:800;line-height:1.02;letter-spacing:-.045em}.cp-brand{font-weight:800;letter-spacing:-.03em}.cp-line{margin-top:calc(30*var(--u));max-width:19em}.cp-action{display:block;margin-top:.6em}
+@media (max-aspect-ratio:1/1){.words{--x:24;--y:506}.cp-headline{--size:50}.cp-line{margin-top:calc(18*var(--u))}}
+</style></head><body><main class="cp">
+<picture><source media="(max-aspect-ratio:1/1)" srcset="art/art-tall.webp"><img class="cp-art" src="art/art-wide.webp" alt="Bulan dengan sisi gelap di kiri"></picture>
+<header class="cp-top"><a class="cp-brand" href="#">Purnama</a><nav class="cp-nav" id="nav"><a href="#" aria-current="page">Malam ini</a><a href="#">Kalender</a><a href="#">Teleskop</a></nav><button class="cp-menu" aria-expanded="false" aria-controls="nav">Menu</button></header>
+<div class="cp-stage"><div class="at words"><h1 class="cp-headline">Sisi<br>gelapnya<br>juga bagus</h1><p class="cp-line">Cari tahu kapan bulan terlihat dari tempatmu. <a class="cp-action" href="#">Cek malam ini</a></p></div></div>
+</main><script>const t=document.querySelector(".cp-top"),b=t.querySelector(".cp-menu");b.onclick=()=>b.setAttribute("aria-expanded",t.classList.toggle("open"))</script></body></html>

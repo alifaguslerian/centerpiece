@@ -1,0 +1,10 @@
+node_modules/
+dist/
+site/
+gallery/*/shots/
+gallery/*/report.json
+assets/starter/shots/
+assets/starter/report.json
+.DS_Store
+Thumbs.db
+.env*

@@ -1,0 +1,29 @@
+/* Layout contract. --u is one page pixel: everything fused to the object is measured in it, so text and object
+   scale together. Text that is not fused uses rem and sits on the viewport edges. */
+:root{--sw:1600;--sh:900;--bw:2100;--bh:1200;
+  --u:max(min(100vw / var(--sw), 100svh / var(--sh)), 100vw / var(--bw), 100svh / var(--bh));--edge:clamp(1.25rem,4vw,4rem)}
+@media (max-aspect-ratio:1/1){:root{--sw:390;--sh:844;--bw:640;--bh:960;--edge:1.5rem}}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100svh;font-family:var(--cp-body);color:var(--cp-ink);background:var(--cp-ground);-webkit-font-smoothing:antialiased}
+.cp{position:relative;min-height:100svh;overflow:hidden}
+:where(.cp a){color:inherit;text-decoration:none}
+.cp a:focus-visible,.cp button:focus-visible{outline:3px solid currentColor;outline-offset:6px;border-radius:2px}
+.cp-art{position:absolute;left:50%;top:50%;width:calc(var(--bw)*var(--u));height:calc(var(--bh)*var(--u));max-width:none;transform:translate(-50%,-50%)}
+.cp-stage{position:absolute;left:50%;top:50%;width:calc(var(--sw)*var(--u));height:calc(var(--sh)*var(--u));transform:translate(-50%,-50%);pointer-events:none}
+.cp-stage>*{pointer-events:auto}
+/* .at places an element by page pixels: style="--x:64;--y:300" */
+.at{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u))}
+.cp-top{position:absolute;inset:0 0 auto;padding:calc(var(--edge)*.8) var(--edge);display:flex;align-items:center;gap:1.75rem;z-index:2}
+.cp-brand{font-family:var(--cp-display);font-size:clamp(1.6rem,2.4vw,2.4rem);line-height:1}
+.cp-nav{display:flex;gap:1.75rem;margin-left:auto;font-size:1.0625rem}
+.cp-nav [aria-current]{font-weight:700}
+.cp-menu{display:none;margin-left:auto;font:700 1.0625rem/1 var(--cp-body);color:inherit;background:none;border:0;padding:.75rem 0;cursor:pointer}
+.cp-headline{font-family:var(--cp-display);font-weight:400;font-size:calc(var(--size)*var(--u));line-height:.92}
+.cp-line{font-size:clamp(1.0625rem,calc(22*var(--u)),1.75rem);line-height:1.4;text-wrap:balance}
+.cp-action{font-weight:800;color:var(--cp-accent)}
+/* The headline is part of the picture (woven, neon, carved). The words stay in the HTML for everyone who cannot see it. */
+.cp-drawn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-aspect-ratio:1/1){.cp-menu{display:block;z-index:2}
+  .cp-nav{display:none;position:fixed;inset:0;margin:0;padding:22svh var(--edge) var(--edge);flex-direction:column;gap:1.25rem;background:var(--cp-ground);font:400 2.25rem/1.1 var(--cp-display)}
+  .cp-top.open .cp-nav{display:flex}.cp-top.open .cp-brand{z-index:2}.cp-line{font-size:clamp(1rem,calc(19*var(--u)),1.75rem)}}

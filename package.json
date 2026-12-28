@@ -1,0 +1,25 @@
+{
+  "name": "centerpiece",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "One page. One object. Drawn in code.",
+  "license": "MIT",
+  "scripts": {
+    "render": "node scripts/render.mjs",
+    "check": "node scripts/check.mjs",
+    "export": "node scripts/export.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.50.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "landing-page",
+    "generative-art",
+    "webgl",
+    "agent-skill"
+  ]
+}
