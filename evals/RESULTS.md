@@ -57,7 +57,20 @@ The owner then gave the seven requests to a different AI, with version 0.3.1. Th
 | Colour | 0.16 | 0.36 | 0.28 |
 | Nearly black | 39% | 7% | 10% |
 
-Four of the seven used the same headline font, and most had cream words and an amber button on a dark ground. Version 0.4.0 answers with a hand of choices for each business, five working starting objects, six measured layouts, and a checker that refuses an unfinished plan and points out the house look. **It has not been tested with that AI yet.**
+Four of the seven used the same headline font, and most had cream words and an amber button on a dark ground. Version 0.4.0 answers with a hand of choices for each business, five working starting objects, six measured layouts, and a checker that refuses an unfinished plan and points out the house look.
+
+## The same AI again, with newer versions
+
+The owner compared new pages with the 0.3.1 pages from the same AI and the same request, side by side and without labels. One run for each request.
+
+| Request | Version | Chosen |
+| --- | --- | --- |
+| Home sourdough | 0.4.0 | The new page |
+| Data backup | 0.4.0 | **The old page.** The object was small, and the layout was still the one of the starting object |
+| Data backup | 0.5.0, unfinished | The new page |
+| Watch repair | 0.5.0, unfinished | **The old page,** by a little. Both watches looked like toys, which costs trust |
+
+The first loss led to layouts that follow the real outline of the object. The second led to the recipe for real metal. The owner had already seen the old backup page before its second round, so that vote was not fully blind. Effects, scattered pieces and the rule about one moment came after these tests. **No other AI has used them yet.**
 
 ## What it still does badly
 
