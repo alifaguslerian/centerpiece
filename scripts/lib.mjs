@@ -35,7 +35,8 @@ export async function browser() {
 
 export function options(argv) {
   const o = { _: [] };
-  for (let i = 0; i < argv.length; i++) { const a = argv[i]; if (!a.startsWith('--')) o._.push(a); else { const [k, v] = a.slice(2).split('='); o[k] = v ?? (argv[i + 1] && !argv[i + 1].startsWith('--') && ['only', 'view', 'out', 'weight', 'axes', 'crop', 'name', 'scene', 'layout', 'light', 'from', 'font', 'body', 'headline', 'line', 'action', 'lang', 'because', 'shape', 'feel', 'take'].includes(k) ? argv[++i] : true); } }
+  for (let i = 0; i < argv.length; i++) { const a = argv[i]; if (!a.startsWith('--')) o._.push(a); else { const [k, v] = a.slice(2).split('='); o[k] = v ?? (argv[i + 1] && !argv[i + 1].startsWith('--') && ['only', 'view', 'out', 'weight', 'axes', 'crop', 'name', 'scene', 'layout', 'light', 'from', 'font', 'body', 'headline', 'line', 'action', 'lang', 'because', 'shape', 'feel', 'take', 'colour', 'color', 'of', 'moment'].includes(k) ? argv[++i] : true); } }
+  if (o.color && !o.colour) o.colour = o.color;
   return o;
 }
 export async function files(dir) { const out = []; for (const e of await readdir(dir, { withFileTypes: true }).catch(() => [])) { const p = path.join(dir, e.name); if (e.isDirectory()) out.push(...await files(p)); else out.push(p); } return out; }
@@ -52,5 +53,7 @@ export async function open(b, url, [width, height], scale = 1) {
   page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()}: ${new URL(r.url()).pathname}`));
   await page.goto(url, { waitUntil: 'load', timeout: 60000 });
   await page.evaluate(() => document.fonts.ready);
+  // Pictures further down load late. Fetch them now, or a page is judged before it is there. A broken one still counts as broken.
+  await page.evaluate(() => Promise.all([...document.images].map((i) => { i.loading = 'eager'; return Promise.race([i.decode().catch(() => {}), new Promise((r) => setTimeout(r, 8000))]); })));
   return { page, errors };
 }

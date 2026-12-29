@@ -19,19 +19,19 @@ try {
     const layers = await probe.evaluate(async (u) => { const s = await import(u); return Object.entries(s.layers).map(([name, l]) => ({ name, views: l.size ? [''] : ['wide', 'tall'] })); }, `${site.url}/page/scene.js`).catch((e) => die('scene.js did not load:\n' + e.message));
     await probe.close();
     // Loose pieces stay away from the words, so measure those first. The list of what was put where lets check.mjs notice when the words have moved since.
-    const scattered = /\bscatter\s*\(/.test(await readFile(path.join(dir, 'scene.js'), 'utf8')), words = scattered ? await wordBoxes(b, site.url) : {}, note = path.join(dir, 'pieces.json'), placed = scattered ? JSON.parse(await readFile(note, 'utf8').catch(() => '{}')) : {};
+    const scattered = /\b(scatter|moment)\s*\(/.test(await readFile(path.join(dir, 'scene.js'), 'utf8')), words = scattered ? await wordBoxes(b, site.url) : {}, note = path.join(dir, 'pieces.json'), placed = scattered ? JSON.parse(await readFile(note, 'utf8').catch(() => '{}')) : {};
     await mkdir(path.join(dir, 'art'), { recursive: true });
     for (const { name, views } of layers) for (const view of views) {
       if ((o.only && o.only !== name) || (o.view && view && o.view !== view)) continue;
       const page = await b.newPage(); await page.addInitScript((w) => { window.words = w; }, words);
-      await page.goto(`${site.url}/engine/stage.html?scene=/page/scene.js&layer=${name}&view=${view}&draft=${o.draft ? 0.5 : 1}`);
+      await page.goto(`${site.url}/engine/stage.html?scene=/page/scene.js&layer=${name}&view=${view}&draft=${o.draft ? 0.5 : 1}&most=${view === 'tall' ? 245 : 295}`);
       await page.waitForFunction(() => window.result, null, { timeout: 600000 });
       const r = await page.evaluate(() => window.result); await page.close();
       const label = view ? `${name}-${view}` : name;
       if (r.error) { failed = true; console.error(`x ${label}\n${r.error}`); continue; }
       const buf = Buffer.from(r.data.split(',')[1], 'base64');
       await writeFile(path.join(dir, 'art', `${label}.webp`), buf);
-      console.log(`${label.padEnd(16)} ${r.width}x${r.height}  ${Math.round(buf.length / 1024)} KB  ${r.ms} ms${o.draft ? '  (draft)' : ''}${name === 'art' ? `  bottom edge ${r.bottom}` : ''}${r.pieces.length ? `  ${r.pieces.length} loose pieces` : ''}`);
+      console.log(`${label.padEnd(16)} ${r.width}x${r.height}  ${Math.round(buf.length / 1024)} KB  ${r.ms} ms${o.draft ? '  (draft)' : ''}${name === 'art' ? `  bottom edge ${r.bottom}` : ''}${r.quality < r.asked ? `  quality ${r.quality} instead of ${r.asked}, to stay under the limit` : ''}${r.pieces.length ? `  ${r.pieces.length} loose pieces` : ''}`);
       if (scattered && name === 'art') placed[view] = r.pieces;
     }
     if (scattered) await writeFile(note, JSON.stringify(placed));

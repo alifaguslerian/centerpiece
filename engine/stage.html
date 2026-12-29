@@ -15,6 +15,8 @@ try {
   const row = stage.ctx.getImageData(Math.round(stage.origin[0] * stage.scale), Math.min(stage.canvas.height - 1, Math.round((stage.origin[1] + stage.safe[1]) * stage.scale) - 2), Math.round(stage.safe[0] * stage.scale), 1).data, sum = [0, 0, 0];
   for (let i = 0; i < row.length; i += 4) for (let j = 0; j < 3; j++) sum[j] += row[i + j] / (row.length / 4);
   const bottom = '#' + sum.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
-  window.result = { bottom, pieces: stage.pieces, data: stage.canvas.toDataURL('image/webp', quality), width: stage.canvas.width, height: stage.canvas.height, ms: Math.round(performance.now() - t) };
+  // Too heavy for a first screen? Then a little less quality, instead of an agent hunting for kilobytes.
+  const most = +(q.get('most') || 0) * 1024; let data, now = quality; do { data = stage.canvas.toDataURL('image/webp', now); now -= 0.05; } while (most && data.length * 0.75 > most && now > 0.45);
+  window.result = { bottom, pieces: stage.pieces, data, quality: Math.round((now + 0.05) * 100) / 100, asked: quality, width: stage.canvas.width, height: stage.canvas.height, ms: Math.round(performance.now() - t) };
 } catch (e) { window.result = { error: String(e?.stack || e) }; }
 </script>
