@@ -174,10 +174,10 @@ function* face(T, v) {
 // ---------------------------------------------------------------------------------------------------------------- letter
 /** M carries a hole: the object is a letter as wide as its outline. `grow` lets it outgrow the capitals. */
 function* letter(T, v) {
-  const { W, H, E, S, M, line } = T, inner = W - 2 * E, two = M.rows.length > 1, stacked = two && (!T.wide || v === 'stack');
+  const { W, H, E, S, M, line } = T, inner = W - 2 * E, two = M.rows.length > 1, stacked = two && (T.wide ? v === 'stack' : T.long > 2.1);   // a word of three letters stays whole on a phone
   const big = (T.wide ? 470 : v === 'line' ? 210 : 190) / T.up, rise = v === 'low', over = Math.max(0, (M.hole.grow - 1) * T.up) / (rise ? 1 : 2);
   const most = stacked ? Math.min(...M.rows.map((m) => inner / m.w), T.wide ? 330 / T.up : big) : Math.min(inner / T.long, big);
-  for (const size of [1, 0.9, 0.78, 0.66, 0.56].map((q) => most * q)) { const lead = Math.max(T.lead, T.up + 0.1 + over * 1.4), high = (stacked ? lead : 0) * size + T.up * size;
+  for (const size of [1, 0.9, 0.78, 0.66, 0.56].map((q) => most * q)) { const lead = Math.max(T.lead, T.up + 0.1) + (rise && M.hole.row === 0 ? 0 : over), high = (stacked ? lead : 0) * size + T.up * size;
     for (const foot of steps(T.up * size + over * size + (T.wide ? 110 : 92), H - (stacked ? lead * size : 0) - (T.wide ? 50 : 30), 14)) {
       const right = false, rows = stacked ? M.rows.map((m, i) => T.row(i, right || (v === 'grown' && i) ? W - E - m.w * size : T.wide && i ? Math.min(W - E - m.w * size, E + (M.rows[0].w + 0.08) * size) : E, foot + i * lead * size, size)) : T.joined(v === 'line' ? (W - T.long * size) / 2 : E, foot, size);
       const h = rows[M.hole.row], cap = T.up * size * M.hole.grow, cx = h.x + (M.hole.before + M.hole.w / 2) * size, o = T.put(cx, rise ? h.foot - cap : h.foot - (T.up * size) / 2 - cap / 2, cap), end = rows.at(-1);
