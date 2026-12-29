@@ -240,9 +240,9 @@ export function scatter(stage, { from, kind, count = 6, size = 60, reach, start,
   const toBox = (x, y, [bx, by, bw, bh]) => Math.hypot(Math.max(bx - x, 0, x - bx - bw), Math.max(by - y, 0, y - by - bh)), air = tall ? 7 : 16;
   const free = (x, y, R, apart = 0.75) => stage.words.every((b) => toBox(x, y, b) > R + air) && all.every((a) => (a.length === 3 ? Math.hypot(x - a[0], y - a[1]) > a[2] + R * apart : toBox(x, y, a) > R)) && stage.pieces.every(([a, b, q]) => Math.hypot(x - a, y - b) > (R + q) * (1 + gap));
   const spin = () => [(r() - 0.5) * 1.5, (r() - 0.5) * 1.4, r() * 6.283];
-  if (near) { // First, while the corners are still free: the one furthest from the source, beside the object rather than on it.
+  if (near) { // First, while the corners are still free: the one furthest from the source, never on the object.
     const s = size * (typeof near === 'number' ? near : 2.7), R = s * extent, blur = s * 0.035, spots = [[0.02, 0.98], [0.98, 0.98], [0.02, 0.55], [0.98, 0.55], [0.98, 0.04], [0.02, 0.04]].map(([a, b]) => [a * w, b * h]).sort((a, b) => Math.hypot(b[0] - from[0], b[1] - from[1]) - Math.hypot(a[0] - from[0], a[1] - from[1]));
-    const spot = [0.9, 0.2].flatMap((k) => spots.filter(([x, y]) => free(x, y, R + blur * 2, k)))[0];
+    const spot = spots.find(([x, y]) => free(x, y, R + blur * 2, 0.6));   // no free corner, no blurred piece
     if (spot) { out.push({ at: spot, size: s, spin: spin(), seed: seed * 100 + 99, blur }); stage.pieces.push([...spot, R + blur].map(Math.round)); } }
   for (let i = 0; i < n; i++) for (let tries = 0; tries < 90; tries++) { // The further away, the longer the step to the next one.
     const t = ((i + 0.15 + r() * 0.7) / n) ** 1.25, d = first + (far - first) * Math.min(1, t + (r() - 0.5) * tries * 0.006), a = angle + (spread > 3 ? (r() * 2 - 1) * spread : (r() + r() - 1) * spread), s = size * (1.12 - 0.34 * t) * (0.62 + r() * 0.60) * (1 - tries * 0.003), R = s * extent, x = from[0] + Math.cos(a) * d, y = from[1] + Math.sin(a) * d;
