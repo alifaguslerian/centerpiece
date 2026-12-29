@@ -132,11 +132,29 @@ stage.fill('#12263c'); fx.sparks(stage, { at: [44, 92], reach: 210, angle: 0.15,
 fx.stroke(stage, { points: [[10, 150], [70, 118], [130, 158], [190, 112], [244, 134]], width: 11, color: '#3a2c3c', grain: 0.5 });
 ```
 
+## Several pieces from one place
+
+`scatter` throws pieces out of the object: close together at the source, rarer further away. It never puts one on a letter, the nav or the button, because `render.mjs` measures them first on every screen size.
+
+```js
+const [x, y, r] = o;   // the object, as fit.mjs placed it
+fx.scatter(stage, { from: [x + r * 0.35, y - r * 0.75], kind: 'leaf', count: 6, size: r * 0.17, avoid: o, near: true, seed: 2, color: ['#2f6b1e', '#8fbf45'] });
+```
+
+- `from` is where they come loose: the twig, the cut, the rim. Not the middle of the object.
+- `kind` is `'petal'`, `'leaf'`, `'shaving'`, `'splinter'`, `'shard'`, `'lump'`, `'ice'`, or your own `(stage, { at, size, spin, seed, blur, shadow }) => …`, drawn within `size` of `at`. Colours and other options are handed on.
+- `count` is for the wide screen, 3 to 7. A phone gets about half of them, so do not shrink them to fit. Give `size` in parts of `r` and both screens match.
+- `angle` and `spread` aim them, for something that was cut or thrown. Leave both out and they fly all around.
+- `near: true` adds one large blurred piece in an empty corner. Good for petals, leaves and shards. A thin splinter out of focus looks like a finger.
+- Fewer pieces than you asked for means there is no more room. Do not force it.
+- **Words first, pieces last.** After moving or changing any text, run `render.mjs` again. `check.mjs` tells you when a piece now lies on a word.
+- Lettering that is drawn into the picture cannot be measured. Pass its box in `avoid`: `[o, [x, y, w, h]]`.
+
 ## When it looks wrong
 
 | You see | Cause | Do |
 | --- | --- | --- |
-| Confetti | Pieces everywhere, all the same size | Three to seven, from one place, smaller with distance |
+| Confetti | Pieces everywhere, all the same size | `scatter`, three to seven, from the place that causes it |
 | Pasted on | Another light, or no shadow | Pass the object's `light` and `sky`, add `shadow` |
 | Blood | Red liquid that runs or lies in a pool | Fewer runs, a lighter red, or another colour |
 | A face | Two equal pieces above a curve | Move one, change its size |

@@ -214,3 +214,30 @@ export function stroke(stage, { points, width = 12, color = '#2c222c', grain = 0
   return stage.draw((c) => { for (let i = 0; i < span * width * 0.9; i++) { const t = r(), [x, y] = on(t), [x2, y2] = on(Math.min(1, t + 0.004)), dir = Math.atan2(y2 - y, x2 - x), w = width * (0.62 + 0.55 * fbm(n, t * 9)) * Math.min(1, t * 14 + 0.25), o = (r() + r() - 1) * w; if (tooth(x - Math.sin(dir) * o, y + Math.cos(dir) * o) < grain * (0.45 + 0.5 * Math.abs(o / w))) continue;
     c.fillStyle = ink(color, 0.10 + r() * 0.36); c.beginPath(); c.ellipse(x - Math.sin(dir) * o, y + Math.cos(dir) * o, 0.8 + r() * width * 0.16, 0.5 + r() * width * 0.09, dir + (r() - 0.5) * 0.3, 0, 7); c.fill(); } });
 }
+
+// ---------------------------------------------------------------- many pieces from one place
+
+// What can be scattered, and how far each piece reaches from its middle, in parts of `size`.
+const KINDS = { petal: [petal, 0.62], leaf: [leaf, 1.02], shaving: [shaving, 1.12], ice: [ice, 1.05], ...Object.fromEntries(['splinter', 'shard', 'lump'].map((kind) => [kind, [(stage, o) => chip(stage, { ...o, kind }), kind === 'lump' ? 0.7 : 1.05]])) };
+/** Loose pieces thrown out from `from`: close together at the source, rarer further away, never on a letter, the nav or the button.
+ *  `kind` is 'petal', 'leaf', 'shaving', 'splinter', 'shard', 'lump', 'ice', or your own function (stage, { at, size, spin, seed, blur, shadow }).
+ *  `count` is for the wide screen; a phone gets about half, at the same size in relation to the object. `angle` and `spread` aim them; leave
+ *  both out and they fly all around. `avoid`: the object as [x, y, radius], or boxes [x, y, w, h]. `near`: one large blurred piece in a free corner.
+ *  Everything else is handed to the piece: color, edge, shadow, light, … Returns what was placed. */
+export function scatter(stage, { from, kind, count = 6, size = 60, reach, start, angle = 0, spread = Math.PI, avoid = [], near = false, seed = 1, gap = 0.35, ...rest }) {
+  const [draw, extent] = typeof kind === 'function' ? [kind, 1] : KINDS[kind] || []; if (!draw) throw new Error(`scatter: kind "${kind}" is not ${Object.keys(KINDS).join(', ')} or a function`);
+  const [w, h] = stage.safe, tall = h > w, r = random(seed * 13 + 5), all = avoid.length && typeof avoid[0] === 'number' ? [avoid] : avoid, out = [], n = tall ? Math.max(2, Math.round(count * 0.55)) : count, far = reach ?? Math.max(w, h) * 0.62, first = start ?? Math.max(size * 1.2, ...all.filter((a) => a.length === 3 && Math.hypot(a[0] - from[0], a[1] - from[1]) < a[2]).map((a) => a[2] * 0.7));
+  const toBox = (x, y, [bx, by, bw, bh]) => Math.hypot(Math.max(bx - x, 0, x - bx - bw), Math.max(by - y, 0, y - by - bh)), air = tall ? 7 : 16;
+  const free = (x, y, R, apart = 0.75) => stage.words.every((b) => toBox(x, y, b) > R + air) && all.every((a) => (a.length === 3 ? Math.hypot(x - a[0], y - a[1]) > a[2] + R * apart : toBox(x, y, a) > R)) && stage.pieces.every(([a, b, q]) => Math.hypot(x - a, y - b) > (R + q) * (1 + gap));
+  const spin = () => [(r() - 0.5) * 1.5, (r() - 0.5) * 1.4, r() * 6.283];
+  if (near) { // First, while the corners are still free: the one furthest from the source, beside the object rather than on it.
+    const s = size * (typeof near === 'number' ? near : 2.7), R = s * extent, blur = s * 0.035, spots = [[0.02, 0.98], [0.98, 0.98], [0.02, 0.55], [0.98, 0.55], [0.98, 0.04], [0.02, 0.04]].map(([a, b]) => [a * w, b * h]).sort((a, b) => Math.hypot(b[0] - from[0], b[1] - from[1]) - Math.hypot(a[0] - from[0], a[1] - from[1]));
+    const spot = [0.9, 0.2].flatMap((k) => spots.filter(([x, y]) => free(x, y, R + blur * 2, k)))[0];
+    if (spot) { out.push({ at: spot, size: s, spin: spin(), seed: seed * 100 + 99, blur }); stage.pieces.push([...spot, R + blur].map(Math.round)); } }
+  for (let i = 0; i < n; i++) for (let tries = 0; tries < 90; tries++) { // The further away, the longer the step to the next one.
+    const t = ((i + 0.15 + r() * 0.7) / n) ** 1.25, d = first + (far - first) * Math.min(1, t + (r() - 0.5) * tries * 0.006), a = angle + (spread > 3 ? (r() * 2 - 1) * spread : (r() + r() - 1) * spread), s = size * (1.12 - 0.34 * t) * (0.62 + r() * 0.60) * (1 - tries * 0.003), R = s * extent, x = from[0] + Math.cos(a) * d, y = from[1] + Math.sin(a) * d;
+    if (x < R * 0.2 || y < R * 0.2 || x > w - R * 0.2 || y > h - R * 0.2 || !free(x, y, R)) continue;
+    out.push({ at: [x, y], size: s, spin: spin(), seed: seed * 100 + i }); stage.pieces.push([Math.round(x), Math.round(y), Math.round(R)]); break; }
+  for (const p of out.sort((a, b) => a.size - b.size)) draw(stage, { ...rest, ...p, ...(p.blur ? { shadow: undefined } : {}) });
+  return out;
+}
