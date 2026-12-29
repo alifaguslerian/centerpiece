@@ -39,3 +39,8 @@ export async function silhouette(browser, url, view) {
 /** Has the outline changed enough to compose again? 0 is the same shape. */
 export const signature = (S) => { const at = (q) => { const i = Math.min(S.n - 1, Math.floor(q * S.n)); return [S.left[i], S.right[i]]; }; return [S.y0, S.y1, ...[0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95].flatMap(at)].map((v) => Math.round(v * 100) / 100); };
 export const drift = (a, b) => (!a || !b || a.length !== b.length ? 1 : a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length);
+
+/** The object where it stands on one screen, alone on nothing, as a picture of that screen. */
+export async function alone(browser, url, view) {
+  const page = await browser.newPage(); try { await page.goto(`${url}/engine/page.css`); return await page.evaluate(async (view) => { const { layers, object } = await import('/page/scene.js'), { Stage, VIEWS } = await import('/engine/stage.js'), o = layers.art?.views?.[view]?.object; if (!object || !o) return null; const { safe } = VIEWS[view], s = new Stage({ safe, bleed: safe, scale: 1 }); await object(s, o, undefined, view); return s.canvas.toDataURL('image/png'); }, view); } finally { await page.close(); }
+}

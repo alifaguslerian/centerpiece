@@ -32,7 +32,7 @@ function tools({ view, S, M, line, header }) {
     words: (x, y, k, align = 'left') => ({ x: align === 'center' ? x - k.width / 2 : align === 'right' ? x - k.w : x, y, w: align === 'center' ? k.width : k.w, h: k.h, width: k.width, align: align === 'center' ? 'center' : 'left' }),
     after: (r) => r.foot + Math.max(M.rows[r.i].down * r.size, 0.1 * r.size) + (view === 'wide' ? 30 : 17),
     // The highest ink of a line of letters above the stretch from xa to xb, and how much of that stretch really carries weight.
-    top(rows, xa, xb) { let best = 1e9; const at = []; for (let x = xa; x <= xb; x += Math.max(2, (xb - xa) / 40)) { let y = 1e9; for (const r of rows) { const p = M.rows[r.i].tops, k = Math.floor(((x - r.x) / r.size) * 100); if (k >= 0 && k < p.length && p[k] > 0) y = Math.min(y, r.foot - p[k] * r.size); } at.push(y); if (y < best) best = y; } return { y: best, held: at.filter((y) => y < best + rows[0].size * 0.05).length / at.length }; },
+    top(rows, xa, xb) { let best = 1e9; const at = []; for (let x = xa; x <= xb; x += Math.min(4, Math.max(1, (xb - xa) / 40))) { let y = 1e9; for (const r of rows) { const p = M.rows[r.i].tops, k = Math.floor(((x - r.x) / r.size) * 100); if (k >= 0 && k < p.length && p[k] > 0) y = Math.min(y, r.foot - p[k] * r.size); } at.push(y); if (y < best) best = y; } return { y: best, held: at.filter((y) => y < best + rows[0].size * 0.05).length / at.length }; },
   };
   return T;
 }
@@ -101,8 +101,9 @@ function* above(T, { a1, a2, side = 0, over = 1, last = false, big = 1 }) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------- stands
-/** The object with its foot on the letters, over the stretch around x. It sinks a hair behind them, so nothing floats. */
-function onto(T, rows, cx, h) { const { S } = T, r = h / S.h, x = cx - (r * (S.foot[0] + S.foot[1])) / 2, t = T.top(rows, x + r * S.foot[0], x + r * S.foot[1]); return t.y > 1e8 ? null : { o: { r, x, y: t.y - r * S.y1 + (T.wide ? 2 : 1) }, held: t.held }; }
+/** The object with its foot on the letters, over the stretch around x. It rests on the tallest letter anywhere beneath it, and that letter must be under its foot. */
+function onto(T, rows, cx, h) { const { S } = T, r = h / S.h, x = cx - (r * (S.foot[0] + S.foot[1])) / 2, foot = T.top(rows, x + r * S.foot[0], x + r * S.foot[1]), all = T.top(rows, x + r * S.x0, x + r * S.x1);
+  return foot.y > 1e8 || foot.y > all.y + rows[0].size * 0.04 ? null : { o: { r, x, y: all.y - r * S.y1 - (T.wide ? 1 : 0.5) }, held: foot.held }; }
 function* stands(T, v) {
   const { W, H, E, G, S, M, line } = T, two = M.rows.length > 1, inner = W - 2 * E, storeys = v === 'storeys' && two, mid = v === 'middle', turn = v === 'left';
   const least = Math.min(...line.map((k) => k.h));

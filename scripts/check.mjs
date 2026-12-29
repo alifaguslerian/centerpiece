@@ -7,7 +7,7 @@ import { WORN } from './choices.mjs';
 import { follows } from './compose.mjs';
 import { BLOCK, placesIn } from './fit.mjs';
 import { pictureNumbers, roomNumbers } from './picture.mjs';
-import { drift, signature, silhouette } from './silhouette.mjs';
+import { alone, drift, signature, silhouette } from './silhouette.mjs';
 
 const o = options(process.argv.slice(2)), dir = o._[0] || die('usage: check.mjs <page-dir>');
 const fails = [], warns = [], seen = new Set();
@@ -73,8 +73,12 @@ const covered = async ({ mask, front, texts }) => {
     if (ink > 20) { const v = { all: hid / ink, top: topHid / Math.max(1, top), single: rects.length > 1 }; if (!worst || v.top > worst.top) worst = v; } } return worst; });
 };
 
+// Runs in the page: how much of each headline letter lies on the object? `mask` is the page with black words on white.
+const runsInto = async ({ mask, object, texts }) => { const read = async (src) => { const i = new Image(); i.src = src; await i.decode(); const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }).getContext('2d', { willReadFrequently: true }); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height); }, a = await read(mask), o = await read(object);
+  return texts.filter((t) => { let hit = 0; for (const r of t.rects) for (let y = Math.max(0, Math.floor(r.y)); y < Math.min(a.height, o.height, r.y + r.h); y++) for (let x = Math.max(0, Math.floor(r.x)); x < Math.min(a.width, o.width, r.x + r.w); x++) if (a.data[(y * a.width + x) * 4] < 110 && o.data[(y * o.width + x) * 4 + 3] > 190) hit++; return hit > (a.width > 800 ? 20 : 2); }).map((t) => t.text); };
+
 if (!await stat(path.join(dir, 'index.html')).catch(() => null)) die(`${dir} has no index.html`);
-const inGallery = path.resolve(dir).startsWith(path.join(ROOT, 'gallery') + path.sep), site = await serve(dir), b = await browser();
+const inGallery = path.resolve(dir).startsWith(path.join(ROOT, 'gallery') + path.sep), note = JSON.parse(await readFile(path.join(dir, 'layout.json'), 'utf8').catch(() => 'null')), site = await serve(dir), b = await browser();
 try {
   for (const [name, size] of Object.entries(SCREENS)) {
     const { page, errors } = await open(b, `${site.url}/page/index.html`, size);
@@ -112,6 +116,8 @@ try {
       for (const [text, h] of Object.entries(worst)) if (h.top > 0.12 || h.all > 0.2) fail(name, `the picture in front hides ${Math.round(h.all * 100)}% of ${h.single ? `a letter in "${text}"` : `"${text}"`}, and ${Math.round(h.top * 100)}% of its upper half. Letters are recognised by their tops, so move the object or the words`);
     }
     if (c.flat) fail(name, 'the picture is blank');
+    // The words may touch the object, but not lie on it, unless that is the idea of the layout.
+    if (note && note.layout !== 'face' && (name === 'wide' || name === 'phone')) { const object = await alone(b, site.url, name === 'wide' ? 'wide' : 'tall').catch(() => null); if (object) for (const t of await page.evaluate(runsInto, { mask, object, texts: m.texts.filter((t) => t.first && /headline|line|action/.test(t.role)) })) fail(name, `the object runs into "${t}". Move it until it only touches the letters: run fit.mjs again, or try --take`); }
     // Headline, sentence, button: in this order, and near each other. The gallery is older than this rule.
     if (!inGallery && (name === 'wide' || name === 'phone')) { const of = (role) => m.texts.filter((t) => t.first && t.role === role).flatMap((t) => t.rects), head = of('cp-headline'), line = of('cp-line'), press = of('cp-action'), around = (l) => { const x = Math.min(...l.map((r) => r.x)), y = Math.min(...l.map((r) => r.y)); return { x, y, w: Math.max(...l.map((r) => r.x + r.w)) - x, h: Math.max(...l.map((r) => r.y + r.h)) - y }; };
       if (head.length && line.length && press.length) { const block = around([...line, ...press]), curved = await page.locator('.cp-headline svg').count(), slack = curved ? Math.max(...head.map((r) => r.h)) : 0;
@@ -160,7 +166,6 @@ try {
     if (/STARTER OBJECT/.test(scene)) fail('object', 'scene.js still says STARTER OBJECT. Draw the object this business needs, then describe it in that comment');
     if (/alt="(Say )?what the picture shows"/i.test(html)) fail('copy', 'the alt text is still the placeholder'); if (/>One<\/a><a[^>]*>Two</.test(html)) fail('copy', 'the nav still says One, Two, Three');
     { // Is this composition made for this object, or still for the placeholder?
-      const note = JSON.parse(await readFile(path.join(dir, 'layout.json'), 'utf8').catch(() => 'null'));
       if (note?.start && placesIn(scene) === note.start.places && html.match(BLOCK)?.[2] === note.start.css) fail('layout', 'the words and the object are still where new.mjs put them for the placeholder. Run fit.mjs: it measures your object and composes the page around it');
       else if (note) { const now = await silhouette(b, site.url, 'wide').catch((e) => { fail('object', e.message); }); if (now && drift(signature(now), note.outline) > 0.05) fail('layout', 'the outline of the object has changed since the page was composed around it. Run fit.mjs again'); }
     }
