@@ -91,7 +91,7 @@ The businesses are invented, and most of the words are Indonesian. Each folder h
 | --- | --- |
 | `SKILL.md` | What the agent reads first: seven rules and eight steps |
 | `references/` | How to choose, compose, colour and draw, read one at a time |
-| `engine/` | Solids, clear liquids, materials, light and strand drawing |
+| `engine/` | Solids, clear liquids, materials, light, strand drawing and ready-made effects |
 | `scripts/` | Render, check, fetch a font, export |
 | `assets/scenes/` | Five working objects that every new page starts from |
 | `gallery/` | The 24 examples |
