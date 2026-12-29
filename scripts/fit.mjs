@@ -22,25 +22,29 @@ export function halves(layout, headline, variant) {
   if (variant === 'storeys') return [t.slice(0, cuts[0]).trim(), t.slice(cuts[0]).trim()];   // a short first line, so there is room beside it
   const cut = cuts.sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0]; return [t.slice(0, cut).trim(), t.slice(cut).trim()];
 }
+/** The headline as spans: cut wherever either screen starts a new row. */
+export const pieces = (layout, headline, variant) => { const a = halves(layout, headline, variant), b = halves(layout, headline); if (layout === 'letter' || a.length < 2 || b.length < 2 || a[0] === b[0]) return a; const [s, l] = a[0].length < b[0].length ? [a, b] : [b, a]; return [s[0], l[0].slice(s[0].length).trim(), l[1]]; };
 export const wrong = (layout, headline) => { const parts = headline.split('|').filter((s) => s.trim()).length, L = LAYOUTS[layout];
   if (parts !== L.parts) return `"${layout}" needs a headline in ${L.parts} part${L.parts > 1 ? 's, split with |, such as "Warm|by seven"' : ', without |'}`;
   if (layout === 'letter' && (headline.match(/_/g) || []).length !== 1) return 'In "letter" one letter of the headline is the object. Write _ in its place, such as "Gl_be"'; };
 
 // ------------------------------------------------------------------------------------------------ measuring, in the browser
-const letters = ([family, list, whole]) => { const c = document.createElement('canvas'), k = c.getContext('2d', { willReadFrequently: true }), Z = 200, wide = (t) => { k.font = `400 1000px "${family}"`; return k.measureText(t).width / 1000; };
+const letters = ([family, list, whole, bits]) => { const c = document.createElement('canvas'), k = c.getContext('2d', { willReadFrequently: true }), Z = 200, wide = (t) => { k.font = `400 1000px "${family}"`; return k.measureText(t).width / 1000; };
   const rows = list.map((t) => { k.font = `400 ${Z}px "${family}"`; const m = k.measureText(t.replace('_', '')); c.width = Math.ceil(m.width) + 8; c.height = Z * 3; k.font = `400 ${Z}px "${family}"`; k.fillText(t.replace('_', ''), 0, Z * 2); const d = k.getImageData(0, 0, c.width, c.height).data, tops = [];
     for (let q = 0; q < (m.width / Z) * 100; q++) { let y = 0; const x0 = Math.floor(q * Z / 100), x1 = Math.max(x0 + 1, Math.floor((q + 1) * Z / 100)); find: for (; y < c.height; y++) for (let x = x0; x < x1; x++) if (d[(y * c.width + x) * 4 + 3] > 120) break find; tops.push(y >= c.height ? 0 : (Z * 2 - y) / Z); }
     return { count: [...t].length, w: wide(t.replace('_', '')), before: t.includes('_') ? wide(t.slice(0, t.indexOf('_'))) : null, up: m.actualBoundingBoxAscent / Z, down: Math.max(0, m.actualBoundingBoxDescent / Z), asc: m.fontBoundingBoxAscent / Z, desc: m.fontBoundingBoxDescent / Z, tops }; });
-  return { rows, space: list.length > 1 ? Math.max(0, wide(whole.replace('_', '')) - sumOf(rows)) : 0 }; function sumOf(r) { return r.reduce((s, m) => s + m.w, 0); } };
+  // Where each piece of the headline starts in its row, in parts of the font size.
+  let row = 0, done = ''; const at = bits.map((t) => { const q = { row, dx: done ? wide(`${done} ${t}`) - wide(t) : 0 }; done = done ? `${done} ${t}` : t; if (done === list[row]) { row++; done = ''; } return q; });
+  return { at, rows, space: list.length > 1 ? Math.max(0, wide(whole.replace('_', '')) - sumOf(rows)) : 0 }; function sumOf(r) { return r.reduce((s, m) => s + m.w, 0); } };
 const surroundings = (widths) => { const s = document.querySelector('.cp-stage').getBoundingClientRect(), u = s.width / (innerWidth > innerHeight ? 1600 : 390), box = (e) => { const r = e.getBoundingClientRect(); return { x: (r.left - s.left) / u, y: (r.top - s.top) / u, w: r.width / u, h: r.height / u }; };
   const top = document.querySelector('.cp-top'), seen = () => ['.cp-brand', '.cp-nav', '.cp-menu'].map((q) => top.querySelector(q)).filter((e) => e && e.getBoundingClientRect().width).map(box), plain = seen(), w = document.querySelector('.words'), copy = w.cloneNode(true); top.style.flexDirection = 'row-reverse'; const flipped = seen(); top.removeAttribute('style');
   copy.style.cssText = 'left:0;top:0;visibility:hidden;text-align:left'; w.after(copy); const line = widths.map((width) => { copy.style.width = `${width * u}px`; const range = document.createRange(); range.selectNodeContents(copy); return { width, w: Math.max(...[...range.getClientRects()].map((r) => r.right - copy.getBoundingClientRect().left)) / u, h: copy.getBoundingClientRect().height / u }; }); copy.remove(); return { plain, flipped, line }; };
 const union = (sets) => sets[0].map((_, i) => { const l = sets.map((s) => s[i]).filter(Boolean), x = Math.min(...l.map((b) => b.x)), y = Math.min(...l.map((b) => b.y)); return { x, y, w: Math.max(...l.map((b) => b.x + b.w)) - x, h: Math.max(...l.map((b) => b.y + b.h)) - y }; });
 
 export async function measure(b, dir, L) {
-  const site = await serve(dir), out = {}, parts = L.headline.split('|').map((s) => s.trim()).filter(Boolean), split = halves(L.layout, L.headline, L.variant), SETS = { wide: ['wide', 'laptop', 'tablet-wide'], tall: ['phone', 'phone-short', 'tablet'] }, WIDE = { wide: [300, 360, 430, 520, 760], tall: [342, 270, 210] };
+  const site = await serve(dir), out = {}, parts = L.headline.split('|').map((s) => s.trim()).filter(Boolean), split = { wide: halves(L.layout, L.headline, L.variant), tall: halves(L.layout, L.headline) }, SETS = { wide: ['wide', 'laptop', 'tablet-wide'], tall: ['phone', 'phone-short', 'tablet'] }, WIDE = { wide: [300, 360, 430, 520, 760], tall: [342, 270, 210] };
   try { for (const view of ['wide', 'tall']) { out[view] = { S: await silhouette(b, site.url, view) }; const got = [];
-    for (const n of SETS[view]) { const { page } = await open(b, `${site.url}/page/index.html`, SCREENS[n]); got.push(await page.evaluate(surroundings, WIDE[view])); if (n === SETS[view][0]) out[view].type = await page.evaluate(letters, [L.font, split, parts.join(' ')]); await page.close(); }
+    for (const n of SETS[view]) { const { page } = await open(b, `${site.url}/page/index.html`, SCREENS[n]); got.push(await page.evaluate(surroundings, WIDE[view])); if (n === SETS[view][0]) out[view].type = await page.evaluate(letters, [L.font, split[view], parts.join(' '), pieces(L.layout, L.headline, L.variant)]); await page.close(); }
     out[view].line = WIDE[view].map((width, i) => ({ width, w: Math.min(width, Math.max(...got.map((g) => g.line[i].w))), h: Math.max(...got.map((g) => g.line[i].h)) })); out[view].header = { plain: union(got.map((g) => g.plain)), flipped: union(got.map((g) => g.flipped)) }; }
   } finally { site.close(); }
   return out;
@@ -48,10 +52,10 @@ export async function measure(b, dir, L) {
 
 /** Letters as a layout sees them. In "letter" the object takes room in its row. */
 const typed = (layout, variant, text, { rows, space }, S) => { if (layout !== 'letter') return { rows, space };
-  const i = text.findIndex((t) => t.includes('_')), up = Math.max(...rows.map((m) => m.up)), grow = variant === 'grown' ? 1.6 : S.shape === 'tall' ? 1.12 : 1.04, w = (S.w / S.h) * up * grow + up * 0.10;
-  return { rows: rows.map((m, k) => (k === i ? { ...m, w: m.w + w } : m)), space, hole: { row: i, before: rows[i].before, w, grow, up } }; };
+  const i = text.findIndex((t) => t.includes('_')), up = Math.max(...rows.map((m) => m.up)), grow = variant === 'low' ? (S.shape === 'tall' ? 2.1 : 1.8) : variant === 'grown' ? 1.6 : S.shape === 'tall' ? 1.12 : 1.04, w = (S.w / S.h) * up * grow + up * 0.10;
+  return { rows: rows.map((m, k) => (k === i ? { ...m, w: m.w + w } : m)), space, hole: { row: i, before: rows[i].before, w, grow, up, sink: variant === 'low' ? 0 : ((grow - 1) * up) / 2 } }; };
 /** One screen. `as` borrows the placement of another variant of the same layout. */
-export function half(m, layout, variant, headline, view, as = variant) { const { S, type, line, header } = m[view], M = typed(layout, variant, halves(layout, headline, variant), type, S), c = compose({ layout, variant: as, view, S, M, line, header }); return c && { ...c, M }; }
+export function half(m, layout, variant, headline, view, as = variant) { const { S, type, line, header } = m[view], M = typed(layout, variant, view === 'wide' ? halves(layout, headline, variant) : halves(layout, headline), type, S), c = compose({ layout, variant: as, view, S, M, line, header }); return c && { ...c, M }; }
 export function plan(m, layout, variant, headline) { const wide = half(m, layout, variant, headline, 'wide'); if (!wide) return null; for (const as of [variant, ...variantsOf(layout).filter((k) => k !== variant)]) { const tall = half(m, layout, variant, headline, 'tall', as); if (tall) return { wide, tall }; } return null; }
 
 // ------------------------------------------------------------------------------------------------------------- writing it down
@@ -59,15 +63,15 @@ function markup(L, p) {
   const text = halves(L.layout, L.headline, L.variant), said = L.layout === 'letter' ? L.name : text.join(' ');
   if (L.layout === 'curves') { const svg = (view, cls) => { const { W, H } = PAGE[view]; return `<svg class="${cls}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${p[view].arcs.sort((a, b) => a.i - b.i).map((a, i) => `<path id="${cls}${i}" d="M${a.path.map((q) => q.map(one).join(' ')).join('L')}" fill="none"/><text font-size="${one(a.size)}"><textPath href="#${cls}${i}" startOffset="50%" text-anchor="middle">${esc(a.i < 0 ? text.join(' ') : text[a.i])}</textPath></text>`).join('')}</svg>`; }; return `<h1 class="at cp-headline" aria-label="${esc(said)}">${svg('wide', 'wide')}${svg('tall', 'tall')}</h1>`; }
   const show = (t) => esc(t).replace('_', '<span class="hole"><img src="art/letter.webp" alt=""></span>');
-  return `<h1 class="cp-headline"${L.layout === 'letter' ? ` aria-label="${esc(said)}"` : ''}>${text.map((t, i) => `<span class="r r${i + 1}">${show(t)}</span>`).join(L.layout === 'letter' && !L.headline.includes(' ') ? '' : ' ')}</h1>`;
+  return `<h1 class="cp-headline"${L.layout === 'letter' ? ` aria-label="${esc(said)}"` : ''}>${pieces(L.layout, L.headline, L.variant).map((t, i) => `<span class="r r${i + 1}">${show(t)}</span>`).join(L.layout === 'letter' && !L.headline.includes(' ') ? '' : ' ')}</h1>`;
 }
 function styles(L, p, m) {
   const rel = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-  const part = (view) => { const c = p[view], q = c.words, rows = c.rows.map((r) => { const t = c.M.rows[r.i], base = (0.92 - (t.asc + t.desc)) / 2 + t.asc; return `.r${r.i + 1}{left:${px(r.x)};top:${px(r.foot - base * r.size)};font-size:${px(r.size)}}`; });
+  const part = (view) => { const c = p[view], q = c.words, rows = c.rows.length ? m[view].type.at.map((q, i) => { const r = c.rows[q.row], t = c.M.rows[r.i], base = (0.92 - (t.asc + t.desc)) / 2 + t.asc; return `.r${i + 1}{left:${px(r.x + q.dx * r.size)};top:${px(r.foot - base * r.size)};font-size:${px(r.size)}}`; }) : [];
     const best = c.inside ? [L.ink, L.lightest].sort((a, b) => ratio(rel(b), m[view].S.light) - ratio(rel(a), m[view].S.light))[0] : null;
     return [...rows, `.words{left:${px(q.x)};top:${px(q.y)};width:${px(q.width)};text-align:${q.align}}`, ...(L.layout === 'face' ? [`.cp-headline{color:${best}}`, `.cp-line{color:${c.wordsInside ? best : 'var(--cp-ink)'}}`] : []), ...(p.wide.flip ? [`.cp-top{flex-direction:${view === 'wide' ? 'row-reverse' : 'row'}}`] : [])].join('\n'); };
   const hole = p.wide.M.hole, base = L.layout === 'curves' ? '.cp-headline{left:0;top:0;width:100%;height:100%;pointer-events:none}.cp-headline svg{width:100%;height:100%;overflow:visible;display:block}.cp-headline text{fill:currentColor;font-family:var(--cp-display)}.cp-headline .tall{display:none}'
-    : `.r{position:absolute;display:block;white-space:nowrap}${hole ? `.hole{display:inline-block;position:relative;height:0;width:${hole.w.toFixed(3)}em}.hole img{position:absolute;left:${(hole.up * 0.05).toFixed(3)}em;bottom:${(-(hole.grow - 1) * hole.up / 2).toFixed(3)}em;height:${(hole.grow * hole.up).toFixed(3)}em;width:auto;max-width:none}` : ''}`;
+    : `.r{position:absolute;display:block;white-space:nowrap}${hole ? `.hole{display:inline-block;position:relative;height:0;width:${hole.w.toFixed(3)}em}.hole img{position:absolute;left:${(hole.up * 0.05).toFixed(3)}em;bottom:${(-hole.sink).toFixed(3)}em;height:${(hole.grow * hole.up).toFixed(3)}em;width:auto;max-width:none}` : ''}`;
   return `.words{position:absolute}\n${base}\n${part('wide')}\n@media (max-aspect-ratio:1/1){${L.layout === 'curves' ? '.cp-headline .tall{display:block}.cp-headline .wide{display:none}\n' : ''}${part('tall')}}`;
 }
 export const BLOCK = /(\/\* layout: [^*]*\*\/\n)([\s\S]*?)(\n\/\* end of layout \*\/)/;

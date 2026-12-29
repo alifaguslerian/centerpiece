@@ -2,16 +2,16 @@
 
 Choose the relation before you draw. It decides the camera, the empty space and the length of the headline.
 
-`new.mjs` and `fit.mjs` build six of these for you, placed along the real outline of your object. Each has four variants, and the phone version is composed on its own. The rest of the catalogue you place yourself.
+`new.mjs` and `fit.mjs` build six of these for you, placed along the real outline of your object. Each has a few variants, and the phone version is composed on its own. The rest of the catalogue you place yourself.
 
 | Relation | Variants |
 | --- | --- |
-| `splits` | `down`: the first part high, the second part low; `up`: the first part low, the second part high; `level`: both parts on one line, and the object leaves through the bottom; `aside`: the object stands off centre, so one part gets more room |
-| `letter` | `line`: the word fills one line; `low`: the word lies along the bottom, the sentence is at the top; `grown`: the object outgrows the other letters; `stack`: the word goes down a step in the middle, larger than ever |
-| `giant` | `right`: leaves through the lower right corner; `left`: leaves through the lower left corner; `side`: leaves on the right, the words lie low against its edge, the sentence above them; `above`: comes in from the upper left, and the brand moves to the right |
-| `stands` | `right`: on the right end of the headline; `left`: on the left end, with the sentence on the right; `middle`: in the middle, between brand and nav; `storeys`: on the second line, beside the first |
-| `face` | `middle`: object in the middle; `right`: object on the right, the sentence beside it; `left`: object on the left, the sentence beside it; `rising`: the object rises from the bottom edge |
-| `curves` | `rising`: the object rises from the bottom, the words go over it; `right`: the object leaves on the right, the words climb its shoulder; `left`: the object leaves on the left, the words run down its shoulder; `smile`: the object is whole, and the words hang under it |
+| `splits` | `down`: the first part high, the second part low; `up`: the first part low, the second part high; `aside`: the object stands off centre and leaves through the bottom, so one part gets more room |
+| `letter` | `line`: the word fills one line; `low`: the word lies low, and the object grows up out of it; `grown`: the object outgrows the other letters; `stack`: the word goes down a step in the middle, larger than ever |
+| `giant` | `right`: leaves through the lower right corner; `left`: leaves through the lower left corner; `below`: the headline runs across the top, and the object rises from the bottom beneath it; `above`: comes in from the upper left, and the brand moves to the right |
+| `stands` | `right`: on the right end of the headline, the sentence under it; `left`: on the left end, and the sentence follows the headline on the right; `middle`: in the middle, all words centred; `storeys`: on the second line, beside the first |
+| `face` | `middle`: object in the middle; `rising`: the object rises from the bottom edge |
+| `curves` | `rising`: the object rises from the bottom, the words go over it; `right`: the object leaves on the right, the words climb its shoulder; `left`: the object leaves on the left, the words run down its shoulder; `smile`: the object is whole, and all words hang under it |
 
 `face` needs an object that is calm and even in the middle. The checker measures the contrast there: make that part of the object plainer, lighter or darker until it passes.
 
