@@ -3,6 +3,7 @@
 //   node scripts/fit.mjs <page>                          after the outline is right, and again whenever it changes
 //   node scripts/fit.mjs <page> --all                    try every layout with this object and these words, and list them. Changes nothing
 //   node scripts/fit.mjs <page> --layout giant/left      use another layout
+//   node scripts/fit.mjs <page> --take 2                 another arrangement of the same layout. The business name picks the first one
 //   node scripts/fit.mjs <page> --headline "New words"   change the headline
 // It rewrites the headline, the positions in index.html between the two "layout" comments, and `object: [x, y, r]` in scene.js. Nothing else.
 import { readFile, writeFile } from 'node:fs/promises';
@@ -54,9 +55,11 @@ export async function measure(b, dir, L) {
 const typed = (layout, variant, text, { rows, space }, S) => { if (layout !== 'letter') return { rows, space };
   const i = text.findIndex((t) => t.includes('_')), up = Math.max(...rows.map((m) => m.up)), grow = variant === 'low' ? (S.shape === 'tall' ? 2.1 : 1.8) : variant === 'grown' ? 1.6 : S.shape === 'tall' ? 1.12 : 1.04, w = (S.w / S.h) * up * grow + up * 0.10;
   return { rows: rows.map((m, k) => (k === i ? { ...m, w: m.w + w } : m)), space, hole: { row: i, before: rows[i].before, w, grow, up, sink: variant === 'low' ? 0 : ((grow - 1) * up) / 2 } }; };
+const seed = (t) => { let h = 2166136261; for (const c of t.toLowerCase()) h = Math.imul(h ^ c.codePointAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ (h >>> 13)) >>> 0; };
 /** One screen. `as` borrows the placement of another variant of the same layout. */
-export function half(m, layout, variant, headline, view, as = variant) { const { S, type, line, header } = m[view], M = typed(layout, variant, view === 'wide' ? halves(layout, headline, variant) : halves(layout, headline), type, S), c = compose({ layout, variant: as, view, S, M, line, header }); return c && { ...c, M }; }
-export function plan(m, layout, variant, headline) { const wide = half(m, layout, variant, headline, 'wide'); if (!wide) return null; for (const as of [variant, ...variantsOf(layout).filter((k) => k !== variant)]) { const tall = half(m, layout, variant, headline, 'tall', as); if (tall) return { wide, tall }; } return null; }
+export function half(m, layout, variant, headline, view, as = variant, name = null, take = 0) { const { S, type, line, header } = m[view], M = typed(layout, variant, view === 'wide' ? halves(layout, headline, variant) : halves(layout, headline), type, S), all = compose({ layout, variant: as, view, S, M, line, header }), n = take ? take - 1 : name ? seed(`${name} ${layout} ${view}`) : 0, c = all[n % Math.max(1, all.length)]; return c && { ...c, M, nth: (n % all.length) + 1, of: all.length }; }
+/** The business name chooses among the arrangements, `take` overrules it. Without either it is the best one. */
+export function plan(m, layout, variant, headline, name, take) { const wide = half(m, layout, variant, headline, 'wide', variant, name, take); if (!wide) return null; for (const as of [variant, ...variantsOf(layout).filter((k) => k !== variant)]) { const tall = half(m, layout, variant, headline, 'tall', as, name, take); if (tall) return { wide, tall }; } return null; }
 
 // ------------------------------------------------------------------------------------------------------------- writing it down
 function markup(L, p) {
@@ -98,15 +101,15 @@ export const rank = (m, headline, has = forms(headline)) => Object.keys(LAYOUTS)
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const o = options(process.argv.slice(2)), dir = o._[0] || die('usage: fit.mjs <page> [--all] [--layout stands/left] [--headline "…"]');
   const L = JSON.parse(await readFile(path.join(dir, 'layout.json'), 'utf8').catch(() => die(`${dir} has no layout.json. Pages made by new.mjs have one`)));
-  if (typeof o.headline === 'string') L.headline = o.headline;
-  if (typeof o.layout === 'string') { const [a, b] = o.layout.split('/'); if (!LAYOUTS[a]) die(`--layout "${a}" does not exist. Choose from: ${Object.keys(LAYOUTS).join(', ')}`); if (b && !variantsOf(a).includes(b)) die(`"${a}" has no "${b}". Choose from: ${variantsOf(a).join(', ')}`); L.layout = a; L.variant = b || variantsOf(a)[0]; }
+  if (typeof o.headline === 'string') L.headline = o.headline; if (o.take) L.take = Number(o.take) || die('--take needs a number, such as 2');
+  if (typeof o.layout === 'string') { const [a, b] = o.layout.split('/'); if (!LAYOUTS[a]) die(`--layout "${a}" does not exist. Choose from: ${Object.keys(LAYOUTS).join(', ')}`); if (b && !variantsOf(a).includes(b)) die(`"${a}" has no "${b}". Choose from: ${variantsOf(a).join(', ')}`); L.layout = a; L.variant = b || variantsOf(a)[0]; if (!o.take) delete L.take; }
   const has = forms(L.headline); if (typeof o.headline !== 'string') L.headline = has[L.layout];   // moving to another layout may only need the | taken out or put in
   const bad = wrong(L.layout, L.headline); if (bad) die(bad);
   const b = await browser();
   try { const m = await measure(b, dir, L), S = m.wide.S; console.log(`The object is ${S.shape}: ${S.w.toFixed(2)} wide and ${S.h.toFixed(2)} high in units of its radius, ${S.flat > 0.45 ? 'with a flat foot' : 'with a narrow foot'}.`);
     if (o.all) { const r = rank(m, L.headline, has); console.log(`\nWhat fits, best first. Object: share of the wide screen, share of the phone. Empty: largest empty area on each.`); for (const q of r) console.log(`  ${`${q.layout}/${q.variant}`.padEnd(18)} object ${Math.round(q.p.wide.seen.share * 100)}%, ${Math.round(q.p.tall.seen.share * 100)}%   empty ${Math.round(q.p.wide.empty * 100)}%, ${Math.round(q.p.tall.empty * 100)}%${LAYOUTS[q.layout].shapes.includes(S.shape) ? '' : '   not made for this shape'}`); console.log('\nThe numbers do not know which one is beautiful. Try two: fit.mjs <page> --layout …'); }
     else { if (!LAYOUTS[L.layout].shapes.includes(S.shape)) console.log(`! "${L.layout}" suits objects that are ${LAYOUTS[L.layout].shapes.join(' or ')}. Try --all to see what fits this one`);
-      const p = plan(m, L.layout, L.variant, L.headline); if (!p) die(`${L.layout}/${L.variant} cannot hold this object and these words. Run with --all to see what can, or shorten the headline`);
-      await write(dir, L, m, p); console.log(`${L.layout}/${L.variant}: the object covers ${describe(p)}.\nNow: node scripts/render.mjs ${dir} --draft`); }
+      const p = plan(m, L.layout, L.variant, L.headline, L.name, L.take); if (!p) die(`${L.layout}/${L.variant} cannot hold this object and these words. Run with --all to see what can, or shorten the headline`);
+      await write(dir, L, m, p); console.log(`${L.layout}/${L.variant}: the object covers ${describe(p)}.\nArrangement ${p.wide.nth} of ${p.wide.of} on the wide screen, ${p.tall.nth} of ${p.tall.of} on the phone. See another with --take 1, --take 2, …\nNow: node scripts/render.mjs ${dir} --draft`); }
   } finally { await b.close(); }
 }

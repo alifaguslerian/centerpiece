@@ -68,7 +68,7 @@ function* splits(T, v) {
   const { W, H, E, S, line } = T, whole = v === 'down' || v === 'up';
   if (T.wide) {
     for (const h of whole ? steps(H - 56, H * 0.6, 8) : steps(H * 1.35, H * 0.7, 9)) { if ((h / S.h) * S.w > W * 0.6) continue;
-      for (const cx of (v === 'aside' ? [0.33, 0.38, 0.62, 0.67] : [0.44, 0.5, 0.56])) for (const top of whole ? [24, (H - h) / 2, H - h - 30] : [36, 84, 120, H * 1.08 - h, H * 1.2 - h, H * 1.32 - h]) {
+      for (const cx of (v === 'aside' ? [0.33, 0.38, 0.62, 0.67] : [0.4, 0.45, 0.5, 0.55, 0.6])) for (const top of whole ? [24, (H - h) / 2, H - h - 30] : [36, 84, 120, H * 1.08 - h, H * 1.2 - h, H * 1.32 - h]) {
         if (whole ? top < 20 : top < 30 || top + h < H * 1.04) continue; const o = T.put(cx * W, top, h), feet = steps(H * 0.27, H * 0.84, 11);
         for (const f1 of feet) for (const f2 of feet) {
           if (v === 'down' && f2 - f1 < 110) continue; if (v === 'up' && f1 - f2 < 110) continue; if (v === 'aside' && Math.abs(f1 - f2) > 200) continue;
@@ -133,7 +133,7 @@ function* giant(T, v) {
   if (T.wide && v === 'below') {   // One line across the top, the sentence under its beginning, and the object rises beside and beneath
     const most = Math.min((W - 2 * E) / T.long, (T.cap * 1.05) / T.up); for (const size of [most, most * 0.88, most * 0.76]) for (const top of [150, 180, 215]) { const foot = top + T.up * size, rows = T.joined(E, foot, size);
       for (const k of line) for (const h of steps(H * 1.3, H * 0.42, 12)) { const w = (h / S.h) * S.w; if (w > W * 1.1 || w < W * 0.2) continue;
-        for (const px of [0.5, 0.56, 0.62, 0.68, 0.74, 0.8]) for (const hid of [0.06, 0.16, 0.28, 0.4]) { const o = T.put(px * W, H + h * hid - h, h); if (T.seen(o).part < 0.55) continue; yield { o, rows, words: T.words(E, T.after(rows[0]), k) }; } } }
+        for (const px of [0.5, 0.56, 0.62, 0.68, 0.74, 0.8]) for (const hid of [0.06, 0.16, 0.28, 0.4]) { const o = T.put(px * W, H + h * hid - h, h); if (T.seen(o).part < 0.55) continue; yield { o, rows, words: T.words(E, T.after(rows[0]), k) }; const m = T.put((1 - px) * W, H + h * hid - h, h), end = rows.at(-1); yield { o: m, rows, words: T.words(Math.min(W - E - k.w, end.x), T.after(end), k) }; } } }
     return;
   }
   if (T.wide) {
@@ -228,7 +228,7 @@ export const VARIANTS = {
 };
 export const variantsOf = (layout) => Object.keys(VARIANTS[layout]).filter((k) => k !== 'make');
 
-/** Returns the best placement for one screen, or null when this object and these words cannot be put together this way. */
+/** Returns up to four arrangements for one screen, the best first. None when this object and these words cannot be put together this way. */
 export function compose({ layout, variant, view, S, M, line, header }) {
   const T = tools({ view, S, M, line, header }), { W, H, E, G } = T, good = [];
   for (const c of VARIANTS[layout].make(T, variant)) {
@@ -245,7 +245,12 @@ export function compose({ layout, variant, view, S, M, line, header }) {
     const cap = T.up * (c.rows[0] || c.arcs[0]).size, text = c.rows.length ? sum(boxes.map((b) => b.w * b.h)) : c.arcs[0].size ** 2 * T.long * 0.8;
     good.push({ ...c, seen, reach, cheap: Math.sqrt(seen.share) + 0.8 * Math.sqrt(text / (W * H)) + (c.bonus || 0) - (c.isLetter ? 0 : 3 * Math.max(0, 0.12 - seen.share)) - 0.3 * Math.max(0, 1 - cap / (T.wide ? 104 : 44)) });
   }
-  good.sort((a, b) => b.cheap - a.cheap); let best = null;
-  for (const c of good.slice(0, 260)) { c.empty = emptiest(T, c); c.score = c.cheap - 1.6 * Math.max(0, c.empty - 0.07); if (c.empty <= 0.27 && (!best || c.score > best.score)) best = c; }
-  return best;
+  // Placements that look alike share a drawer, and only the best of each drawer counts.
+  const drawers = new Map(), look = (c) => { const t = c.rows[0] ? { x: c.rows[0].x, y: c.rows[0].foot, s: c.rows[0].size } : { x: c.arcs[0].boxes[0].x, y: c.arcs[0].boxes[0].y, s: c.arcs[0].size }, b = T.box(c.o); return [(b.x + b.w / 2) / W, (b.y + b.h / 2) / H, b.h / H, t.x / W, t.y / H, (t.s * T.up * 3) / H, c.words.x / W, c.words.y / H]; };
+  for (const c of good) { c.look = look(c); const k = c.look.map((v) => Math.round(v * 14)).join(); if (!drawers.has(k) || drawers.get(k).cheap < c.cheap) drawers.set(k, c); }
+  const list = [...drawers.values()].sort((a, b) => b.cheap - a.cheap).slice(0, 700); for (const c of list) { c.empty = emptiest(T, c); c.score = c.cheap - 1.6 * Math.max(0, c.empty - 0.07); }
+  const fine = list.filter((c) => c.empty <= 0.27).sort((a, b) => b.score - a.score), picks = fine.slice(0, 1), far = (a, b) => Math.hypot(...a.look.map((v, i) => v - b.look[i]));
+  // The best one, and up to three that are nearly as good and look clearly different.
+  while (picks.length && picks.length < 4) { let next = null, most = 0.2; for (const c of fine) { if (c.score < fine[0].score - 0.13) break; const d = Math.min(...picks.map((q) => far(c, q))); if (d > most) { most = d; next = c; } } if (!next) break; picks.push(next); }
+  return picks;
 }
