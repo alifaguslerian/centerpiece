@@ -24,7 +24,7 @@ A clean edge: `smoothstep(-px, px, d)`, where `px` is one page pixel in your uni
 
 Each block is a complete `paint` for a 256 × 256 layer. `recipes-surface.webp` shows them in this order.
 
-**A lit height map** (porcelain, wax, embossing, coins, buttons). Write a height, take its slope, light it. This is the most useful one.
+**A lit height map** (porcelain, wax, embossing, seals, buttons). Write a height, take its slope, light it. This is the most useful one.
 
 ```glsl
 float height(vec2 p){float r=length(p);return 26.*smoothstep(108.,98.,r)-20.*smoothstep(84.,74.,r)+7.*sin(r*.42)*smoothstep(70.,60.,r)*smoothstep(8.,20.,r);}

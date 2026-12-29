@@ -1,6 +1,6 @@
 # Light, colour, type and words
 
-`scripts/new.mjs "Business name" --shape … --feel …` deals you lights, fonts and layouts that suit no gallery page. Read this to choose well among them, or to know when you have a reason to leave them.
+`scripts/new.mjs` mixes four lights from the colour of your object and the name of the business, and deals six fonts. Read this to choose well among them, or to know when you have a reason to leave them.
 
 ## Light first, colour second
 
@@ -9,7 +9,8 @@ Decide where the light comes from and what time it feels like. The gradient foll
 - **Separate the object from the background** by lightness or by hue, and preferably both. Red grapefruit disappears on orange and jumps off yellow-green.
 - **Let the light have a source.** The brightest part of the gradient is where the light is, and it should agree with the highlights on the object.
 - **Three or four stops, unevenly spaced.** Evenly spaced stops look like a stripe chart. Shift the hue as well as the lightness: light areas lean warm, dark areas lean cool, or the other way round if the scene says so.
-- **One action colour,** taken from the object.
+- **One action colour,** taken from the object. `new.mjs` does that for you.
+- **Your own light:** `--light 150-clay`, a hue in degrees and a kind, with `--because`. The kinds are `morning` (pale), `noon` (full colour), `dusk` (turns into its neighbour), `clay` (earthy), `poster` (strong, light words) and `velvet` (dark, never black). Think twice before you take blue: it goes with everything, so it is on every page.
 - **`--cp-ground`** is the solid colour behind the picture and behind the open phone menu. Pick it from the picture, and make sure `--cp-ink` reads on it.
 
 Looks to avoid unless the object truly asks for them, because they appear on every generated page: violet-to-blue glow, cream paper with a thin serif and terracotta, near-black with one neon colour, pastel mesh gradients.

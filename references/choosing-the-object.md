@@ -24,7 +24,7 @@ Software, finance, insurance and services have nothing to hold. Do not reach for
 - What physical thing behaves the same way: fills up, leaks, balances, folds, grows, comes back?
 - What is lying on the customer's table when they need it?
 
-A translation service is not a globe with speech bubbles. It might be one key cut to fit two locks.
+A translation service is not a globe with speech bubbles. It might be one zip that joins two different cloths.
 
 ## Score them
 
@@ -70,6 +70,10 @@ A thing that just stands there looks like a photo from a catalogue. A thing to w
 | Something that grew | a few petals or leaves that came loose |
 | A tool | the mark it has just left |
 | A place, a rest, a treasure | still |
+
+## Not modest
+
+The commonest fault of a finished page is an object that is a little too small, a little too plain and exactly in the middle. Before you draw, decide what is **extreme** about it: so large that it leaves the screen, so close that you see the tool marks, so many that they fill a side, or caught at the one moment when it is about to fall. One of these is enough.
 
 ## Check the winner
 

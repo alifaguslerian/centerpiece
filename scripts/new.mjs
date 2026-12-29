@@ -1,43 +1,53 @@
 #!/usr/bin/env node
 // Start a page. First ask for a hand of choices, then build a page that already works from the ones you pick.
-//   node scripts/new.mjs "Business name" --shape tall --feel calm
-//   node scripts/new.mjs <page-dir> --name "Business name" --shape tall --feel calm --scene soft --layout stands/left --light fresh-mint \
+//   node scripts/new.mjs "Business name" --shape tall --feel calm --colour "#c96a2e" --of ceramic
+//   node scripts/new.mjs <page-dir> --name "Business name" --shape tall --feel calm --colour "#c96a2e" --of ceramic --scene soft --layout stands/left --light mint-morning \
 //        --from "upper right" --font marcellus --headline "Two|parts" --line "What this is, in twelve words." --action "Do it" \
 //        [--body figtree] [--lang en] [--because "why not from the hand"]
 import { execFileSync } from 'node:child_process';
 import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { FEELS, FONTS, FROM, hand, LAYOUTS, LIGHTS, SHAPES, WORN } from './choices.mjs';
+import { FEELS, FONTS, FROM, hand, LAYOUTS, SHAPES, WORN } from './choices.mjs';
 import { VARIANTS, variantsOf } from './compose.mjs';
-import { letterOf, measure, plan, rank, write, wrong } from './fit.mjs';
+import { forms, letterOf, measure, plan, rank, write, wrong } from './fit.mjs';
 import { browser, die, options, ROOT } from './lib.mjs';
+import { KIND_NAMES, own } from './light.mjs';
+import { MADE, momentCode, MOMENTS } from './moments.mjs';
 
 const SCENES = { metal: 'turned or cast things, metal, glass and wood', soft: 'things that grew, were baked or were kneaded; stone, wax, clay', surface: 'flat or cut-open things seen straight on', strands: 'things made of threads, hair, petals, grass or lights', graphic: 'crisp flat shapes, paper, print, toys' };
-const o = options(process.argv.slice(2)), first = o._[0] || die('usage: new.mjs "Business name" --shape tall|round|wide --feel calm|precise|warm|playful|loud');
+const o = options(process.argv.slice(2)), first = o._[0] || die('usage: new.mjs "Business name" --shape tall|round|wide --feel calm|precise|warm|playful|loud --colour "#rrggbb" --of metal|wood|…');
 const list = (all) => Object.entries(all).map(([k, v]) => `  ${k.padEnd(10)}${v}`).join('\n');
 if (!SHAPES[o.shape]) die(`--shape is missing. How is the object you chose, from the side you will show?\n${list(SHAPES)}`);
 if (!FEELS[o.feel]) die(`--feel is missing. What should a stranger feel about this business?\n${list(FEELS)}`);
 
-if (!o.layout) {
+if (!/^#[0-9a-f]{6}$/i.test(o.colour || '')) die('--colour is missing. What is the main colour of your object, as it is in life? Six digits, such as "#c96a2e" for fired clay. The ground and the button are mixed to suit it');
+if (!MADE[o.of]) die(`--of is missing. What is your object made of? The closest of: ${Object.keys(MADE).join(', ')}`);
+
+if (!o.headline) {
   const h = hand(first, o), pad = (s, n = 24) => String(s).padEnd(n);
-  console.log(`Your hand for "${first}", ${o.feel}, with an object that is ${SHAPES[o.shape]}. Pick one from each list. They fit no gallery page, and another business gets other ones.\n`);
-  console.log('light'); for (const k of h.lights) console.log(`  ${pad(k)}${pad(LIGHTS[k].say, 28)}${LIGHTS[k].stops.join(' ')}`);
+  console.log(`Your hand for "${first}", ${o.feel}, with an object that is ${SHAPES[o.shape]}. It was mixed for this name and this colour: nobody else gets it. Pick one from each list.\n`);
+  console.log('light'); for (const l of h.lights) console.log(`  ${pad(l.id)}${pad(l.say, 58)}${l.stops.join(' ')}`);
   console.log('from (where the light comes from)'); for (const k of h.from) console.log(`  ${k}`);
   console.log('font'); for (const f of h.fonts) console.log(`  ${pad(f.id)}${f.kind}`); console.log(`  See your headline in all of them: node scripts/specimen.mjs "Your headline" ${h.fonts.map((f) => f.id).join(' ')}`);
-  console.log('layout'); for (const k of h.layouts) { const [a, b] = k.split('/'); console.log(`  ${pad(k)}${LAYOUTS[a].say}. Here: ${VARIANTS[a][b]}`); }
+  console.log('layout (take the first; the second is only for an object that cannot do the first)'); for (const k of h.layouts) { const [a, b] = k.split('/'); console.log(`  ${pad(k)}${LAYOUTS[a].say}. Here: ${VARIANTS[a][b]}`); }
+  console.log('moment (what has just happened to it; the page starts with the first one drawn)'); for (const k of h.moments) console.log(`  ${pad(k)}${MOMENTS[k][0]}. The object must show it: ${MOMENTS[k][1]}`); console.log(`  ${pad('still')}nothing. For a thing that people should find calm or precious`);
   console.log('scene (choose by the object, not from a hand)'); for (const [k, v] of Object.entries(SCENES)) console.log(`  ${pad(k)}${v}`);
-  console.log(`\nThen: node scripts/new.mjs <page-dir> --name "${first}" --shape ${o.shape} --feel ${o.feel} --scene … --layout … --light … --from … --font … --headline "…" --line "…" --action "…"`);
+  console.log(`\nThen: node scripts/new.mjs <page-dir> --name "${first}" --shape ${o.shape} --feel ${o.feel} --colour "${o.colour}" --of ${o.of} --font … --light … --headline "…" --line "…" --action "…" --lang …\nWhatever you leave out (--layout, --light, --from, --font, --moment, --scene) is the first of its list.`);
   process.exit(0);
 }
 
 const need = (k, list) => { const v = o[k]; if (!v || v === true) die(`--${k} is missing${list ? `. Choose from: ${list.join(', ')}` : ''}`); if (list && !list.includes(v)) die(`--${k} "${v}" does not exist. Choose from: ${list.join(', ')}`); return v; };
-const name = need('name'), scene = need('scene', Object.keys(SCENES)), light = need('light', Object.keys(LIGHTS)), from = need('from', Object.keys(FROM)), font = need('font'), headline = need('headline'), line = need('line'), action = need('action');
-const h = hand(name, o), [layout, asked] = need('layout').split('/'); if (!LAYOUTS[layout]) die(`--layout "${layout}" does not exist. Choose from: ${Object.keys(LAYOUTS).join(', ')}`); if (asked && !variantsOf(layout).includes(asked)) die(`"${layout}" has no "${asked}". Choose from: ${variantsOf(layout).join(', ')}`);
-const variant = asked || h.layouts.find((k) => k.startsWith(`${layout}/`))?.split('/')[1] || variantsOf(layout)[0], C = LIGHTS[light], L = LAYOUTS[layout];
-const dealt = { light: h.lights, font: h.fonts.map((f) => f.id), layout: h.layouts.map((k) => k.split('/')[0]), from: h.from }, strays = Object.entries(dealt).filter(([k, list]) => !list.includes({ light, font, layout, from }[k])).map(([k]) => k);
+const SCENE = { metal: 'metal', wood: 'metal', paper: 'graphic', cloth: 'strands', glass: 'metal', ceramic: 'metal', stone: 'soft', plant: 'soft', food: 'soft', drink: 'metal', plastic: 'soft', ice: 'soft' }, first_ = hand(String(o.name), o);
+o.scene ||= SCENE[o.of]; o.layout ||= first_.layouts[0].startsWith('letter') && !String(o.headline).includes('[') ? first_.layouts[1] : first_.layouts[0]; o.light ||= first_.lights[0].id; o.from ||= first_.from[0]; o.font ||= first_.fonts[0].id;
+const name = need('name'), scene = need('scene', Object.keys(SCENES)), light = need('light'), from = need('from', Object.keys(FROM)), font = need('font'), said = need('headline'), line = need('line'), action = need('action');
+const h = hand(name, o), event = o.moment || h.moments[0], [layout, asked] = need('layout').split('/'); if (!LAYOUTS[layout]) die(`--layout "${layout}" does not exist. Choose from: ${Object.keys(LAYOUTS).join(', ')}`); if (asked && !variantsOf(layout).includes(asked)) die(`"${layout}" has no "${asked}". Choose from: ${variantsOf(layout).join(', ')}`);
+const variant = asked || h.layouts.find((k) => k.startsWith(`${layout}/`))?.split('/')[1] || variantsOf(layout)[0], C = h.lights.find((l) => l.id === light) || own(light, o.colour) || die(`--light "${light}" was not dealt. Choose from: ${h.lights.map((l) => l.id).join(', ')}. Your own is a hue in degrees and a kind, such as 150-clay, with --because. Kinds: ${KIND_NAMES.join(', ')}`), L = LAYOUTS[layout];
+const dealt = { light: h.lights.map((l) => l.id), font: h.fonts.map((f) => f.id), layout: h.layouts.map((k) => k.split('/')[0]), from: h.from }, strays = Object.entries(dealt).filter(([k, list]) => !list.includes({ light, font, layout, from }[k])).map(([k]) => k);
 if (strays.length && (!o.because || o.because === true)) die(`Not in the hand for "${name}": ${strays.join(', ')}. The hand exists because agents left alone all choose the same things. If yours is truly better, say why with --because "…"`);
+const headline = forms(said)[layout] ?? said;   // some layouts want two parts, some one: the words stay the same
 const feels = Object.values(FONTS).find((g) => g[font])?.[font]; if (feels && !feels.split(' ').includes(o.feel)) die(`${font} feels ${feels.replace(' ', ' and ')}, not ${o.feel}. Take one from the hand`);
 const bad = wrong(layout, headline); if (bad) die(bad);
+if (event !== 'still' && !MOMENTS[event]) die(`--moment "${event}" does not exist. Choose from: ${h.moments.join(', ')}, still. Others: ${Object.keys(MOMENTS).filter((k) => !h.moments.includes(k)).join(', ')}`);
 if (layout === 'letter' && o.shape === 'round' && !/[oO0]/.test(letterOf(headline))) die(`People will read "O" where the "${letterOf(headline)}" should be: a round object can only be an O or a 0. Take a word that has one, or another layout from the hand: ${h.layouts.filter((k) => !k.startsWith('letter')).join(', ')}`);
 if (await access(path.join(first, 'scene.js')).then(() => true, () => false)) die(`${first} already has a page. Choose another folder`);
 
@@ -65,12 +75,19 @@ ${faces.join('\n')}
 
 // The scene, with the object anywhere for now, in shadows of the ink's hue.
 const js = (await readFile(path.join(ROOT, 'assets/scenes', `${scene}.js`), 'utf8')).replace('/*VIEWS*/', '{ wide: { object: [800, 450, 250] }, tall: { object: [195, 420, 130] } }').replace('/*GROUND*/', `{ stops: [${C.stops.map((c) => `'${c}'`).join(', ')}], from: [${(FROM[from] || [0.5, 0.45]).join(', ')}] }`).replaceAll('/*SHADE*/', parseInt(C.ink.slice(3, 5), 16) > 128 ? '#0a0208' : C.ink);
-await writeFile(path.join(first, 'scene.js'), js.replace(/views: (\{.*\}),\n/, 'views: $1, // [x, y, radius] in page pixels, written by fit.mjs\n'));
+const alone = "const thing = stage.blank(); object(thing, o); stage.put(thing);   // on its own stage first, so that the moment can find its edge", spare = event === 'parts' ? "\n// One loose part of the object, for the moment. Replace it with a real part: a link, a tooth, a card.\nconst part = (stage, { at, size, blur, shadow }) => stage.piece((s) => object(s, [...at, size]), { blur, shadow });\n" : '';
+const acted = (event === 'still' ? js : js.replace(/if \(o\) object\(stage, o\);/, 'if (!o) return;\n      object(stage, o);').replace(/const ball = stage\.blank\(\); object\(ball, o\); stage\.put\(ball\);[^\n]*|(?<=\n      )object\(stage, o\);/, `${alone}\n      // The moment: ${MOMENTS[event][0]}. Add \`at: 2\` to move it to two o'clock, or \`size: 1.3\`. The object must show the cause: ${MOMENTS[event][1]}.\n      ${momentCode(event, { of: o.of, object: o.colour, seed: h.seed })}`)
+  .replace(/(from '\/engine\/canvas\.js';\n)/, "$1import { moment } from '/engine/effects.js';\n").replace('\nexport const layers', `${spare}\nexport const layers`))
+  .replace(/stage\.solid\(\{ shape, material,/, o.of === 'metal' && o.feel !== 'playful' ? "stage.solid({ real: true, /* real metal; leave this out for a softer, drawn look */ shape, material," : '$&');
+await writeFile(path.join(first, 'scene.js'), acted.replace(/views: (\{.*\}),\n/, 'views: $1, // [x, y, radius] in page pixels, written by fit.mjs\n'));
 // Compose around the placeholder, so that the page works from the start. fit.mjs does it again with the real object.
-const note = { name, layout, variant, headline, font, from, shape: o.shape, feel: o.feel, ink: C.ink, lightest: C.dark || light === 'blue-poster' ? C.stops.at(-1) : C.stops[0] }, b = await browser(); let done = null, others = [];
-try { const m = await measure(b, first, note); for (const v of [variant, ...variantsOf(layout).filter((k) => k !== variant)]) { const p = plan(m, layout, v, headline, name); if (!p) continue; note.variant = v; await write(first, note, m, p, { starter: true }); done = p; break; } if (!done) others = rank(m, headline).slice(0, 4).map((r) => `${r.layout}/${r.variant}`); } finally { await b.close(); }
+const note = { name, layout, variant, headline, font, from, shape: o.shape, feel: o.feel, ink: C.ink, lightest: C.dark ? C.stops.at(-1) : C.stops[0], spare: h.layouts.find((k) => !k.startsWith(`${layout}/`) && !k.startsWith('letter')) }, b = await browser(); let done = null, others = [];
+// If the layout cannot hold these words, take the other one from the hand, instead of sending the agent back.
+const spare_ = h.layouts.map((k) => k.split('/')).filter(([k]) => k !== layout && k !== 'letter'), tries = [[layout, variant], ...spare_];
+try { let m; for (const [k, v0] of tries) { note.layout = k; note.headline = forms(said)[k] ?? said; m = await measure(b, first, note); for (const v of [v0, ...variantsOf(k).filter((q) => q !== v0)]) { const p = plan(m, k, v, note.headline, name); if (!p) continue; note.variant = v; await write(first, note, m, p, { starter: true }); done = p; break; } if (done) break; } if (!done) others = rank(m, headline).slice(0, 4).map((r) => `${r.layout}/${r.variant}`); } finally { await b.close(); }
 if (!done) { for (const f of ['index.html', 'scene.js', 'art', 'fonts']) await rm(path.join(first, f), { recursive: true, force: true }); die(`"${layout}" cannot hold this headline in ${font} beside such an object. Shorten the headline, take a narrower font${others.length ? `, or choose a layout that can: ${others.join(', ')}` : ''}`); }
 const text = (await readFile(path.join(ROOT, 'assets/PLAN.md'), 'utf8')).replace('**Light.** Where it comes from and what time it feels like. Gradient. Display font and body font.', `**Light.** ${C.say}, from ${from === 'behind the object' ? from : `the ${from}`.replace('the straight', 'straight').replace('the low', 'low')}. ${C.stops.join(' ')}. Headline font ${font}, body font ${body}.${strays.length ? ` Not from the hand (${strays.join(', ')}): ${o.because}` : ''}`)
-  .replace('**Relation.** How the text and the object need each other. Wide: … Phone: …', `**Relation.** ${layout}/${note.variant}: ${L.say.toLowerCase()}; ${VARIANTS[layout][note.variant]}. Wide: … Phone: …`).replace('**Words.** Headline / sentence / action.', `**Words.** ${parts.join(' ').replace(/[[\]]/g, '')} / ${line} / ${action}`);
+  .replace('**Relation.** How the text and the object need each other. Wide: … Phone: …', `**Relation.** ${note.layout}/${note.variant}: ${LAYOUTS[note.layout].say.toLowerCase()}; ${VARIANTS[note.layout][note.variant]}. Wide: … Phone: …`).replace('**Words.** Headline / sentence / action.', `**Words.** ${parts.join(' ').replace(/[[\]]/g, '')} / ${line} / ${action}`)
+  .replace(/\*\*Moment\.\*\*[^\n]*/, event === 'still' ? '**Moment.** Still, because …' : layout === 'letter' ? '**Moment.** Still, because the object is a letter here, and a letter has to stand.' : `**Moment.** ${MOMENTS[event][0][0].toUpperCase()}${MOMENTS[event][0].slice(1)} (${event}). On the object you see: …`);
 await writeFile(path.join(first, 'PLAN.md'), text);
-console.log(`${first} is a working page with a placeholder object${note.variant !== variant ? ` (${layout}/${note.variant}, because ${variant} cannot hold these words)` : ''}. Look at it now:\n  node scripts/render.mjs ${first} --draft\nThen replace the object in scene.js, one part at a time. As soon as its outline is right:\n  node scripts/fit.mjs ${first}\nIt measures your object and composes the page around it. Until then the layout belongs to the placeholder.`);
+console.log(`${first} is a working page with a placeholder object${event !== 'still' && layout !== 'letter' ? ` and a moment: ${MOMENTS[event][0]}` : ''}${note.variant !== variant || note.layout !== layout ? ` (${note.layout}/${note.variant}, because ${layout}/${variant} cannot hold these words)` : ''}. Look at it now:\n  node scripts/render.mjs ${first} --draft\nThen replace the object in scene.js, one part at a time. As soon as its outline is right:\n  node scripts/fit.mjs ${first}\nIt measures your object and composes the page around it. Until then the layout belongs to the placeholder.`);

@@ -156,7 +156,7 @@ try {
     const look = await page.evaluate(() => { const hsl = (s) => { const [r, g, b] = s.match(/[\d.]+/g).map((v) => v / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m; return { h: !d ? 0 : M === r ? (((g - b) / d + 6) % 6) * 60 : M === g ? ((b - r) / d + 2) * 60 : ((r - g) / d + 4) * 60, s: d, l: (M + m) / 2 }; }, a = document.querySelector('.cp-action'), h = document.querySelector('.cp-headline'); return { ink: hsl(getComputedStyle(h).color), button: a && hsl(getComputedStyle(a).backgroundColor), family: getComputedStyle(h).fontFamily.split(',')[0].replace(/["']/g, '').trim() }; });
     // Size and empty space, against 27 finished pages. Only Bolong has a picture this small, and there it is a letter of a huge word.
     const m = await roomNumbers(b, site.url), isLetter = await page.locator('.cp-headline img').count();
-    for (const [screen, r, small, short, hole] of [['wide', m.wide, 0.15, 0.62, 0.18], ['phone', m.phone, 0.14, 0.47, 0.18]]) {
+    for (const [screen, r, small, short, hole] of [['wide', m.wide, 0.15, 0.78, 0.18], ['phone', m.phone, 0.13, 0.54, 0.18]]) {
       if (!isLetter && r.size < small && r.reach < short) fail(screen, `the object is small: it covers ${Math.round(r.size * 100)}% of the screen and reaches across ${Math.round(r.reach * 100)}% of it. Run fit.mjs, or --all to find a layout that lets it grow`);
       if (r.empty > hole) warn(screen, `a rectangle of ${Math.round(r.empty * 100)}% of the screen holds neither picture nor words, and nearly every gallery page leaves less. Is it calm on purpose, or left over? Move or enlarge the object`);
     }
@@ -177,7 +177,7 @@ try {
       if (rows < 5) fail('plan', `PLAN.md has ${rows} candidates, step 2 asks for five`); if (/Three things it could be mistaken for, and why/.test(plan)) fail('plan', 'the lookalikes are not filled in: what else could this object be?');
       if (!inGallery) { // What has just happened, or why nothing has.
         const moment = plan.match(/\*\*Moment\.?\*\*\.?([\s\S]*?)(?=\n\s*\n|\n\*\*|\n#|$)/)?.[1].trim() || '', still = /^still\b/i.test(moment), acts = /engine\/effects\.js/.test(scene), most = Math.max(0, ...Object.values(loose || {}).map((l) => l.length));
-        if (moment.split(/\s+/).length < 5 || /^What has just happened, in one sentence/.test(moment)) fail('plan', 'the Moment is not filled in: what has just happened to the object, in one sentence? Or write "Still, because …"');
+        if (moment.split(/\s+/).length < 5 || /…\s*$|^What has just happened, in one sentence/.test(moment)) fail('plan', 'the Moment is not filled in: what has just happened to the object, in one sentence? Or write "Still, because …"');
         else if (still && acts) fail('plan', 'the Moment says that the page is still, but scene.js draws effects. Change one of them');
         if (most > 8) warn('moment', `${most} loose pieces. Three to seven are a moment, more are confetti`); }
       if (rounds < 3) fail('plan', `PLAN.md has ${rounds} rounds, and the first render is never the best one. Look, name the ugliest part, fix it, render again; at least three times`); }
