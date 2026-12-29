@@ -36,6 +36,8 @@ A `Mat` cannot be chosen with `? :`. Write `if (id < 1.5) return …; return …
 Mat(color, gloss, shine, metal, soft)   // all 0 to 1. gloss: sharp reflection. shine: how much. soft: light leaking through
 ```
 
+**Metal that must pass for real:** add `real: true` to `stage.solid`. Everything with `metal` above .5 then mirrors a room with hard windows, gets thin bright edges, dark corners and small unevenness. You draw only the shape. `soft` in the `Mat` becomes brushing, 0 polished to 1 turned on a lathe, along `grain: [0,1,0]`. `edge: .014` is the width of the bright edges. Leave `real` out for a softer, drawn look, which suits most cheerful pages. Do not add brush marks or wood-like grain to the colour yourself: that is what makes brass look like wood.
+
 What makes a thing look expensive is one clear highlight, not more texture. Give one part of the object high gloss and keep the rest quiet.
 
 ## Placing and lighting

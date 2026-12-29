@@ -41,8 +41,34 @@ vec4 paint(vec2 at){
   float lamp=m.metal*smoothstep(1.1,2.6,max(env.r,max(env.g,env.b)));
   c+=env*mix(vec3(fr),mix(m.color,vec3(1.,.96,.88),.62*lamp)*(.35+.65*m.shine),m.metal)*mix(.35,1.,ao);
   float hl=pow(max(dot(n,normalize(l-rd)),0.),mix(6.,140.,m.gloss));c+=u_sun*hl*m.shine*mix(.06,.30,m.gloss)*sh*(1.-m.metal);
+#ifdef REAL
+  if(m.metal>.5){_keep(vec3(dot(n,rt),dot(n,up),dot(n,eye)),p,m,ao,sh,t);return vec4(vec3(0),1.);}
+#endif
   return finish(_expose(c),p,n,t);}
 `;
+// `real: true`: metal that has to pass for the real thing, in two steps. First the solid is drawn once and leaves its directions, places and colours behind.
+export const REAL_KEEP = /* glsl */ `vec4 _k0,_k1,_k2;void _keep(vec3 n,vec3 p,Mat m,float ao,float sh,float t){_k0=vec4(n,1.+t);_k1=vec4(p,m.gloss);_k2=vec4(m.color,floor(clamp(m.soft,0.,1.)*63.)+floor(clamp(ao,0.,1.)*63.)*64.+floor(clamp(sh,0.,1.)*63.)*4096.);}`;
+// Then this looks at the neighbours of every point. Where the surface turns outward there is a thin bright edge, where it turns inward a cloth never reaches.
+// The reflection comes from finemetal.js: windows with hard edges, black between them. The agent draws none of this.
+export const REAL_SHADE = /* glsl */ `
+vec4 at_(sampler2D s,ivec2 q){return texelFetch(s,clamp(q,ivec2(0),textureSize(s,0)-1),0);}
+vec4 shade(ivec2 q,vec2 page){
+  vec4 a=at_(k0,q),lit=at_(k3,q);if(a.w<.5)return lit;
+  vec4 b=at_(k1,q),c=at_(k2,q);vec3 n=normalize(a.xyz),p=b.xyz;float bits=c.w,soft=mod(bits,64.)/63.,ao=mod(floor(bits/64.),64.)/63.,sh=floor(bits/4096.)/63.,gloss=b.w;
+  float out_=0.,in_=0.,R=max(u_edge*u_unit*_scale*2.,1.6);vec3 side=vec3(0);
+  for(int ring=1;ring<=2;ring++)for(int i=0;i<8;i++){float w=float(i)*.7854+float(ring)*.39,r=R*float(ring)*.5;vec2 d=vec2(cos(w),sin(w));vec4 k=at_(k0,q+ivec2(round(d*r)));
+    float gap=(k.w-a.w)*u_unit*_scale*2./r;                                       // how far behind or in front of us the neighbour lies
+    if(k.w<.5||gap>2.2){out_+=.75;side+=vec3(d,.3);}else if(gap<-2.2)in_+=.8;
+    else{float turn=dot(normalize(k.xyz)-n,vec3(d,0.));if(turn>0.){out_+=min(turn,.9);side+=k.xyz*turn;}else in_+=min(-turn,.9);}}
+  out_=smoothstep(.9,3.4,out_);in_=smoothstep(.6,4.5,in_);
+  vec2 u=(page-u_at)/u_unit;place(u*.8,u_from);
+  vec3 g=vec3(u_way.x,-u_way.y,u_way.z);vec3 v=normalize(vec3(n.x,-n.y,n.z)+(vec3(noise3(p*4.),noise3(p*4.+9.),noise3(p*4.+21.))-.5)*.12+(vec3(noise3(p*1.7+5.),noise3(p*1.7+31.),.5)-.5)*.34*smoothstep(.75,1.,gloss));
+  vec3 o=normalize(u_grain-1e-4),t1=normalize(cross(o,vec3(.31,.52,.79)));float line=hairlines(dot(p,t1),dot(p,o),62.)*smoothstep(.02,.3,soft),rough=clamp(mix(.46,.045,gloss)+.12*(fbm3(p*6.)-.45),.03,.6);
+  vec3 metal=pow(c.rgb,vec3(1.12))*.86,m=soft>.02?brushed(v,normalize(g.xy+1e-4),metal,rough*.8,.12+.62*soft,line):polished(v,metal,rough);
+  if(out_>.01){vec3 e=normalize(n+.62*normalize(side+vec3(0,0,.001)));m=mix(m,polished(vec3(e.x,-e.y,e.z),mix(metal,vec3(1.,.97,.92),.16),.07)*1.1+metal*(.12+.30*max(dot(normalize(side.xy+1e-4),vec2(u_from.x,-u_from.y)/length(u_from)),0.)),out_*.85);}
+  m*=mix(1.,.36,in_)*mix(.45,1.,ao)*mix(.70,1.,sh)*(.93+.14*noise3(p*11.));m=mix(m,m*vec3(.80,.68,.56),in_*.7);
+  return vec4(develop(m),1.);}`;
+
 export const SOLID_DEFAULTS = {
   at: [800, 450], unit: 200, eye: [0, 0.25, 1], distance: 9, reach: 3,
   light: [-0.55, 0.85, 0.65], sun: [1.25, 1.12, 1.0], sky: [0.6, 0.64, 0.7], ground: [0.5, 0.4, 0.4],

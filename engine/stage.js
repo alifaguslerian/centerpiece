@@ -3,7 +3,8 @@
 // screens with a different shape, but it must be painted.
 import { COMMON } from './glsl.js';
 import { MATERIALS } from './materials.js';
-import { SOLID, SOLID_DEFAULTS, TUMBLE } from './solid.js';
+import { REAL_KEEP, REAL_SHADE, SOLID, SOLID_DEFAULTS, TUMBLE } from './solid.js';
+import { FINE_METAL } from './finemetal.js';
 import { LIQUID, LIQUID_DEFAULTS } from './liquid.js';
 
 export const VIEWS = {
@@ -19,6 +20,9 @@ const uniformLine = (k, v) => {
   if (Array.isArray(v) && v.length >= 2 && v.length <= 4) return `uniform vec${v.length} u_${k};`;
   throw new Error(`uniform "${k}" must be a number, a #hex colour, 2 to 4 numbers, or a canvas, image or stage`);
 };
+const head = (outs, uniforms) => `#version 300 es
+precision highp float;precision highp sampler2D;${outs}uniform vec2 _size;uniform float _scale;uniform vec2 _origin;
+${Object.entries(uniforms).map(([k, v]) => uniformLine(k, v)).join('\n')}`;
 const linear = (hex) => {
   const n = parseInt(hex.replace('#', ''), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => Math.pow(c / 255, 2.2));
@@ -60,9 +64,7 @@ export class Stage {
    * Read a picture with ink(u_name, uv), or a stage with onStage(u_name, at). `aa` supersamples: 2 is right for hard edges.
    */
   shader(body, uniforms = {}, { aa = 2, box } = {}) {
-    const frag = `#version 300 es
-precision highp float;out vec4 _o;uniform vec2 _size;uniform float _scale;uniform vec2 _origin;
-${Object.entries(uniforms).map(([k, v]) => uniformLine(k, v)).join('\n')}
+    const frag = `${head('out vec4 _o;', uniforms)}
 ${COMMON}
 // A drawn picture, in linear colour. uv runs 0 to 1 from the top left; outside it is empty.
 vec4 ink(sampler2D s,vec2 uv){if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return vec4(0);vec4 c=texture(s,uv);return vec4(c.a>0.?pow(c.rgb/c.a,vec3(2.2)):vec3(0),c.a);}
@@ -76,13 +78,14 @@ void main(){vec4 s=vec4(0);for(int y=0;y<${aa};y++)for(int x=0;x<${aa};x++){
     return this;
   }
 
-  /** Raymarched solid. See solid.js for what `shape` and `material` must define. */
-  solid({ shape, material, finish, aa = 2, uniforms = {}, ...place }) {
+  /** Raymarched solid. See solid.js for what `shape` and `material` must define. `real: true` makes its metal parts look like real metal. */
+  solid({ shape, material, finish, aa = 2, real = false, uniforms = {}, ...place }) {
     const u = { ...SOLID_DEFAULTS, ...place, ...uniforms };
     const last = finish || 'vec4 finish(vec3 c,vec3 p,vec3 n,float t){return vec4(c,1.);}';
     const define = /float\s+relief\s*\(/.test(shape + material) ? '#define RELIEF\n' : '';
     const far = (u.unit * u.reach * u.distance) / Math.max(1, u.distance - u.reach), box = [u.at[0] - far, u.at[1] - far, far * 2, far * 2];
-    return this.shader(`${define}${MATERIALS}\n${TUMBLE}\n${shape}\n${material}\n${last}\n${SOLID}`, u, { aa, box });
+    const body = `${define}${MATERIALS}\n${TUMBLE}\n${shape}\n${material}\n${last}\n${SOLID}`;
+    return real ? this.#real(body, u, box) : this.shader(body, u, { aa, box });
   }
 
   /** Clear liquid: honey, syrup, juice, glass. `shape` returns a plain distance. See liquid.js. */
@@ -112,7 +115,20 @@ void main(){vec4 s=vec4(0);for(int y=0;y<${aa};y++)for(int x=0;x<${aa};x++){
   /** Load a page font so it can be drawn into the picture. Call before draw(). */
   async font(family, file, descriptors = {}) { const f = new FontFace(family, `url(/page/fonts/${file})`, descriptors); document.fonts.add(await f.load()); return family; }
 
-  #run(frag, uniforms, box) {
+  /** Two steps: the solid leaves its geometry in textures, tile by tile, and REAL_SHADE turns the metal parts into metal. */
+  #real(body, u, box) {
+    const { edge = 0.014, grain = [0, 1, 0], ...rest } = u, norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+    const back = norm(u.eye), rt = norm(cross(back.map((v) => -v), Math.abs(back[1]) > 0.98 ? [0, 0, -1] : [0, 1, 0])), up = cross(rt, back.map((v) => -v)), l = norm(u.light), see = (a) => [dot(a, rt), dot(a, up), dot(a, back)], shown = see(l), from = [shown[0] || 1e-4, -shown[1] || -1e-4];
+    const keep = `${head('layout(location=0) out vec4 _0;layout(location=1) out vec4 _1;layout(location=2) out vec4 _2;layout(location=3) out vec4 _3;uniform vec2 _tile;', rest)}\n${COMMON}\n#define REAL\n${body.replace(TUMBLE, `${REAL_KEEP}\n${TUMBLE}`)}
+void main(){_k0=_k1=_k2=vec4(0);vec2 f=gl_FragCoord.xy*.5+_tile;_3=max(paint(vec2(f.x,_size.y-f.y)/_scale-_origin),0.);_0=_k0;_1=_k1;_2=_k2;}`;
+    const extra = { at: u.at, unit: u.unit, edge, grain, from, way: see(norm(grain)) };
+    const shade = `${head('out vec4 _o;uniform sampler2D k0,k1,k2,k3;uniform vec2 _tile;', extra)}\n${COMMON}\n${FINE_METAL}\n${REAL_SHADE}
+void main(){vec4 s=vec4(0);for(int y=0;y<2;y++)for(int x=0;x<2;x++){vec2 f=gl_FragCoord.xy-.5+(vec2(x,y)+.5)*.5;vec4 c=shade(ivec2(floor((f-_tile)*2.)),vec2(f.x,_size.y-f.y)/_scale-_origin);s+=vec4(min(c.rgb,4.)*c.a,c.a);}
+  s/=4.;_o=s.a>0.?vec4(toSRGB(s.rgb/s.a)*s.a,s.a):vec4(0);}`;
+    this.#run(shade, extra, box, { keep, rest }); return this;
+  }
+
+  #run(frag, uniforms, box, first) {
     const cv = document.createElement('canvas'); cv.width = this.canvas.width; cv.height = this.canvas.height;
     const g = cv.getContext('webgl2', { preserveDrawingBuffer: true, premultipliedAlpha: true, antialias: false });
     if (!g) throw new Error('WebGL2 is not available in this browser');
@@ -122,11 +138,11 @@ void main(){vec4 s=vec4(0);for(int y=0;y<${aa};y++)for(int x=0;x<${aa};x++){
       if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error('shader did not compile\n' + excerpt(g.getShaderInfoLog(s), src));
       return s;
     };
-    const p = g.createProgram();
+    const build = (frag, uniforms) => { const p = g.createProgram();
     g.attachShader(p, compile(g.VERTEX_SHADER, `#version 300 es\nvoid main(){vec2 q=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(q*2.-1.,0,1);}`));
     g.attachShader(p, compile(g.FRAGMENT_SHADER, frag)); g.linkProgram(p);
     if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error('shader did not link: ' + g.getProgramInfoLog(p));
-    g.useProgram(p); g.viewport(0, 0, cv.width, cv.height);
+    g.useProgram(p);
     const loc = (n) => g.getUniformLocation(p, n);
     g.uniform2f(loc('_size'), cv.width, cv.height); g.uniform1f(loc('_scale'), this.scale); g.uniform2f(loc('_origin'), ...this.origin);
     let unit = 0;
@@ -140,11 +156,19 @@ void main(){vec4 s=vec4(0);for(int y=0;y<${aa};y++)for(int x=0;x<${aa};x++){
       const a = typeof v === 'number' ? [v] : typeof v === 'string' ? linear(v) : v;
       g[`uniform${a.length}f`](loc('u_' + k), ...a);
     }
+    return { p, loc }; };
+    const M = 14, T = 192, S = (T + 2 * M) * 2; let step1 = null, fbo;
+    if (first) { if (!g.getExtension('EXT_color_buffer_float')) throw new Error('this browser cannot draw `real: true`. Leave it out'); step1 = build(first.keep, first.rest); fbo = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, fbo);
+      for (let i = 0; i < 4; i++) { const t = g.createTexture(); g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); g.texStorage2D(g.TEXTURE_2D, 1, g.RGBA32F, S, S); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.NEAREST); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.NEAREST); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0 + i, g.TEXTURE_2D, t, 0); } }
+    const step2 = build(frag, uniforms); if (first) for (let i = 0; i < 4; i++) g.uniform1i(step2.loc('k' + i), i); g.viewport(0, 0, cv.width, cv.height);
     // Small tiles keep software renderers and weak GPUs from hitting their time limit on heavy shaders.
     g.enable(g.SCISSOR_TEST);
     // `box` [x, y, w, h] in page pixels: nothing is drawn outside it, so a small piece costs little.
     const [bx, by, bw, bh] = box ? [(box[0] + this.origin[0]) * this.scale, cv.height - (box[1] + box[3] + this.origin[1]) * this.scale, box[2] * this.scale, box[3] * this.scale] : [0, 0, cv.width, cv.height];
-    for (let y = 0; y < cv.height; y += 192) for (let x = 0; x < cv.width; x += 192) { if (x > bx + bw || x + 192 < bx || y > by + bh || y + 192 < by) continue; g.scissor(x, y, 192, 192); g.drawArrays(g.TRIANGLES, 0, 3); g.finish(); }
+    for (let y = 0; y < cv.height; y += 192) for (let x = 0; x < cv.width; x += 192) { if (x > bx + bw || x + 192 < bx || y > by + bh || y + 192 < by) continue;
+      if (first) { g.useProgram(step1.p); g.uniform2f(step1.loc('_tile'), x - M, y - M); g.bindFramebuffer(g.FRAMEBUFFER, fbo); g.drawBuffers([0, 1, 2, 3].map((i) => g.COLOR_ATTACHMENT0 + i)); g.viewport(0, 0, S, S); g.disable(g.SCISSOR_TEST); g.drawArrays(g.TRIANGLES, 0, 3); g.finish();
+        g.bindFramebuffer(g.FRAMEBUFFER, null); g.useProgram(step2.p); g.uniform2f(step2.loc('_tile'), x - M, y - M); g.viewport(0, 0, cv.width, cv.height); g.enable(g.SCISSOR_TEST); }
+      g.scissor(x, y, 192, 192); g.drawArrays(g.TRIANGLES, 0, 3); g.finish(); }
     this.ctx.save(); this.ctx.setTransform(1, 0, 0, 1, 0, 0); this.ctx.drawImage(cv, 0, 0); this.ctx.restore();
     g.getExtension('WEBGL_lose_context')?.loseContext();
   }
