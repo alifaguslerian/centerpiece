@@ -103,7 +103,7 @@ The businesses are invented, and most of the words are Indonesian. Each folder h
 
 ## It does not start from nothing
 
-Left alone, agents make the same page for every business: dark ground, cream serif, amber button, object on the right. So `scripts/new.mjs` deals each business its own few lights, fonts and layouts, and builds a page that already works. The agent then turns the placeholder object into the right one, and `scripts/fit.mjs` measures it and sets the words against its real edge. Five of these are the starting objects, untouched. The candle is what one of them became.
+Left alone, agents make the same page for every business: dark ground, cream serif, amber button, object on the right. So `scripts/new.mjs` mixes the light of each business from the colour of its object, deals it a layout, fonts and something that has just happened, and builds a page that already works. The agent then turns the placeholder object into the right one, and `scripts/fit.mjs` measures it and sets the words against its real edge. Five of these are the starting objects, untouched. The candle is what one of them became.
 
 ![Five starting pages and one finished page](docs/starters.webp)
 
@@ -113,10 +113,9 @@ Everything also works by hand. `references/layout-and-phone.md` explains the coo
 
 ```sh
 npm install && npx playwright install chromium
-node scripts/new.mjs "Sea Soap" --shape round --feel calm              # deals lights, fonts and layouts for this name
-node scripts/new.mjs my-page --name "Sea Soap" --shape round --feel calm --scene soft --layout giant/left \
-  --light sea-glass --from "upper left" --font marcellus --headline "Swim,|then soap" --line "Soap that lathers in salt water." --action "See soaps" \
-  --because "trying it out"
+node scripts/new.mjs "Sea Soap" --shape round --feel calm --colour "#e8dcc4" --of plastic    # mixes light, deals fonts, a layout and a moment
+node scripts/new.mjs my-page --name "Sea Soap" --shape round --feel calm --colour "#e8dcc4" --of plastic --scene soft \
+  --headline "Swim, then soap" --line "Soap that lathers in salt water." --action "See soaps"
 node scripts/fit.mjs my-page                 # after you change the object: measures it, composes the page around it
 node scripts/render.mjs my-page --draft      # draws, then photographs seven screen sizes
 node scripts/check.mjs my-page               # contrast, overlaps, fonts, file size, copy length

@@ -56,13 +56,14 @@ Read `references/choosing-the-object.md`. Write five candidates from five direct
 ### 3. Take your hand
 
 ```sh
-node "$CP/scripts/new.mjs" "Business name" --shape tall --feel calm
+node "$CP/scripts/new.mjs" "Business name" --shape tall --feel calm --colour "#b5542e" --of ceramic
 ```
 
-`--shape` is your object from the side you show: `tall`, `round` or `wide`. `--feel` is what a stranger should feel: `calm` (they hand over something they care about), `precise`, `warm`, `playful` or `loud`. It deals four lights, six headline fonts and three layouts. Choose what fits the object:
+`--shape` is your object from the side you show: `tall`, `round` or `wide`. `--feel` is what a stranger should feel: `calm` (they hand over something they care about), `precise`, `warm`, `playful` or `loud`. `--colour` is the main colour of the object in life, and `--of` what it is made of. From these it mixes four lights for this business alone, and deals six headline fonts, a layout and a moment.
 
-- **Layout first.** Each is a relation and a variant, such as `stands/left`. More relations are in `references/text-object-relations.md`.
-- **Light:** one that sets the object off. A yellow object on yellow disappears.
+- **Layout: take the first one,** even if it is not the one you would choose. Every agent chooses the same two, and then all pages look alike. The second is for an object that cannot do the first: only things that hang can hang.
+- **Light:** the one that sets the object off best. Take another than the blue one, if there is one.
+- **Moment:** the first one, if your object can show its cause. Otherwise the second, another from the list, or `still`.
 - **Font:** look at your real headline in all six with the `specimen.mjs` command it prints. Open the picture; do not choose by name.
 
 You may leave the hand with `--because`. "It looks elegant" is no reason.
@@ -72,26 +73,26 @@ You may leave the hand with `--because`. "It looks elegant" is no reason.
 Read the part about words in `references/color-type-copy.md`. Then build:
 
 ```sh
-node "$CP/scripts/new.mjs" <page> --name "…" --shape tall --feel warm --scene soft --layout stands/left \
-  --light fresh-mint --from "upper right" --font corben --headline "…" --line "…" --action "…" --lang en
+node "$CP/scripts/new.mjs" <page> --name "…" --shape tall --feel warm --colour "#…" --of plant --scene soft \
+  --light … --font … --headline "…" --line "…" --action "…" --lang en      # what you leave out is the first of its list
 node "$CP/scripts/render.mjs" <page> --draft
 ```
 
-`--headline` takes `|` between two parts, or brackets around the letter the object replaces, as in `B[O]LD`. A round object can only be an O or a 0. The command fetches the fonts and writes `PLAN.md`, `index.html` and `scene.js`.
+`--headline` may have `|` where it splits. For the layout `letter`, put the letter the object replaces in brackets, as in `B[O]LD`; a round object can only be an O or a 0. The command fetches the fonts and writes `PLAN.md`, `index.html` and `scene.js`.
 
-`--scene` is the technique. Choose it by what your object is made of:
+`--scene` is the technique, and decides the object you start from:
 
-| Your object | `--scene` | Starts as | Then read | Gallery pages to learn from |
-| --- | --- | --- | --- | --- |
-| Turned, cast, forged, or made of wood | `metal` | a hand bell | `references/drawing-solid.md` | tungku, hallam |
-| Grown, cooked, kneaded, worn, matte | `soft` | a pear | `references/drawing-solid.md` | bolong, gelato-nona, kembang, raut |
-| Flat, cut open, or seen from straight above | `surface` | a sawn log | `references/drawing-surface.md` | peras, akik, seduh, kakao-kita |
-| Threads, hair, petals, grass, drops, lights | `strands` | a ball of wool | `references/drawing-strands.md` | merak, mentari, palung, warung-malam |
-| Crisp flat shapes, paper, print | `graphic` | a paper balloon | `references/drawing-strands.md` | sahabat-pena |
-| Clear liquid | `soft`, then `stage.liquid` | | `references/drawing-solid.md` | lebah-rimba, byur |
-| The letters themselves | any | | `references/drawing-lettering.md` | tenun, warung-malam |
+| Your object | `--scene` | Then read | Gallery pages to learn from |
+| --- | --- | --- | --- |
+| Turned, cast, forged, or made of wood | `metal` | `references/drawing-solid.md` | tungku, hallam |
+| Grown, cooked, kneaded, worn, matte | `soft` | `references/drawing-solid.md` | bolong, gelato-nona, kembang, raut |
+| Flat, cut open, or seen from straight above | `surface` | `references/drawing-surface.md` | peras, akik, seduh, kakao-kita |
+| Threads, hair, petals, grass, drops, lights | `strands` | `references/drawing-strands.md` | merak, mentari, palung, warung-malam |
+| Crisp flat shapes, paper, print | `graphic` | `references/drawing-strands.md` | sahabat-pena |
+| Clear liquid | `soft`, then `stage.liquid` | `references/drawing-solid.md` | lebah-rimba, byur |
+| The letters themselves | any | `references/drawing-lettering.md` | tenun, warung-malam |
 
-Open `shots/wide.png` and `shots/phone.png`. The page already works; only the object is wrong. Fill in the rest of `PLAN.md`: the candidates, the lookalikes, the moment, and, if the page goes on, the customer's questions. `gallery/hallam/PLAN.md` shows a finished one.
+Open `shots/wide.png` and `shots/phone.png`. The page already works, with a moment drawn; only the object is wrong. Fill in the rest of `PLAN.md`: the candidates, the lookalikes, the moment, and, if the page goes on, the customer's questions. `gallery/hallam/PLAN.md` shows a finished one.
 
 Tell the user in two or three lines what the object, layout and headline are. Carry on without waiting, unless they asked to approve the plan first.
 
@@ -99,13 +100,13 @@ Tell the user in two or three lines what the object, layout and headline are. Ca
 
 **Do not start from an empty file, and do not rewrite `scene.js` in one go.** Keep the starter's light, shadow and surface, and exchange one thing at a time. Render after every line of this list, and open the picture:
 
-1. **Outline.** Replace `shape` (or the paths) with three to six simple parts. Fill the circle the layout gives you: the object reaches from -1 to 1. Stop when the outline alone says what it is, in `shots/glance.png`. **Then compose the page around it:** `node "$CP/scripts/fit.mjs" <page>` measures your object, makes it as large as the screen allows and sets the words against its real edge. Run it again whenever the outline changes.
+1. **Outline.** Replace `shape` (or the paths) with three to six simple parts. Fill the circle the layout gives you: the object reaches from -1 to 1. Stop when `shots/glance.png` says what it is. **Then compose the page around it:** `node "$CP/scripts/fit.mjs" <page>` measures your object, makes it as large as the screen allows and sets the words against its real edge. Run it again whenever the outline changes. **If the object looks modest, it is too small:** let it leave the screen.
 2. **Edges and joins.** Nothing real has a perfectly sharp edge. Round them and blend the joins with `smin`.
 3. **The part only this object has:** a rim, a seam, a hinge, a stalk, a thread. Without one it looks like a toy brick.
-4. **Surface.** Put pores, grain, engraving or stitches in `relief`, not in the colour. Then take a `--crop`: does it look real, or like a toy? Smooth is right for most pages. If people must trust the thing itself, read **Real metal** in `references/drawing-surface.md`.
+4. **Surface.** Put pores, grain, engraving or stitches in `relief`, not in the colour. Then take a `--crop`: does it look real, or like a toy? Metal parts of a solid look like real metal with `real: true` in `stage.solid`; leave it out for a softer, drawn look. For flat drawings see **Real metal** in `references/drawing-surface.md`.
 5. **Colour.** Three or four tones that change for a reason: worn edges, a ripe side, a burnt rim. Never one flat colour with noise on it.
 6. **Light.** One clear bright highlight, one side in shade, and a contact shadow that touches the object.
-7. **The moment,** if the plan has one. `references/drawing-effects.md` has splashes, steam, petals, chips, sparks and more, ready to use, and `scatter`, which keeps loose pieces off the words. Start it exactly where its cause is.
+7. **The moment.** `moment(stage, 'steam', …)` is already in `scene.js`. It finds the edge of your object and the free room by itself. Change its kind, colour or place (`at: 2` is two o'clock), and **draw the cause on the object**: the cut, the open rim, the gap. More in `references/drawing-effects.md`. If nothing fits, delete the line and write in the plan why the page is still.
 
 ```sh
 node "$CP/scripts/render.mjs" <page> --draft                 # half size, quick
@@ -118,7 +119,7 @@ The `scene.js` of the closest gallery page shows how a part is built. Do not cop
 
 ### 6. Fit the words to it
 
-`node "$CP/scripts/fit.mjs" <page> --all` tries every layout with your object and your words. Look at two (`--layout giant/left`), or at another arrangement (`--take 2`), before you settle; adjust by hand if needed. The phone is a second composition, not a crop. Then replace the nav, the links and the alt text, and build the scenes below the first screen with the same colours, parts and light. `gallery/hallam` is the complete example.
+`node "$CP/scripts/fit.mjs" <page> --take 2` shows another arrangement of the same layout. Look at two before you settle; adjust by hand if needed. `--all` lists every layout that fits, for when yours truly fails. The phone is a second composition, not a crop. Then replace the nav, the links and the alt text, and build the scenes below the first screen with the same colours, parts and light. `gallery/hallam` is the complete example.
 
 ### 7. Look, then measure
 

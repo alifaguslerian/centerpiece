@@ -18,8 +18,10 @@ node scripts/check.mjs gallery/tungku      # should end with "Nothing is broken"
 | --- | --- |
 | `SKILL.md` | The only file an agent surely reads. Keep it short. Every rule has its reason beside it |
 | `references/` | Read one at a time, when a step asks for it |
-| `scripts/choices.mjs` | Lights, fonts and layouts that `new.mjs` deals out. The business name is the seed, so the same name gets the same hand. Fonts are labelled by feeling, layouts by the shape of object they suit |
-| `scripts/compose.mjs` | The six layouts and their variants. Pure arithmetic: it gets an outline, letters and boxes, proposes placements and keeps the best |
+| `scripts/choices.mjs` | Fonts and layouts that `new.mjs` deals out. One layout is meant to be used, the second is a spare: with three to choose from, every agent took the same one. The business name is the seed, so the same name gets the same hand. Fonts are labelled by feeling, layouts by the shape of object they suit |
+| `scripts/light.mjs` | Mixes gradient, ink and button from the object's colour and the business name. There is no list of palettes, because agents copied the same pale blue from it. Blue comes to one business in five |
+| `scripts/moments.mjs` | What may happen to an object, by its material, and the line of code that draws it |
+| `scripts/compose.mjs` | The eight layouts and their variants. Pure arithmetic: it gets an outline, letters and boxes, proposes placements and keeps the best |
 | `scripts/fit.mjs` | Measures the object (`silhouette.mjs`), the letters and the nav in the browser, asks `compose.mjs`, and writes the answer into the page. `new.mjs` uses it too |
 | `scripts/new.mjs` | Prints a hand, or builds a working page from the choices |
 | `scripts/words.mjs` | Boxes around every letter and button on the first screen, for all screen sizes. `render.mjs` gives them to scenes that use `scatter`, and writes where the pieces landed to `pieces.json` |
@@ -41,6 +43,8 @@ node scripts/check.mjs gallery/tungku      # should end with "Nothing is broken"
 Always open the pictures. Every serious mistake in this project passed the checks.
 
 ## Rules that keep the skill honest
+
+- **Quality belongs in the tools.** Many different agents use this, small ones too. If one skips a rule, do not write the rule larger: make the script do it. Pages made by whoever wrote the skill prove nothing.
 
 - **The test requests stay out of the instructions.** Never use a business or an object from `evals/` as an example in `SKILL.md`, `references/`, `scripts/` or `assets/`. It happened twice, and the runs had to be repeated.
 - **A page made to test the skill never sees `evals/`.** Test with the packed version, which leaves that folder out, in a folder outside this repository.
