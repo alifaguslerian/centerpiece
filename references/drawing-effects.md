@@ -7,6 +7,18 @@ import * as fx from '/engine/effects.js';
 fx.steam(stage, { at: [800, 300], width: 120, height: 340, color: '#fff4e0', seed: 4 });
 ```
 
+**Usually one call is enough.** `new.mjs` has already written it into `scene.js`:
+
+```js
+import { moment } from '/engine/effects.js';
+const thing = stage.blank(); object(thing, o); stage.put(thing);   // the object alone, so that its edge can be found
+moment(stage, 'leaves', { on: thing, place: o, color: ['#2f6b1e', '#8fbf45'], seed: 4 });
+```
+
+It starts at the edge of the object, on the side with the most room, and keeps loose pieces off the words. Change only what you need: `at: 2` moves it to two o'clock, `size: 1.3` makes it larger, `seed` rearranges it. Kinds: `leaves petals sheets shavings splinters shards lumps parts` (loose pieces), `drops splash steam dew frost mist bubbles` (wet, hot, cold), `sparks powder dust`, and `swing` for a thing that hangs. `parts` scatters a piece you draw yourself: `part: (stage, { at, size, spin, seed, blur, shadow }) => …`, such as a link, a tooth or a card.
+
+The rest of this page is for building a moment by hand.
+
 - `at` and all sizes are page pixels. `angle` is in radians: 0 is right, -1.57 is up.
 - `seed` gives another arrangement. Try three before you change anything else.
 - Start the effect **at the place that causes it**: the rim, the tip, the cut, the point of contact. An effect that floats beside its cause is decoration.
@@ -20,7 +32,7 @@ fx.steam(stage, { at: [800, 300], width: 120, height: 340, color: '#fff4e0', see
 | Liquid running down | `runs` | rims, pots, jars |
 | Cold | `dew`, `frost`, `ice`, `mist` | bottles, cans, frozen things |
 | Hot | `steam` | bowls, pans, irons, fresh laundry |
-| Air | `bubbles`, `petal`, `leaf`, `powder` | soap, plants, pigments, cocoa |
+| Air | `bubbles`, `petal`, `leaf`, `powder`, `sheet` | soap, plants, pigments, cocoa, paper |
 | Cut, broken, ground | `shaving`, `chip`, `dust`, `sparks` | wood, chocolate, ceramics, metal |
 | Drawn | `stroke`, then `dust` at the tip | pencils, chalk, crayons |
 
@@ -94,6 +106,12 @@ stage.fill('#5b6fd6'); fx.bubbles(stage, { at: [40, 220], reach: 220, angle: -0.
 
 ```js
 [[80, 84, 62, -0.4, 0.5, '#1c6b34', '#7fbf4c'], [176, 170, 66, -0.6, 2.3, '#a8320c', '#f0a030']].forEach(([x, y, size, a, b, foot, tip]) => fx.leaf(stage, { at: [x, y], size, spin: [a, 0.3, b], color: [foot, tip] }));
+```
+
+**Sheets.** Paper in the air. `lines: 0` is blank, `bend` is how much it curls.
+
+```js
+fx.sheet(stage, { at: [92, 100], size: 74, spin: [0.5, 0.4, 0.3] }); fx.sheet(stage, { at: [184, 176], size: 56, spin: [-0.6, 0.5, 2.2], seed: 4 });
 ```
 
 **Shavings.** `cone: 1, pleats: 1` is a sharpened pencil. `cone: 0, pleats: 0` is a roll, as from a plane, a lathe or a block of chocolate.

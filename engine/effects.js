@@ -180,6 +180,16 @@ float relief(float id,vec3 w){vec3 p=tumble(w);return u_wood>.5?.010*noise3(p*ve
   if(id<1.5)return Mat(u_skin,.80,u_shine,0.,.10);return Mat(u_within*(.86+.26*fbm3(p*8.)),.25,.14*u_shine+.05,0.,.10);}` }), { blur, shadow });
 }
 
+/** One sheet of paper in the air, bent by it. `lines` are the rows of writing, 0 for a blank one. */
+export function sheet(stage, { at, size, spin = [0.6, 0.4, 0.3], color = '#fdfaf2', ink: written = '#5a6472', lines = 7, bend = 0.5, seed = 1, blur = 0, shadow, ...light }) {
+  return stage.piece((s) => s.solid({ ...SOFT, ...light, uniforms: { paper: color, written, lines, bend, seed }, at, unit: size, spin, reach: 1.35, step: 0.55, steps: 260,
+    shape: `vec3 flat_(vec3 w){vec3 q=tumble(w);q.z-=u_bend*(.55*q.y*q.y-.30*q.x*q.y+.10*sin(q.y*3.+u_seed));return q;}
+vec2 shape(vec3 w){vec3 q=flat_(w);return vec2(sdRoundBox(q,vec3(.62,.86,.006),.006)*.6,1.);}`,
+    material: `Mat material(float id,vec3 w,vec3 n){vec3 q=flat_(w);float row=(.66-q.y)/1.32*u_lines,i=floor(row),f=fract(row),end=.46-.34*hash1(i+u_seed)*step(.3,hash1(i*3.+u_seed));
+  float on=step(0.,row)*step(row,u_lines)*step(.5,u_lines)*smoothstep(.06,.0,abs(f-.5)-.10)*step(-.46,q.x)*step(q.x,i<.5?-.05:end);
+  return Mat(mix(u_paper,u_written,on*(i<.5?.85:.42)),.2,.08,0.,.45);}` }), { blur, shadow });
+}
+
 /** Fine dust that has fallen around `at`: densest at the source. `flat` 1 is seen from above, .4 lies on a table. */
 export function dust(stage, { at, reach = 170, count = 260, size = 3, color = '#281e28', flat = 0.55, lean = 0, seed = 1 }) {
   return stage.draw((c) => { const r = random(seed); for (let i = 0; i < count; i++) { const a = r() * 6.283, d = r() ** 2.2 * reach; c.fillStyle = ink(color, 0.25 + r() * 0.55); c.beginPath(); c.ellipse(at[0] + Math.cos(a) * d * 1.25 + lean * d, at[1] + Math.sin(a) * d * flat, size * (0.18 + r() ** 3), size * (0.15 + r() ** 3 * 0.65), r() * 3, 0, 7); c.fill(); } });
@@ -218,9 +228,9 @@ export function stroke(stage, { points, width = 12, color = '#2c222c', grain = 0
 // ---------------------------------------------------------------- many pieces from one place
 
 // What can be scattered, and how far each piece reaches from its middle, in parts of `size`.
-const KINDS = { petal: [petal, 0.62], leaf: [leaf, 1.02], shaving: [shaving, 1.12], ice: [ice, 1.05], ...Object.fromEntries(['splinter', 'shard', 'lump'].map((kind) => [kind, [(stage, o) => chip(stage, { ...o, kind }), kind === 'lump' ? 0.7 : 1.05]])) };
+const KINDS = { petal: [petal, 0.62], sheet: [sheet, 1.05], leaf: [leaf, 1.02], shaving: [shaving, 1.12], ice: [ice, 1.05], ...Object.fromEntries(['splinter', 'shard', 'lump'].map((kind) => [kind, [(stage, o) => chip(stage, { ...o, kind }), kind === 'lump' ? 0.7 : 1.05]])) };
 /** Loose pieces thrown out from `from`: close together at the source, rarer further away, never on a letter, the nav or the button.
- *  `kind` is 'petal', 'leaf', 'shaving', 'splinter', 'shard', 'lump', 'ice', or your own function (stage, { at, size, spin, seed, blur, shadow }).
+ *  `kind` is 'petal', 'leaf', 'sheet', 'shaving', 'splinter', 'shard', 'lump', 'ice', or your own function (stage, { at, size, spin, seed, blur, shadow }).
  *  `count` is for the wide screen; a phone gets about half, at the same size in relation to the object. `angle` and `spread` aim them; leave
  *  both out and they fly all around. `avoid`: the object as [x, y, radius], or boxes [x, y, w, h]. `near`: one large blurred piece in a free corner.
  *  Everything else is handed to the piece: color, edge, shadow, light, … Returns what was placed. */
@@ -240,4 +250,35 @@ export function scatter(stage, { from, kind, count = 6, size = 60, reach, start,
     out.push({ at: [x, y], size: s, spin: spin(), seed: seed * 100 + i }); stage.pieces.push([Math.round(x), Math.round(y), Math.round(R)]); break; }
   for (const p of out.sort((a, b) => a.size - b.size)) draw(stage, { ...rest, ...p, ...(p.blur ? { shadow: undefined } : {}) });
   return out;
+}
+
+// ---------------------------------------------------------------- one call for the whole moment
+
+/** The outline of a drawn layer around a middle: how far it reaches towards every hour of a clock. */
+function clock(on, [x, y, r]) { const { has, box } = inside(on), edge = (hour) => { const a = (hour / 12) * 6.2832 - 1.5708; for (let d = r * 2.4; d > 0; d -= Math.max(1, r * 0.01)) if (has(x + Math.cos(a) * d, y + Math.sin(a) * d)) return { at: [x + Math.cos(a) * d, y + Math.sin(a) * d], far: d, angle: a }; return { at: [x, y], far: 0, angle: a }; }; return { edge, box, has }; }
+/** The hour with the most free room between the object and the words or the edge of the screen. */
+function roomiest(stage, C, hours) { const [w, h] = stage.safe; let best = null; for (const hour of hours) { const e = C.edge(hour); if (!e.far) continue; let d = 0; for (; d < Math.max(w, h) * 0.5; d += 8) { const px = e.at[0] + Math.cos(e.angle) * d, py = e.at[1] + Math.sin(e.angle) * d; if (px < 10 || py < 10 || px > w - 10 || py > h - 10 || stage.words.some(([a, b, c, q]) => px > a - 24 && px < a + c + 24 && py > b - 24 && py < b + q + 24)) break; } if (!best || d > best.room) best = { ...e, hour, room: d }; } return best || { ...C.edge(hours[0]), hour: hours[0], room: 0 }; }
+const LOOSE = { leaves: ['leaf', 0.17, 6], petals: ['petal', 0.26, 6], sheets: ['sheet', 0.24, 5], shavings: ['shaving', 0.19, 5], splinters: ['splinter', 0.19, 7], shards: ['shard', 0.19, 6], lumps: ['lump', 0.16, 7] };
+
+/** What has just happened to the object, in one call. It finds the outline of the object and the free room by itself.
+ *  `on`: a stage with only the object. `place`: [x, y, radius] of it. `at`: where it happens, as an hour on a clock, 12 is the top; leave it out for the roomiest side.
+ *  `color`: of the liquid, the powder, the leaves (one or two). `part`: your own piece, for kind 'parts'. Other options go to the effect. */
+export function moment(stage, kind, { on, place, at, color, seed = 1, part, size = 1, ...rest }) {
+  const [x, y, r] = place, C = clock(on, place), [bx, by, bw, bh] = C.box, [w, h] = stage.safe, k = Math.min(r, Math.max(w, h) * 0.42), pick = (hours) => roomiest(stage, C, at === undefined ? hours : [at]), far = (e) => Math.min(k * 0.95, Math.max(k * 0.4, e.room * 1.05)) * size, one = Array.isArray(color) ? color[0] : color, soft = { dx: k * 0.02, dy: k * 0.05, blur: k * 0.04, color: 'rgba(20,10,20,.26)' };
+  if (LOOSE[kind] || kind === 'parts') { const e = pick([1, 2, 3, 10, 11, 9, 4, 8]), [what, s, count] = LOOSE[kind] || [part, 0.2, 6]; if (!what) throw new Error("moment 'parts' needs `part`: a function (stage, { at, size, spin, seed, blur, shadow }) that draws one of them");
+    const pair = color ? { color: Array.isArray(color) || kind === 'sheets' ? color : [color, color] } : {}; return scatter(stage, { from: [x + (e.at[0] - x) * 0.8, y + (e.at[1] - y) * 0.8], kind: what, count, size: k * s * size, start: e.far * 0.35 + k * 0.16, angle: e.angle, spread: 1.5, avoid: place.length ? [[x, y, Math.min(r, e.far) * 0.8]] : [], near: kind === 'leaves' || kind === 'petals', seed, shadow: soft, ...pair, ...rest }); }
+  if (kind === 'swing') { // Two fading traces of where it was, turned around the point it hangs from. The object itself goes on top again.
+    const top = [bx + bw / 2, Math.min(by, 0) - bh * 0.15], way = at === undefined ? ((top[0] > w / 2 ? 1 : -1)) : at > 6 ? -1 : 1; for (const [deg, alpha, blur] of [[7.5, 0.13, 0.020], [4.6, 0.24, 0.011], [2.1, 0.40, 0.005]]) { const s = stage.blank(); s.ctx.translate(...top); s.ctx.rotate((deg * way * size * Math.PI) / 180); s.ctx.translate(-top[0], -top[1]); s.ctx.drawImage(on.canvas, -on.origin[0], -on.origin[1], on.canvas.width / on.scale, on.canvas.height / on.scale); stage.put(s, { alpha, filter: `blur(${k * blur * stage.scale}px)` }); }
+    return stage.put(on); }
+  if (kind === 'sparks') { const e = pick([4, 3, 2, 8, 9, 10]); return sparks(stage, { at: e.at, reach: far(e), angle: e.angle, spread: 0.5, count: 95, width: Math.max(1.1, k * 0.0055), seed, ...rest }); }
+  if (kind === 'powder') { const e = pick([2, 1, 10, 11, 3, 9]); return powder(stage, { at: e.at, reach: far(e), angle: e.angle, spread: 0.7, color: one || '#8a4a22', seed, ...rest }); }
+  if (kind === 'drops') { const e = pick([1, 2, 11, 10, 3, 9]); return drops(stage, { at: e.at, reach: far(e), angle: e.angle, spread: 0.65, count: 16, size: k * 0.062 * size, color: one || '#3f9fd6', seed, ...rest }); }
+  if (kind === 'bubbles') { const e = pick([1, 2, 11, 10]); return bubbles(stage, { at: e.at, reach: far(e), angle: e.angle, count: 15, size: k * 0.12 * size, seed, ...(one ? { color: one } : {}), ...rest }); }
+  if (kind === 'steam') { const high = Math.max(k * 0.55, Math.min(by - 10, k * 1.1)); return steam(stage, { at: [bx + bw / 2, by + bh * 0.04], width: Math.max(k * 0.16, bw * 0.24), height: high * size, color: one || '#ffffff', seed, ...rest }); }
+  if (kind === 'splash') { let row = by + 2, l = 0, q = 0; const wide = (yy) => { let a = -1, b = -1; for (let i = bx; i <= bx + bw; i += 2) if (C.has(i, yy)) { if (a < 0) a = i; b = i; } return [a, b]; }; for (const f of [0.03, 0.06, 0.1]) { const [a, b] = wide(by + bh * f); if (b - a > q - l) { l = a; q = b; row = by + bh * f; } } return splash(stage, { at: [(l + q) / 2, row], radius: (q - l) / 2 * 0.92, color: one || '#e2542a', height: 1.7 * size, lean: (l + q) / 2 > w * 0.5 ? -0.8 : 0.8, seed, ...rest }); }
+  if (kind === 'dew') return dew(stage, { on, count: 120, size: k * 0.030 * size, seed, ...rest });
+  if (kind === 'frost') return frost(stage, { on, amount: 0.7 * size, seed, ...rest });
+  if (kind === 'dust') return dust(stage, { at: [bx + bw / 2, Math.min(h - 8, by + bh * 0.98)], reach: bw * 0.62 * size, count: 420, size: Math.max(2, k * 0.011), flat: 0.16, color: one || '#6b4a30', seed, ...rest });
+  if (kind === 'mist') return mist(stage, { at: [bx + bw / 2, Math.min(h - 10, by + bh * 0.96)], width: Math.max(bw * 0.95, k) * size, color: one || '#ffffff', amount: 0.75, seed, ...rest });
+  throw new Error(`moment: "${kind}" is not one of ${[...Object.keys(LOOSE), 'parts', 'swing', 'sparks', 'powder', 'drops', 'bubbles', 'steam', 'splash', 'dew', 'frost', 'dust', 'mist'].join(', ')}`);
 }
