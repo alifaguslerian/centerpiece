@@ -77,7 +77,7 @@ node "$CP/scripts/new.mjs" <page> --name "…" --shape tall --feel warm --scene 
 node "$CP/scripts/render.mjs" <page> --draft
 ```
 
-`--headline` takes `|` between two parts, or `_` for the letter the object replaces. The command fetches the fonts and writes `PLAN.md`, `index.html` and `scene.js`.
+`--headline` takes `|` between two parts, or brackets around the letter the object replaces, as in `B[O]LD`. A round object can only be an O or a 0. The command fetches the fonts and writes `PLAN.md`, `index.html` and `scene.js`.
 
 `--scene` is the technique. Choose it by what your object is made of:
 
@@ -117,7 +117,7 @@ If a shader does not compile, the message shows the line. Open the `scene.js` of
 
 ### 6. Fit the words to it
 
-`node "$CP/scripts/fit.mjs" <page> --all` tries every layout with your object and your words. Look at two of them (`--layout giant/left`) before you settle, then move things by hand if your eye wants it. The phone is a second composition, not a crop. Then replace the nav, the links and the alt text, and build the scenes below the first screen with the same colours, parts and light. `gallery/hallam` is the complete example.
+`node "$CP/scripts/fit.mjs" <page> --all` tries every layout with your object and your words. Look at two of them (`--layout giant/left`), or at another arrangement (`--take 2`), before you settle, then move things by hand if your eye wants it. The phone is a second composition, not a crop. Then replace the nav, the links and the alt text, and build the scenes below the first screen with the same colours, parts and light. `gallery/hallam` is the complete example.
 
 ### 7. Look, then measure
 

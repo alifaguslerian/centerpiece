@@ -24,12 +24,12 @@ The picture and the words share a coordinate system, so they stay together on ev
 
 ## Composed around your object
 
-`fit.mjs` draws your object alone, measures its outline row by row, and tries some thousands of placements for the wide screen and, separately, for the phone. It keeps the one with the largest object and headline and the least leftover space, in which no letter is covered and nothing meets the nav.
+`fit.mjs` draws your object alone, measures its outline row by row, and tries some thousands of placements for the wide screen and, separately, for the phone. It keeps up to four with a large object and headline and little leftover space, in which no letter is covered and nothing meets the nav. The business name picks one of them, so two businesses with the same layout still get different pages. `--take 2` shows another.
 
 - **Headline, then sentence, then button.** The sentence comes under the last line of the headline or after its end, and close to it, on the wide screen and on the phone. People read the three as one group. `check.mjs` refuses a page where they are out of order or far apart.
 - It needs `export const object = (stage, [x, y, r]) => …` in `scene.js`: the object alone, without ground or shadow, inside the circle.
 - It writes `object: [x, y, r]` in `views`, the headline, and the CSS between the two `layout` comments. Put your own CSS outside them. What you move by hand stays until you run it again.
-- `onLetters: true` appears in `views` when the object stands on the headline. There is no floor there, so draw no shadow on the ground.
+- `onLetters: true` appears in `views` when the object stands on the headline. It rests on the tallest letter beneath it, and there is no floor, so draw no shadow on the ground. `check.mjs` refuses an object that runs into the words.
 - It prints how much of each screen the object covers. `check.mjs` refuses a page whose object is smaller than in any gallery page, one that still has the placeholder's layout, and one whose outline changed after it was composed.
 - "Cannot hold this object" means what it says. A long word in a wide font does not fit beside a round object. Use a shorter headline, a narrower font or another layout, not smaller letters.
 

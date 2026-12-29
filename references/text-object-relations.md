@@ -19,7 +19,7 @@ Choose the relation before you draw. It decides the camera, the empty space and 
 
 | Relation | How it works | Gallery | Watch out for |
 | --- | --- | --- | --- |
-| **Becomes a letter** | The object replaces a letter it already looks like | bolong, hallam | The word must still read. Give the `h1` an `aria-label` |
+| **Becomes a letter** | The object replaces a letter it already looks like. Round is only O or 0, very slender is I, l or 1. `fit.mjs` compares the two shapes and refuses the rest | bolong, hallam | The word must still read. Give the `h1` an `aria-label` |
 | **The words are the object** | The letters are made of the material: tubes, thread, smoke | warung-malam, tenun | Keep the real `h1` in the HTML with class `cp-drawn` |
 | **Part of the material** | The words are buried in the object or lit by it | kawah | The words need the strongest contrast on the page |
 | **Becomes the page** | The screen itself is the object: a stamp, a ticket, a label | sahabat-pena | Leave a margin so its edge is visible |
