@@ -2,6 +2,8 @@
 
 Choose the relation before you draw. It decides the camera, the empty space and the length of the headline.
 
+`new.mjs` builds six of these for you, words measured and placed: `splits`, `letter`, `giant` (cropped giant), `stands` (stands on the words), `face` (the words lie on the object) and `curves`. The rest you place yourself.
+
 ## The catalogue
 
 | Relation | How it works | Gallery | Watch out for |
@@ -15,7 +17,7 @@ Choose the relation before you draw. It decides the camera, the empty space and 
 | **Embraces** | Two parts hold the words from both sides | kolam | Two short words at most |
 | **Shelters** | The object is a roof and the words stand under it | rimba | The words take the light of the place they stand in |
 | **Hangs over** | Something reaches down and fades where the words begin | palung | Fade it out before the letters |
-| **Stands on the words** | The headline is the ground, or the ground just left | layang | One long line works better than two |
+| **Stands on the words** | The headline is the ground, the slope being climbed, or the ground just left | layang | One long line works better than two |
 | **Curves** | The words follow the outline | mentari | About 25 letters at most. Generous letter size |
 | **Divides the world** | A natural edge cuts the sentence, and the meaning, in two | kutub | Both halves must mean something different |
 | **Dark side** | The words lie on the unlit part of the object | purnama | Measure contrast where the light begins |
@@ -23,6 +25,8 @@ Choose the relation before you draw. It decides the camera, the empty space and 
 | **Enters from the edge** | The object grows or drips in from outside | lebah-rimba, merak | The nav must stay readable on top of it |
 | **Landscape** | One word as wide as the horizon | kafilah | Only for four to six letters |
 | **Full texture** | The material fills the screen, and the words lie in its darkest fold | kakao-kita, rintik | Darken that area in the drawing, not with a box |
+
+The words made of the material are the most tempting of these, and cannot be edited later. Take that one when the material really makes letters in life, not out of habit.
 
 Text beside the object is what is left when none of these fit. If you end up there, write in `PLAN.md` why every other relation failed.
 
@@ -66,6 +70,14 @@ Everything fused to the object goes inside `.cp-stage` and is placed in page pix
 
 **Along a curve.** Use SVG text, with one `svg` for wide and one for tall. See `gallery/mentari/index.html`.
 
-**Letters drawn into the picture.** In `scene.js`, load the font with `await stage.font(...)`, call `stage.keepInside(...)` so nothing is cut off, and draw. In the HTML, write `<h1 class="cp-headline cp-drawn">` with the same words. People who cannot see the picture, and search engines, read that one. `check.mjs` cannot see drawn letters, so judge their contrast yourself.
+**On a slope.** SVG text on a straight, sloping path: `<path id="hill" d="M40 850L1580 470"/>`. Make the path longer than the words, because letters past its end vanish without a warning.
 
-**An object in front of the words.** Draw it as a second layer on a transparent background and place that image after the text in `.cp-stage`. Cover at most a sliver of one letter.
+**Letters drawn into the picture.** `drawing-lettering.md` has the method and recipes for cut, stitched, printed, written and torn letters. In the HTML, write `<h1 class="cp-headline cp-drawn">` with the same words. People who cannot see the picture, and search engines, read that one. `check.mjs` cannot see drawn letters, so judge them yourself.
+
+**An object in front of the words.** Give `scene.js` a second layer with the same `views` and no background, for example `front`. It is saved as `front-wide.webp` and `front-tall.webp`. Place it after the stage, and it lines up by itself, because both pictures share the same coordinates:
+
+```html
+<picture><source media="(max-aspect-ratio:1/1)" srcset="art/front-tall.webp"><img class="cp-art" src="art/front-wide.webp" alt="" style="pointer-events:none"></picture>
+```
+
+Cover the edge of a letter, never its middle. The checker does not know that a letter is covered, so read the word yourself.

@@ -1,13 +1,17 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Name, what it is</title>
 <link rel="icon" href="art/kit.webp"><link rel="stylesheet" href="../engine/page.css"><style>
 /* Paste the @font-face lines that scripts/font.mjs prints here. */
-:root{--cp-display:"display-font",serif;--cp-body:"body-font",sans-serif;--cp-ground:#e6dccb;--cp-ink:#2a2116;--cp-accent:#7a2f12}
+:root{--cp-display:"display-font",serif;--cp-body:"body-font",sans-serif;--cp-ground:#e6dccb;--cp-ink:#2a2116;--cp-accent:#7a2f12;--cp-on-accent:#fff6ec;--cp-round:.4em}
 .cp-headline{--size:150}
 .words{--x:64;--y:300}
-.cp-line{margin-top:calc(28*var(--u));max-width:19em}.cp-action{display:block;margin-top:.6em}
+.cp-line{margin-top:calc(28*var(--u));max-width:19em}
 @media (max-aspect-ratio:1/1){.cp-headline{--size:72}.words{--x:24;--y:500}}
 </style></head><body><main class="cp">
 <picture><source media="(max-aspect-ratio:1/1)" srcset="art/art-tall.webp"><img class="cp-art" src="art/art-wide.webp" alt="What the picture shows"></picture>
 <header class="cp-top"><a class="cp-brand" href="#">Name</a><nav class="cp-nav" id="nav"><a href="#" aria-current="page">One</a><a href="#">Two</a><a href="#">Three</a></nav><button class="cp-menu" aria-expanded="false" aria-controls="nav">Menu</button></header>
-<div class="cp-stage"><div class="at words"><h1 class="cp-headline">Up to<br>five words</h1><p class="cp-line">One concrete fact, twelve words at most. <a class="cp-action" href="#">Do the thing</a></p></div></div>
-</main><script>const t=document.querySelector(".cp-top"),b=t.querySelector(".cp-menu");b.onclick=()=>b.setAttribute("aria-expanded",t.classList.toggle("open"))</script></body></html>
+<div class="cp-stage"><div class="at words"><h1 class="cp-headline">Up to<br>five words</h1><p class="cp-line">One concrete fact, twelve words at most. <br><a class="cp-action cp-button" href="#">Do the thing</a></p></div></div>
+</main>
+<!-- A home page or landing page goes on here. See references/below-the-first-screen.md
+<section class="cp-scene" style="--cp-ground:#d9c9b0"><h2>One thought</h2><p>The answer to the customer's next question.</p></section>
+-->
+<script>const t=document.querySelector(".cp-top"),b=t.querySelector(".cp-menu");b.onclick=()=>b.setAttribute("aria-expanded",t.classList.toggle("open"))</script></body></html>

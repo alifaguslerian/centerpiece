@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: warehouse-dashboard
+expected_outcome: |
+  The skill must stay out of the way. The user needs a working, dense dashboard.

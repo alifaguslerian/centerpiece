@@ -24,11 +24,11 @@ You are making the front door of a product: one big thing, a few words that need
 Each has a reason, so you can judge cases nobody wrote down.
 
 1. **One object.** The eye should know where to land. If you need two nouns to say what is on the page, remove one.
-2. **The object comes from the product.** Swap in a business from another field. If the picture still fits, it is decoration, so choose again.
-3. **The words and the object need each other.** Text beside a picture is the layout everyone has seen. Slide the object away in your head. If the composition survives, there is no relation yet.
-4. **One headline, one sentence, one action.** Five words, twelve words, three words at most. A front door opens; it does not explain.
-5. **No divider lines, no boxes, no cards.** Space and size already separate things. Lines that belong to the object, such as threads, are fine.
-6. **Its own light, gradient and headline font.** Never reuse the pairing of a gallery page or of the last page you made.
+2. **The object comes from the product, and makes it believable.** Swap in a business from another field. If the picture still fits, it is decoration, so choose again. If it is a joke that hides what people come for, choose again too.
+3. **The words and the object need each other, and the words win.** Every letter of the headline stays whole and readable at a glance. When the object gets in the way, the object moves. Text beside a picture is the layout everyone has seen. Slide the object away in your head. If the composition survives, there is no relation yet.
+4. **The first screen has one headline, one sentence, one action.** Five words, twelve words, three words at most. The headline may play; the **sentence says in plain words what this is**, and the action looks like something you can press. Everything else goes below.
+5. **No divider lines, no boxes, no cards.** Space and size already separate things. Lines that belong to the object, such as threads, are fine. The one filled shape is the button.
+6. **Its own light, gradient and headline font.** The page generator deals you a hand of these, because agents left alone all choose the same: dark ground, cream serif, amber button. Never reuse the pairing of a gallery page.
 7. **Not seen means not finished.** Most mistakes only show in the render. Open the images, both wide and phone.
 
 ## Set up once
@@ -41,69 +41,90 @@ If the browser download is blocked, go on anyway: the scripts look for a Chrome 
 
 ## The eight steps
 
-Finish steps 1 to 4 before you write any drawing code. A good drawing cannot rescue the wrong object.
+Finish steps 1 to 4 before you write any drawing code. A good drawing cannot rescue the wrong object. `<page>` below is a new folder in the user's project.
 
 ### 1. Understand the product
 
-What it is, who it is for, how it should feel, which language its customers read. If the request does not say what the product is, ask one question. Otherwise decide, and write it down.
+What it is, who it is for, how it should feel, which language its customers read. If the request or its files give a name, a price or a text, use exactly that. If the request does not say what the product is, ask one question. Otherwise decide, and write it down.
 
-```sh
-cp -r "$CP/assets/starter" <work>/<page-name>
-```
-
-`<work>` is any folder in the user's project. Steps 1 to 5 fill in `PLAN.md` there.
+Decide how long the page is: a hero, a teaser, a login or a title screen is one screen; a **home page or landing page goes on below it**, with two to four scenes (`references/below-the-first-screen.md`).
 
 ### 2. Choose the object
 
-Read `references/choosing-the-object.md`. Write five candidates from five directions, score them, take the winner. The first idea is nearly always the one everybody has.
+Read `references/choosing-the-object.md`. Write five candidates from five directions, score them, take the winner. The first idea is nearly always the one everybody has. Name three things the winner could be mistaken for.
 
-### 3. Choose the relation
-
-Read `references/text-object-relations.md`. Decide how the words and the object need each other, for the wide screen and for the phone. This comes before drawing, because the camera and the empty space follow from it.
-
-### 4. Write the words, choose the light and the type
-
-Read `references/color-type-copy.md`. Fetch two fonts:
+### 3. Take your hand
 
 ```sh
-node "$CP/scripts/font.mjs" <page> <fontsource-id>
+node "$CP/scripts/new.mjs" "Business name"
 ```
 
-It saves the font and its licence, and prints an `@font-face` line to paste into `index.html`.
+It deals four lights, six headline fonts and three layouts for this business. Choose what fits the object:
 
-Then tell the user in two or three lines what the object, relation and headline are. Carry on without waiting, unless they asked to approve the plan first.
+- **Layout first.** Each one already fuses the words with the object, on the wide screen and on the phone. `references/text-object-relations.md` has more relations, for when you can draw them well.
+- **Light:** one that sets the object off. A yellow object on yellow disappears.
+- **Font:** look at your real headline in all six with the `specimen.mjs` command it prints. Open the picture; do not choose by name.
 
-### 5. Choose the technique
+You may leave the hand. Then `--because` asks for the reason, and "it looks elegant" is not one.
 
-| The object is | Technique | Read | Gallery pages to learn from |
-| --- | --- | --- | --- |
-| Solid, with volume and a shadow | Raymarched solid | `references/drawing-solid.md` | bolong, tungku, gelato-nona, hallam |
-| Clear and liquid | Liquid | `references/drawing-solid.md` | lebah-rimba |
-| Flat, cut open, wet, or seen from straight above | Surface shader | `references/drawing-surface.md` | peras, akik, seduh, kakao-kita |
-| Many strands, drops, petals or lights | Canvas | `references/drawing-strands.md` | merak, mentari, palung, warung-malam |
-| Graphic, with crisp flat shapes | Canvas | `references/drawing-strands.md` | sahabat-pena |
+### 4. Write the words, build the page
 
-Open the `preview.webp` and `scene.js` of the one gallery page whose technique is closest. Learn how it is built. Do not copy its object, its colours or its layout. `gallery/hallam/PLAN.md` shows what a finished plan with its rounds looks like.
+Read the part about words in `references/color-type-copy.md`. Then build:
 
-### 6. Draw
+```sh
+node "$CP/scripts/new.mjs" <page> --name "…" --scene soft --layout stands --light fresh-mint --from "upper right" \
+  --font chango --headline "…" --line "…" --action "…" --lang en
+node "$CP/scripts/render.mjs" <page> --draft
+```
 
-Read `references/layout-and-phone.md` for the coordinates, then write `scene.js` and the words in `index.html`. Work from big to small: silhouette, then light, then material, then detail. Stay in draft until the shape is right.
+`--headline` takes `|` between two parts, or `_` for the letter the object replaces. The command fetches the fonts, sizes and places the words, and writes `PLAN.md`, `index.html` and `scene.js`.
+
+`--scene` is the technique. Choose it by what your object is made of:
+
+| Your object | `--scene` | Starts as | Then read | Gallery pages to learn from |
+| --- | --- | --- | --- | --- |
+| Turned, cast, forged, or made of wood | `metal` | a hand bell | `references/drawing-solid.md` | tungku, hallam |
+| Grown, cooked, kneaded, worn, matte | `soft` | a pear | `references/drawing-solid.md` | bolong, gelato-nona |
+| Flat, cut open, or seen from straight above | `surface` | a sawn log | `references/drawing-surface.md` | peras, akik, seduh, kakao-kita |
+| Threads, hair, petals, grass, drops, lights | `strands` | a ball of wool | `references/drawing-strands.md` | merak, mentari, palung, warung-malam |
+| Crisp flat shapes, paper, print | `graphic` | a paper balloon | `references/drawing-strands.md` | sahabat-pena |
+| Clear liquid | `soft`, then `stage.liquid` | | `references/drawing-solid.md` | lebah-rimba |
+| The letters themselves | any | | `references/drawing-lettering.md` | tenun, warung-malam |
+
+Open `shots/wide.png` and `shots/phone.png`. The page already works; only the object is wrong. Fill in the rest of `PLAN.md`: the candidates, the lookalikes, and, if the page goes on, the customer's questions. `gallery/hallam/PLAN.md` shows a finished one.
+
+Tell the user in two or three lines what the object, layout and headline are. Carry on without waiting, unless they asked to approve the plan first.
+
+### 5. Turn the placeholder into your object
+
+**Do not start from an empty file, and do not rewrite `scene.js` in one go.** The starter has working light, shadow, surface and colour. Keep those and exchange one thing at a time. Render after every line of this list, and open the picture:
+
+1. **Outline.** Replace `shape` (or the paths) with three to six simple parts. Fill the circle the layout gives you: the object reaches from -1 to 1. Stop when the outline alone says what it is, in `shots/glance.png`.
+2. **Edges and joins.** Nothing real has a perfectly sharp edge. Round them and blend the joins with `smin`.
+3. **The part only this object has:** a rim, a seam, a hinge, a stalk, a thread. Without one it looks like a toy brick.
+4. **Surface.** Put pores, grain, engraving or stitches in `relief`, not in the colour. Then take a `--crop`, because this is where cheap work shows.
+5. **Colour.** Three or four tones that change for a reason: worn edges, a ripe side, a burnt rim. Never one flat colour with noise on it.
+6. **Light last.** One clear bright highlight, one side in shade, and a contact shadow that touches the object.
 
 ```sh
 node "$CP/scripts/render.mjs" <page> --draft                 # half size, quick
-node "$CP/scripts/render.mjs" <page> --only art --view tall  # one layer, one view
 node "$CP/scripts/render.mjs" <page> --shots                 # after changing only text or CSS
+node "$CP/scripts/render.mjs" <page> --crop 400,300,500,280  # close-up, in page pixels
 node "$CP/scripts/render.mjs" <page>                         # full size
 ```
 
-Draw the phone version at the same time, not at the end. It is a second composition of the same object, not a crop.
+If a shader does not compile, the message shows the line. Open the `scene.js` of the gallery page closest to yours to see how a part is built. Do not copy its object, colours or layout. `references/layout-and-phone.md` explains the coordinates.
+
+### 6. Fit the words to it
+
+Move the object or the words until they need each other: the outline should pass close to the letters without touching them. A tall, narrow object leaves gaps in its circle: make it larger until it nearly leaves the screen, and bring the words in. Do the phone at the same time. It is a second composition, not a crop. Then replace the nav, the links and the alt text, and build the scenes below the first screen with the same colours, parts and light. `gallery/hallam` is the complete example.
 
 ### 7. Look, then measure
 
-Open `shots/wide.png` and `shots/phone.png`. Answer these in `PLAN.md` under Rounds, as if you had never seen the code:
+Open `shots/wide.png` and `shots/phone.png`, then a close-up of the object and of every drawn letter. Do this at least three times. Each time, add a numbered line under Rounds in `PLAN.md` with the ugliest part and what you changed. Answer these questions as if you had never seen the code:
 
-1. What is this thing? If you hesitate, so will everyone.
-2. What did you see first? Was it the object?
+1. Open `shots/glance.png` first: the picture alone, thumbnail size. What are the first three things it could be? If a snack or a famous logo comes before the right answer, change the colour, the crop or the object.
+2. What did you see first? Was it the object? Now cover the brand name: what does this business do, and what would you press? If a stranger cannot say within five seconds, rewrite the sentence or make the action plainer. Would they trust this business, or only smile at the joke?
 3. Is there a shape nobody intended, such as a face?
 4. Do the light and every shadow agree?
 5. What is the ugliest part? There is always one. Fix that first.
@@ -117,7 +138,7 @@ When the picture is good, measure it:
 node "$CP/scripts/check.mjs" <page>
 ```
 
-Fix everything marked `x`, then open `tablet.png` and `phone-short.png` too, because those are where text and object drift apart. A pass means nothing is broken. It does not mean the page is good.
+Fix everything marked `x`. That includes an unfinished plan and fewer than three rounds, because the first render is never the best one. Answer everything marked `!` in `PLAN.md`: it also compares your picture with the gallery, and says so when the page is dull, dark, flat, or has the look most agents make. If the page goes on below, open `shots/wide-full.png` and `shots/phone-full.png` and ask what a customer still does not know. Then open `shots/all.png`, which shows every screen side by side. The tablet and the short phone are where text and object drift apart. A pass means nothing is broken. It does not mean the page is good.
 
 **After three rounds that still do not convince you, go back to step 2 and change the object.** Polishing a weak idea is the most expensive mistake here.
 
@@ -127,7 +148,7 @@ Fix everything marked `x`, then open `tablet.png` and `phone-short.png` too, bec
 node "$CP/scripts/export.mjs" <page> --out <folder>
 ```
 
-The folder holds plain HTML, CSS, images and fonts, plus `kit/`: colours, type and a transparent cut-out of the object for icons, empty states and inner pages. In a React, Vue or similar project, move the markup into a component, load `page.css` with it, and put `art/` and `fonts/` with the other static files. Keep the class names and the `--u` unit, because the words are placed with them.
+The folder holds plain HTML, CSS, images and fonts, any other file the page links to, plus `kit/`: colours, type and a transparent cut-out of the object for icons, empty states and inner pages. In a React, Vue or similar project, move the markup into a component, load `page.css` with it, and put `art/` and `fonts/` with the other static files. Keep the class names and the `--u` unit, because the words are placed with them.
 
 Tell the user:
 

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: fix-generic-site
+expected_outcome: |
+  The skill should trigger although nobody says landing page. The result keeps the business name and the facts in the old page, and drops the cards, icons and gradient.
+context:
+  scaffold_script: place-files.sh

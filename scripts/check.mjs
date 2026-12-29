@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Everything about a page that can be measured. Passing means nothing is broken; it does not mean the page is good.
-import { writeFile } from 'node:fs/promises';
+import { readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { serve, browser, options, open, SCREENS, files, kb, die } from './lib.mjs';
+import { serve, browser, options, open, SCREENS, files, kb, localLinks, die, ROOT } from './lib.mjs';
+import { WORN } from './choices.mjs';
+import { pictureNumbers } from './picture.mjs';
 
 const o = options(process.argv.slice(2)), dir = o._[0] || die('usage: check.mjs <page-dir>');
 const fails = [], warns = [], seen = new Set();
@@ -17,31 +19,34 @@ const measure = () => {
   const out = { texts: [], problems: [], copy: {} };
   const pen = document.createElement('canvas').getContext('2d');
   const glyphs = (text, s) => { pen.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; return pen.measureText(s.textTransform === 'uppercase' ? text.toUpperCase() : s.textTransform === 'lowercase' ? text.toLowerCase() : text); };
-  const walk = document.createTreeWalker(document.querySelector('.cp') || document.body, NodeFilter.SHOW_TEXT); let n;
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
   while ((n = walk.nextNode())) {
-    if (!n.data.trim() || !vis(n.parentElement) || n.parentElement.closest('.cp-drawn,script,style')) continue;
+    if (!n.data.trim() || !vis(n.parentElement) || n.parentElement.closest('.cp-drawn,script,style,noscript,template,option')) continue;
     const s = getComputedStyle(n.parentElement), range = document.createRange(); range.selectNodeContents(n);
     const role = n.parentElement.closest('.cp-headline,.cp-line,.cp-action,.cp-nav,.cp-brand,.cp-menu');
     // Glyph boxes: a line box is taller than its letters, so measure from the top of the tallest letter to the bottom of the lowest one.
     const svg = n.parentElement.closest('text');
     if (svg) { // Curved text: measure each letter, because the box around an arc covers most of the picture.
       const m = svg.getScreenCTM(), k = Math.hypot(m.a, m.b), rects = []; for (let i = 0; i < svg.getNumberOfChars(); i++) { const c = svg.getExtentOfChar(i), a = (svg.getRotationOfChar(i) * Math.PI) / 180, st = svg.getStartPositionOfChar(i), en = svg.getEndPositionOfChar(i), up = c.height * 0.32, cx = (st.x + en.x) / 2 + Math.sin(a) * up, cy = (st.y + en.y) / 2 - Math.cos(a) * up, r = Math.min(c.width, c.height) * 0.4; rects.push({ x: m.a * (cx - r) + m.e, y: m.d * (cy - r) + m.f, w: 2 * r * k, h: 2 * r * k }); }
-      out.texts.push({ text: n.data.trim().slice(0, 40), role: kind(role), color: s.fill, size: parseFloat(s.fontSize) * k, bold: +s.fontWeight >= 700, family: s.fontFamily.split(',')[0].replace(/["']/g, '').trim(), rects }); continue;
+      out.texts.push({ first: !!svg.closest('.cp'), text: n.data.trim().slice(0, 40), role: kind(role), color: s.fill, size: parseFloat(s.fontSize) * k, bold: +s.fontWeight >= 700, family: s.fontFamily.split(',')[0].replace(/["']/g, '').trim(), rects }); continue;
     }
     const size = parseFloat(s.fontSize), g = glyphs(n.data, s), rects = [...range.getClientRects()].filter((r) => r.width > 1).map((r) => { const base = r.top + (r.height * g.fontBoundingBoxAscent) / (g.fontBoundingBoxAscent + g.fontBoundingBoxDescent); return { x: r.left, y: base - g.actualBoundingBoxAscent, w: r.width, h: g.actualBoundingBoxAscent + g.actualBoundingBoxDescent }; });
-    out.texts.push({ text: n.data.trim().slice(0, 40), role: kind(role), color: s.webkitTextFillColor || s.color, size, bold: +s.fontWeight >= 700, family: s.fontFamily.split(',')[0].replace(/["']/g, '').trim(), rects });
+    out.texts.push({ first: !!n.parentElement.closest('.cp'), text: n.data.trim().slice(0, 40), role: kind(role), color: s.webkitTextFillColor || s.color, size, bold: +s.fontWeight >= 700, family: s.fontFamily.split(',')[0].replace(/["']/g, '').trim(), rects });
   }
   const headline = q('.cp-headline'), line = q('.cp-line'), action = q('.cp-action');
-  out.copy = { headlines: headline.length, h1: headline[0]?.closest('h1') ? 1 : q('h1').length, headline: headline[0] ? words(name(headline[0])) : 0, lines: line.length, line: line[0] ? words([...line[0].childNodes].filter((c) => !(c.classList?.contains('cp-action'))).map((c) => c.textContent).join(' ')) : 0, actions: action.length, action: action[0] ? words(name(action[0])) : 0, nav: q('.cp-nav a').length };
-  for (const e of q('.cp *, .cp')) {
-    if (!vis(e) || e.closest('svg,.cp-drawn')) continue; const s = getComputedStyle(e);
+  out.copy = { headlines: headline.length, h1: headline[0]?.closest('h1') ? 1 : q('h1').length, headline: headline[0] ? words(name(headline[0])) : 0, lines: line.length, line: line[0] ? words((() => { const c = line[0].cloneNode(true); c.querySelectorAll('.cp-action').forEach((e) => e.remove()); return c.textContent; })()) : 0, actions: action.length, action: action[0] ? words(name(action[0])) : 0, nav: q('.cp-nav a').length };
+  for (const e of q('body *')) {
+    if (!vis(e) || e.closest('svg,.cp-drawn,input,select,textarea,button,dialog')) continue; const s = getComputedStyle(e);
     const border = ['Top', 'Right', 'Bottom', 'Left'].some((d) => parseFloat(s[`border${d}Width`]) > 0 && s[`border${d}Style`] !== 'none' && !/rgba\(.*, 0\)|transparent/.test(s[`border${d}Color`]));
     if (border || e.tagName === 'HR') out.problems.push(`<${e.tagName.toLowerCase()} class="${e.className}"> draws a line. Separate with space or size instead`);
-    if (s.boxShadow !== 'none' || (e !== document.querySelector('.cp') && !/rgba\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor) && e.tagName !== 'BUTTON' && e.children.length)) out.problems.push(`<${e.tagName.toLowerCase()} class="${e.className}"> draws a box`);
+    if (s.boxShadow !== 'none' || (!e.matches('.cp,.cp-scene') && !/rgba\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor) && e.tagName !== 'BUTTON' && !e.closest('.cp-button') && e.children.length)) out.problems.push(`<${e.tagName.toLowerCase()} class="${e.className}"> draws a box`);
   }
   for (const i of q('img')) { if (!i.hasAttribute('alt')) out.problems.push(`image ${i.getAttribute('src')} has no alt attribute`); if (!i.naturalWidth) out.problems.push(`image ${i.getAttribute('src')} did not load`); }
   if (!document.documentElement.lang) out.problems.push('<html> has no lang');
   if (!document.querySelector('meta[name=viewport]')) out.problems.push('no viewport meta tag');
+  out.below = [...document.body.children].filter((e) => !e.matches('.cp,.cp-scene,script,style,template') && vis(e) && e.textContent.trim()).length; out.drawn = q('.cp-drawn').length;
+  out.links = q('a').map((a) => ({ text: name(a), href: a.getAttribute('href') || '' }));
+  { const a = action[0], s = a && getComputedStyle(a); out.actionLooks = !a || s.textDecorationLine.includes('underline') || !/rgba\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor) ? 'fine' : 'text'; }
   out.fonts = [...document.fonts].map((f) => ({ family: f.family.replace(/["']/g, ''), status: f.status }));
   out.scroll = document.documentElement.scrollWidth - innerWidth;
   return out;
@@ -54,9 +59,18 @@ const contrast = async ({ png, mask, texts, scale }) => {
   const whole = x.getImageData(0, 0, c.width, c.height).data; let lo = 1, hi = 0; for (let i = 0; i < whole.length; i += 4 * 397) { const l = L(whole[i], whole[i + 1], whole[i + 2]); lo = Math.min(lo, l); hi = Math.max(hi, l); }
   return { flat: hi - lo < 0.01, ratios: texts.map((t) => { const [r, g, b] = t.color.match(/[\d.]+/g).map(Number), lt = L(r, g, b), all = [];
     for (const k of t.rects) { const X = Math.max(0, Math.floor(k.x * scale)), Y = Math.max(0, Math.floor(k.y * scale)), W = Math.min(c.width - X, Math.ceil(k.w * scale)), H = Math.min(c.height - Y, Math.ceil(k.h * scale)); if (W < 1 || H < 1) continue; const d = x.getImageData(X, Y, W, H).data, m = ink.getImageData(X, Y, W, H).data; for (let i = 0; i < d.length; i += 4) { if (m[i] > 110) continue; const lb = L(d[i], d[i + 1], d[i + 2]); all.push((Math.max(lt, lb) + 0.05) / (Math.min(lt, lb) + 0.05)); } }
-    all.sort((a, b) => a - b); return all.length ? all[Math.floor(all.length * 0.03)] : 99; }) };
+    all.sort((a, b) => a - b); return all.length ? all[Math.floor(all.length * 0.03)] : null; }) };
 };
 
+const covered = async ({ mask, front, texts }) => {
+  const read = async (src) => { const i = new Image(); i.src = src; await i.decode(); const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }).getContext('2d', { willReadFrequently: true }); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height); };
+  const a = await read(mask), f = await read(front);
+  return texts.map((rects) => { let worst = null; for (const r of rects) { let ink = 0, hid = 0, top = 0, topHid = 0;
+    for (let y = Math.max(0, Math.floor(r.y)); y < Math.min(a.height, r.y + r.h); y++) for (let x = Math.max(0, Math.floor(r.x)); x < Math.min(a.width, r.x + r.w); x++) { const k = (y * a.width + x) * 4; if (a.data[k] > 100) continue; const h = Math.abs(f.data[k] - a.data[k]) + Math.abs(f.data[k + 1] - a.data[k + 1]) + Math.abs(f.data[k + 2] - a.data[k + 2]) > 60, up = y < r.y + r.h / 2; ink++; hid += h; if (up) { top++; topHid += h; } }
+    if (ink > 20) { const v = { all: hid / ink, top: topHid / Math.max(1, top), single: rects.length > 1 }; if (!worst || v.top > worst.top) worst = v; } } return worst; });
+};
+
+if (!await stat(path.join(dir, 'index.html')).catch(() => null)) die(`${dir} has no index.html`);
 const site = await serve(dir), b = await browser();
 try {
   for (const [name, size] of Object.entries(SCREENS)) {
@@ -69,21 +83,35 @@ try {
       if (k.headline > 5) fail('copy', `headline has ${k.headline} words, the limit is 5`); if (k.lines !== 1) fail('copy', `needs exactly one .cp-line, found ${k.lines}`);
       if (k.line > 12) fail('copy', `the sentence has ${k.line} words, the limit is 12`); if (k.actions !== 1) fail('copy', `needs exactly one .cp-action, found ${k.actions}`);
       if (k.action > 3) fail('copy', `the action has ${k.action} words, the limit is 3`); if (k.nav > 3) fail('copy', `nav has ${k.nav} links, the limit is 3`);
+      const dead = m.links.filter((l) => l.href === '' || l.href === '#').map((l) => `"${l.text}"`); if (dead.length) warn('links', `${dead.join(', ')} go nowhere yet. Tell the user`);
+      for (const l of m.links) if (/example\.(com|org|net)|\.example\b|\b0{6,}/.test(l.href)) warn('links', `"${l.text}" points to a placeholder: ${l.href}`);
+      for (const l of localLinks(await readFile(path.join(dir, 'index.html'), 'utf8'))) if (!l.includes('engine/page.css') && !await stat(path.join(dir, l)).catch(() => null)) fail('links', `${l} does not exist`);
+      if (m.drawn) warn('drawn words', 'the headline is part of the picture, so nobody has measured it. Look at shots/wide.png and shots/phone.png: is every letter whole, clear and inside the screen, and does it say only what it should?');
+      if (m.below) warn('below', 'there is content outside <main class="cp">, and this check does not measure it');
       const loaded = new Set(m.fonts.filter((f) => f.status === 'loaded').map((f) => f.family));
       for (const f of new Set(m.texts.map((t) => t.family))) if (!loaded.has(f)) fail('fonts', `"${f}" did not load, so a fallback is showing`);
     }
     for (const p of m.problems) fail(name, p);
     if (m.scroll > 1) fail(name, `the page scrolls sideways by ${m.scroll}px`);
     const [W, H] = size;
-    for (const t of m.texts) { const out = t.rects.find((r) => r.x < -1 || r.x + r.w > W + 1 || r.y < -1 || r.y + r.h > H + 1); if (out) fail(name, `"${t.text}" runs off the screen`); if (t.size < 15.5) fail(name, `"${t.text}" is ${t.size.toFixed(1)}px, the minimum is 16`); }
+    for (const t of m.texts) { const out = t.rects.find((r) => r.x < -1 || r.x + r.w > W + 1 || (t.first && (r.y < -1 || r.y + r.h > H + 1))); if (out) fail(name, `"${t.text}" runs off the screen`); if (t.size < 15.5) fail(name, `"${t.text}" is ${t.size.toFixed(1)}px, the minimum is 16`); }
     for (let i = 0; i < m.texts.length; i++) for (let j = i + 1; j < m.texts.length; j++) { const p = m.texts[i], r = m.texts[j]; const same = p.role === 'cp-headline' && r.role === p.role; // Tight lines may touch; letters may not sit on letters.
       if (p.rects.some((s) => r.rects.some((t) => Math.min(s.x + s.w, t.x + t.w) - Math.max(s.x, t.x) > 2 && Math.min(s.y + s.h, t.y + t.h) - Math.max(s.y, t.y) > (same ? 0.4 * Math.min(s.h, t.h) : 2)))) fail(name, `"${p.text}" and "${r.text}" overlap`); }
-    await page.addStyleTag({ content: '.cp *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}.cp svg text,.cp svg textPath{fill:transparent!important}' });
-    const shot = async () => 'data:image/png;base64,' + (await page.screenshot()).toString('base64'), png = await shot();
-    await page.addStyleTag({ content: 'body,.cp,.cp *{background:#fff!important}.cp img{visibility:hidden!important}.cp *{color:#000!important;-webkit-text-fill-color:#000!important}.cp svg text,.cp svg textPath{fill:#000!important}' });
-    const c = await page.evaluate(contrast, { png, mask: await shot(), texts: m.texts, scale: 1 });
+    await page.addStyleTag({ content: 'body *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}svg text,svg textPath{fill:transparent!important}::placeholder{color:transparent!important}' });
+    const shot = async () => 'data:image/png;base64,' + (await page.screenshot({ fullPage: true })).toString('base64'), png = await shot();
+    await page.addStyleTag({ content: 'html,body{background:#fff!important}body *{background:transparent!important}img,video,canvas{visibility:hidden!important}body *{color:#000!important;-webkit-text-fill-color:#000!important}svg text,svg textPath{fill:#000!important}' });
+    const mask = await shot(), c = await page.evaluate(contrast, { png, mask, texts: m.texts, scale: 1 });
+    // A picture placed after the stage lies in front of the words. How much of the letters does it hide?
+    if (await page.locator('.cp-stage ~ picture img, .cp-stage ~ img').count()) {
+      await page.addStyleTag({ content: '.cp-stage ~ picture img,.cp-stage ~ img{visibility:visible!important}' });
+      const hidden = await page.evaluate(covered, { mask, front: await shot(), texts: m.texts.map((t) => (t.first ? t.rects : [])) });
+      const worst = {}; m.texts.forEach((t, i) => { if (hidden[i] && hidden[i].top > (worst[t.text]?.top ?? -1)) worst[t.text] = hidden[i]; });
+      for (const [text, h] of Object.entries(worst)) if (h.top > 0.12 || h.all > 0.2) fail(name, `the picture in front hides ${Math.round(h.all * 100)}% of ${h.single ? `a letter in "${text}"` : `"${text}"`}, and ${Math.round(h.top * 100)}% of its upper half. Letters are recognised by their tops, so move the object or the words`);
+    }
     if (c.flat) fail(name, 'the picture is blank');
-    m.texts.forEach((t, i) => { const need = t.size >= 24 || (t.size >= 18.66 && t.bold) ? 3 : 4.5; if (c.ratios[i] < need) fail(name, `"${t.text}" has contrast ${c.ratios[i].toFixed(1)}:1 at its worst, it needs ${need}:1`); });
+    if (name === 'wide' && !await page.locator('.cp-scene').count()) warn('one screen', 'the page ends after the first screen. Right for a hero, a teaser or a login; for a home page or landing page, read references/below-the-first-screen.md');
+    if (name === 'wide' && m.actionLooks === 'text') warn('action', 'the action is plain text. Will a stranger see within five seconds that it can be pressed?');
+    m.texts.forEach((t, i) => { const need = t.size >= 24 || (t.size >= 18.66 && t.bold) ? 3 : 4.5; if (c.ratios[i] === null) return warn(name, `"${t.text}" could not be measured. Look at it yourself`); if (c.ratios[i] < need) fail(name, `"${t.text}" has contrast ${(Math.floor(c.ratios[i] * 100) / 100).toFixed(2)}:1 at its worst, it needs ${need}:1`); });
     await page.close();
   }
   { // Keyboard focus, and the menu on a phone.
@@ -91,14 +119,36 @@ try {
     await page.focus('.cp-action').catch(() => {}); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab');
     if (!await page.evaluate(() => { const e = document.activeElement, s = getComputedStyle(e); return e.classList.contains('cp-action') && s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2; })) fail('keyboard', 'the action does not show a focus ring, or cannot be reached with Tab');
     await page.addStyleTag({ content: 'html{font-size:200%}' }); const big = await page.evaluate(measure);
-    for (const t of big.texts) if (t.rects.some((r) => r.x + r.w > SCREENS.wide[0] + 1 || r.y + r.h > SCREENS.wide[1] + 1)) warn('text at 200%', `"${t.text}" runs off the screen`);
+    for (const t of big.texts) if (t.rects.some((r) => r.x + r.w > SCREENS.wide[0] + 1 || (t.first && r.y + r.h > SCREENS.wide[1] + 1))) warn('text at 200%', `"${t.text}" runs off the screen`);
     await page.close();
     const p = (await open(b, `${site.url}/page/index.html`, SCREENS.phone)).page; const btn = p.locator('.cp-menu');
-    if (await btn.count()) { await btn.click(); if (!await p.locator('.cp-nav a').first().isVisible()) fail('phone', 'the Menu button does not open the nav'); }
+    if (await btn.count() && await btn.isVisible()) { await btn.click(); if (!await p.locator('.cp-nav a').first().isVisible()) fail('phone', 'the Menu button does not open the nav');
+      const r = await p.evaluate(() => { const L = (s) => { const [r, g, b] = s.match(/[\d.]+/g).map(Number).map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, a = L(getComputedStyle(document.querySelector('.cp-nav a')).color), g = L(getComputedStyle(document.querySelector('.cp-nav')).backgroundColor); return (Math.max(a, g) + 0.05) / (Math.min(a, g) + 0.05); });
+      if (r < 3) fail('phone', `the open menu has contrast ${r.toFixed(2)}:1. Change --cp-ground, or the colour of the nav when it is open`); }
     await p.close();
   }
-  for (const f of await files(path.join(dir, 'art'))) { const n = await kb(f), limit = /-tall/.test(f) ? 250 : 300; if (n > limit) fail('size', `${path.basename(f)} is ${n} KB, the limit is ${limit}`); }
+  for (const f of await files(path.join(dir, 'art'))) { const size = await kb(f), limit = /-tall/.test(f) ? 250 : 300; if (size > limit) fail('size', `${path.basename(f)} is ${size} KB, the limit is ${limit}`); }
   if (!(await files(path.join(dir, 'fonts'))).some((f) => /LICENSE/i.test(f))) fail('fonts', 'no license file next to the fonts');
+  // The picture in numbers, against the 24 gallery pages. These are questions, not faults: a night sky may be dark.
+  const n = await pictureNumbers(b, site.url), inGallery = path.resolve(dir).startsWith(path.join(ROOT, 'gallery') + path.sep);
+  if (!inGallery) {
+    if (n.colour < 0.14) warn('picture', `dull: colour ${n.colour}, and 22 of the 24 gallery pages have more. A stronger ground or a purer object colour fixes this`);
+    if (n.dark > 0.33 || (n.light < 0.4 && n.colour < 0.25)) warn('picture', `dark: lightness ${n.light}, and ${Math.round(n.dark * 100)}% of the screen is nearly black. Most gallery pages are light. Does this product live in the dark? If not, choose a lighter ground from the hand`);
+    if (n.range !== undefined && n.range < 0.36) warn('picture', `the object is flat: its darkest and lightest parts are only ${n.range} apart. Raise the sun, lower the ground light, or give the material more shine`);
+    const { page } = await open(b, `${site.url}/page/index.html`, SCREENS.wide);
+    const look = await page.evaluate(() => { const hsl = (s) => { const [r, g, b] = s.match(/[\d.]+/g).map((v) => v / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m; return { h: !d ? 0 : M === r ? (((g - b) / d + 6) % 6) * 60 : M === g ? ((b - r) / d + 2) * 60 : ((r - g) / d + 4) * 60, s: d, l: (M + m) / 2 }; }, a = document.querySelector('.cp-action'), h = document.querySelector('.cp-headline'); return { ink: hsl(getComputedStyle(h).color), button: a && hsl(getComputedStyle(a).backgroundColor), family: getComputedStyle(h).fontFamily.split(',')[0].replace(/["']/g, '').trim() }; });
+    if (n.light < 0.4 && look.ink.l > 0.8 && look.button && look.button.s > 0.3 && look.button.h > 20 && look.button.h < 58) warn('house look', 'dark ground, cream words and an amber button: that is what most agents make for any business. Change at least two of the three');
+    if (WORN.includes(look.family)) warn('house look', `${look.family} is in the gallery or on every second generated page. Take a font from the hand: node scripts/new.mjs "Business name"`);
+    await page.close();
+    // Work that was skipped shows in the picture, so it is a fault.
+    const html = await readFile(path.join(dir, 'index.html'), 'utf8'), scene = await readFile(path.join(dir, 'scene.js'), 'utf8').catch(() => ''), plan = await readFile(path.join(dir, 'PLAN.md'), 'utf8').catch(() => '');
+    if (/STARTER OBJECT/.test(scene)) fail('object', 'scene.js still says STARTER OBJECT. Draw the object this business needs, then describe it in that comment');
+    if (/alt="(Say )?what the picture shows"/i.test(html)) fail('copy', 'the alt text is still the placeholder'); if (/>One<\/a><a[^>]*>Two</.test(html)) fail('copy', 'the nav still says One, Two, Three');
+    const rows = plan.split('\n').filter((l) => /^\|(?!\s*(Object|:?-))/.test(l) && l.split('|')[1]?.trim()).length, rounds = (plan.split(/^## Rounds/m)[1] || '').split('\n').filter((l) => /^\s*(\d+[.)]|[-*]|#{3,})\s*\S/.test(l)).length;
+    if (!plan) fail('plan', 'there is no PLAN.md'); else {
+      if (rows < 5) fail('plan', `PLAN.md has ${rows} candidates, step 2 asks for five`); if (/Three things it could be mistaken for, and why/.test(plan)) fail('plan', 'the lookalikes are not filled in: what else could this object be?');
+      if (rounds < 3) fail('plan', `PLAN.md has ${rounds} rounds, and the first render is never the best one. Look, name the ugliest part, fix it, render again; at least three times`); }
+  }
 } finally { await b.close(); site.close(); }
 
 await writeFile(path.join(dir, 'report.json'), JSON.stringify({ passed: !fails.length, fails, warnings: warns }, null, 2));

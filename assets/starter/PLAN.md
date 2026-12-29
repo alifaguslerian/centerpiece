@@ -14,6 +14,8 @@
 
 **Words.** Headline / sentence / action.
 
+**Length.** One screen, or a page that goes on. If it goes on: the customer's questions in order, and the scene that answers each.
+
 **Light.** Where it comes from and what time it feels like. Gradient. Display font and body font.
 
 **Technique.** Solid, surface, strands or graphic, and the gallery page closest to it.

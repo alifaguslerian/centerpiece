@@ -4,11 +4,16 @@ import { Stage, VIEWS } from './stage.js';
 const q = new URLSearchParams(location.search);
 try {
   const scene = await import(q.get('scene'));
-  const layer = scene.layers[q.get('layer')], view = q.get('view');
-  const size = layer.size ? { safe: layer.size, bleed: layer.size, scale: layer.scale || 2 } : { ...VIEWS[view], ...(layer.scale ? { scale: layer.scale } : {}) };
+  const layer = scene.layers[q.get('layer')], view = q.get('view'), place = layer.views?.[view] ?? {};
+  // quality and scale may be set for the whole layer, or for one view inside `export`.
+  const { quality = 0.82, scale } = { quality: layer.quality, scale: layer.scale, ...place.export };
+  const size = layer.size ? { safe: layer.size, bleed: layer.size, scale: scale || 2 } : { ...VIEWS[view], ...(scale ? { scale } : {}) };
   const stage = new Stage(size, +(q.get('draft') || 1)), t = performance.now();
-  await layer.draw(stage, layer.views?.[view] ?? {}, view);
-  const quality = layer.quality ?? 0.82;
-  window.result = { data: stage.canvas.toDataURL('image/webp', quality), width: stage.canvas.width, height: stage.canvas.height, ms: Math.round(performance.now() - t) };
+  await layer.draw(stage, place, view);
+  // The colour along the bottom of what every screen shows: the next section starts there.
+  const row = stage.ctx.getImageData(Math.round(stage.origin[0] * stage.scale), Math.min(stage.canvas.height - 1, Math.round((stage.origin[1] + stage.safe[1]) * stage.scale) - 2), Math.round(stage.safe[0] * stage.scale), 1).data, sum = [0, 0, 0];
+  for (let i = 0; i < row.length; i += 4) for (let j = 0; j < 3; j++) sum[j] += row[i + j] / (row.length / 4);
+  const bottom = '#' + sum.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  window.result = { bottom, data: stage.canvas.toDataURL('image/webp', quality), width: stage.canvas.width, height: stage.canvas.height, ms: Math.round(performance.now() - t) };
 } catch (e) { window.result = { error: String(e?.stack || e) }; }
 </script>

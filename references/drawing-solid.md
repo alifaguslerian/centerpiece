@@ -18,9 +18,19 @@ The distance is how far `p` is from the surface: negative inside, positive outsi
 
 Ready-made in `engine/glsl.js`: `sdSegment sdEllipsoid sdRoundBox sdTorus sdCone`, `smin smax rot`, `noise1 noise2 noise3 fbm2 fbm3`, `hash1 hash2 hash22 hash3`, `cells`, `hex(0xrrggbb)`. Use `hex()` for every colour, because the engine calculates in linear light.
 
+**A surface you could feel.** Add a third function, and the engine lights it:
+
+```glsl
+float relief(float id, vec3 p){ return .006*fbm3(p*9.) + .003*noise3(p*46.); }   // height, at most about .02
+```
+
+Use it for grain, pores, engraving, hammer marks, stitches and veins. It costs less than putting them in `shape`, and it catches the light, which a darker colour never does. On polished metal stay below .001: mirrors exaggerate every dent.
+
+A `Mat` cannot be chosen with `? :`. Write `if (id < 1.5) return …; return …;`.
+
 ## Materials
 
-`matte glaze icing` take a colour. `pastry clay stone paper cloth ice fruit` take a colour and `p`, and add their own texture. `brass steel` take only `p`. For anything else, write it out:
+`matte glaze icing` take a colour. `pastry clay stone paper cloth ice fruit` take a colour and `p`, and add their own texture. `brass steel` take only `p`. `metal(color, polish, p)` is any other metal, and `wood(color, p)` has its grain along y. For anything else, write it out:
 
 ```glsl
 Mat(color, gloss, shine, metal, soft)   // all 0 to 1. gloss: sharp reflection. shine: how much. soft: light leaking through
@@ -39,10 +49,23 @@ What makes a thing look expensive is one clear highlight, not more texture. Give
 | `reach` | `3` | Radius around the origin that is searched. Too small cuts the object off |
 | `step` | `.7` | Lower it when you see holes, bands or saw teeth |
 | `steps` | `200` | Raise it when edges seen at a low angle disappear |
+| `turn` | `0` | Rolls the picture, in radians. Handy when the phone version needs the object lying down. The light stays where it is on the object, so turn `light` too if it must keep coming from above |
 | `light` | `[-.55,.85,.65]` | Direction towards the light |
 | `sun` `sky` `ground` | rgb | Main light, light from above, light bounced from below |
 
 Tint `sky` and `ground` with the page's own gradient. That is what makes the object belong to its background instead of looking pasted on. If the object stands on something, draw its contact shadow with `stage.draw` and a flattened radial gradient **before** calling `solid`. See `gallery/tungku/scene.js`.
+
+**Your own numbers, colours and pictures:** `uniforms: { bite: 0.4, skin: '#c4231b', label: someStage }` arrive in `shape`, `material` and `finish` as `u_bite`, `u_skin` and `u_label`. Read a picture with `ink(u_label, uv)`, for example to print a label around a jar.
+
+**Where a point lands.** With a level camera, the world point `(X, Y, 0)` appears at `at[0] + X * unit`, `at[1] - Y * unit`. Use it to line the object up with a letter, then correct by eye.
+
+**From straight above:** `eye: [0, 1, 0]`. World x points right, world z points **down** the page, and y comes towards you.
+
+**A shadow on what lies behind.** A soft ellipse is enough for something standing on the ground. For anything with holes, spokes or an outline worth seeing, draw it on its own stage and let that cast the shadow:
+
+```js
+const thing = stage.blank(); thing.solid({ … }); stage.shadow(thing, { dx: 14, dy: 22, blur: 18 }).put(thing);
+```
 
 `finish(vec3 c, vec3 p, vec3 n, float t)` is optional. It returns `vec4` and can add mist or fade the object with depth.
 
@@ -125,9 +148,23 @@ vec2 shape(vec3 p){
   return vec2((d+.10*(fbm3(p*2.6)-.5)+.03*(fbm3(p*9.)-.5))*.7,1.);}
 ```
 
+**Straps, belts and ribbons.** The same curve, with a flat cross-section instead of a round one. `side` decides which way it lies flat.
+
+```glsl
+vec3 curve(float t){float a=t*6.28318;return vec3(1.05*sin(a),.10+.22*cos(a*2.)*sin(a),.62*sin(a*2.));}
+vec2 shape(vec3 p){
+  float best=1e3,t=0.;for(int i=0;i<=30;i++){float s=float(i)/30.,d=length(p-curve(s));if(d<best){best=d;t=s;}}
+  if(best>.6)return vec2(best-.4,1.);                          // far away, roughly is good enough
+  vec3 v;for(int i=0;i<5;i++){v=(curve(t+.002)-curve(t-.002))/.004;t+=clamp(dot(p-curve(t),v)/dot(v,v),-.02,.02);}
+  vec3 q=p-curve(t),side=normalize(cross(normalize(v),vec3(0,1,0))),up=cross(side,normalize(v));
+  vec2 k=abs(vec2(dot(q,side),dot(q,up)))-vec2(.15,.012);
+  return vec2((length(max(k,0.))+min(max(k.x,k.y),0.)-.035)*.6,1.);}
+```
+
 Rules that keep a shape honest:
 
 - **After bending, stretching or adding noise, multiply the distance by 0.6 to 0.85.** The engine trusts your distance. If it is too large, rays jump through the surface.
+- **Never return a huge distance for "nothing here".** `1e3` lets a ray jump over the whole object. Start from the distance to a simple box or slab around it.
 - **Skip expensive parts from far away.** Wrap loops in `if(body<.2)`, as above. It can turn a minute into seconds.
 - **Break the symmetry a little:** a few hundredths of `sin(a*3.+…)` on a radius. Perfect rotation looks like plastic.
 
@@ -152,6 +189,7 @@ stage.liquid({ shape, at: [800, 450], unit: 225,
 | It floats | No contact shadow | Draw one before the solid |
 | Flat, like a sticker | `sky` and `ground` too bright or too alike | Darken `ground`, move the light further to the side |
 | Plastic | Everything has the same gloss | Make one part glossy and the rest matte |
-| Metal is a dull, flat brown | A flat face mirrors one single spot, and from above that spot is the floor | Round the edges generously, and look from slightly below (`eye` with a negative y), so the front mirrors the sky |
+| Metal is a dull, flat brown | A flat face mirrors one single spot, and from above that spot is the floor | Round the edges generously, and look from slightly below (`eye` with a negative y), so the front mirrors the sky. From straight above that does not work: dome the flat parts a little, or brush them with fine rings so they catch the light in streaks |
 | Noisy, dirty | Detail smaller than two page pixels | Remove the finest noise |
+| `ternary operator is not allowed for structures` | `a ? Mat(…) : Mat(…)` | Write `if(a) return Mat(…); return Mat(…);` |
 | Very slow | Every ray runs every loop | Bound the loops, use `--draft`, use `aa: 1` |

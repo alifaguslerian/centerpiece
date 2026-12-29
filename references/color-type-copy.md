@@ -1,5 +1,7 @@
 # Light, colour, type and words
 
+`scripts/new.mjs "Business name"` deals you lights, fonts and layouts that suit no gallery page. Read this to choose well among them, or to know when you have a reason to leave them.
+
 ## Light first, colour second
 
 Decide where the light comes from and what time it feels like. The gradient follows from that, and so does everything else. "Low sun behind mist" gives you pale green at the centre and deeper green at the edges. "Teal to purple" gives you nothing.
@@ -32,7 +34,7 @@ Ask what the object would look like as a letter: plump, dripping, stitched, chis
 | --- | --- | --- |
 | Round, soft, edible | Fat and rounded | `titan-one`, `chango`, `lilita-one`, `modak`, `gluten`, `chicle` |
 | Tall, heavy, industrial | Condensed and heavy | `oswald`, `six-caps`, `big-shoulders-display`, `bowlby-one` |
-| Precious, formal | High-contrast serif | `abril-fatface`, `chonburi`, `gravitas-one`, `cinzel`, `young-serif` |
+| Precious, formal | High-contrast serif | `chonburi`, `gravitas-one`, `cinzel`, `limelight` |
 | Thin, quiet, far away | Hairline | `poiret-one`, `julius-sans-one`, `megrim`, `cormorant` |
 | Old, carved, printed | Slab, wood type or blackletter | `ultra`, `bevan`, `rye`, `sancreek`, `pirata-one`, `grenze-gotisch` |
 | Painted by hand | Brush | `caveat-brush`, `londrina-solid`, `yuji-boku`, `reggae-one` |
@@ -41,11 +43,12 @@ Ask what the object would look like as a letter: plump, dripping, stitched, chis
 
 Quiet partners: `figtree`, `instrument-sans`, `onest`, `schibsted-grotesk`, `be-vietnam-pro`, `hanken-grotesk`.
 
-Used by the gallery as headline fonts, so choose something else: Yeseva One, Fredoka, DynaPuff, Italiana, Fraunces, Sofia Sans, Shippori Mincho, Anton, Righteous, Shrikhand, Sansita Swashed, Berkshire Swash, Elsie Swash Caps, Unbounded, Bagel Fat One, Syne, Caprasimo, Newsreader, Rokkitt, Gloock, Bodoni Moda, Rozha One, Tilt Neon, League Gothic.
+Used by the gallery as headline fonts, so choose something else: Yeseva One, Fredoka, DynaPuff, Italiana, Fraunces, Sofia Sans, Shippori Mincho, Anton, Righteous, Shrikhand, Sansita Swashed, Berkshire Swash, Elsie Swash Caps, Unbounded, Bagel Fat One, Syne, Caprasimo, Newsreader, Rokkitt, Gloock, Bodoni Moda, Rozha One, Tilt Neon, League Gothic. Worn out, because agents choose them for every business: Young Serif, Abril Fatface, Playfair Display, DM Serif Display, Instrument Serif, Space Grotesk, Inter, Poppins.
 
 Before you settle:
 
-- Render your actual headline. Many display fonts have a weak hyphen, comma or question mark, or no accented letters.
+- Compare your actual headline in three or four of them: `node "$CP/scripts/specimen.mjs" "Your headline" ultra bevan rye --out specimen.png`. It also prints how tall the capitals are and how wide the headline runs, which you need for placing it. Many display fonts have a weak hyphen, comma or question mark, or no accented letters.
+- `font.mjs` takes `--weight=900` for a font without a variable version, `--italic`, and `--axes=full` for all the axes of a variable font.
 - `font.mjs` fetches the Latin file. For another script, pick a font that covers it and add the file and its licence by hand.
 - In CSS, the family name is the Fontsource id, such as `"titan-one"`.
 - Set the headline as large as the relation allows. When in doubt, go larger.
@@ -57,12 +60,29 @@ Write in the language the customers read.
 | Part | Limit | What it does | Example |
 | --- | --- | --- | --- |
 | Headline | 5 words | Speaks about the object and the product at once | "Sisi gelapnya juga bagus" (the dark side is lovely too), for a moon calendar |
-| Sentence | 12 words | One concrete fact, no praise | "Donat hangat, habis sebelum siang." (warm doughnuts, gone before noon) |
+| Sentence | 12 words | Says what this is, with one concrete fact and no praise | "Donat hangat, habis sebelum siang." (warm doughnuts, gone before noon) |
 | Action | 3 words | A verb and what you get | "Pesan selusin" (order a dozen) |
-| Nav | 3 links | Sections this business would really have | "Donat, Kedai, Pesanan besar" |
+| Nav | 0 to 3 links | Sections this business would really have. None is fine for a page with nowhere else to go | "Donat, Kedai, Pesanan besar" |
+
+**Test the sentence.** Read it to someone who has not seen the picture. They should be able to say what is for sale.
 
 **Test the headline.** Take the picture away. The line should still be sensible, only flatter. If it loses nothing, it does not need the object. If it makes no sense at all, it is a riddle.
 
 Headlines that sound like nobody: "Elevate your…", "The future of…", "… reimagined", "Where X meets Y", "Not just X". Say what a person at the counter would say.
+
+### Where everything else goes
+
+People will miss something: a price, an address, opening hours, a date. Do not squeeze it into the first screen, and do not leave it out without saying so.
+
+- **The one fact people came for** takes the sentence. A museum that opens only at night says so.
+- **An event** may have two short lines instead of one sentence: what and when, then what happens next. Date and place are the content there, so set them large. The checker counts them as one sentence, so keep both in `.cp-line`.
+- **How it works, prices, area, contact** go below the first screen. See `below-the-first-screen.md`.
+- **Facts you do not have** are left out and listed for the user. Never fill them in.
+
+### The action
+
+Make it one filled button: `class="cp-action cp-button"`, with `--cp-accent` for the shape, `--cp-on-accent` for its text and `--cp-round` for the corners. Take the colour from the object and the corners from its character. It is the only filled shape on the first screen. In blind tests, text links were overlooked every time, so use one only when there is nothing to do yet but read on, and then underline it.
+
+If the place it leads to does not exist yet, use the best real thing you have (WhatsApp, email, a calendar file) and tell the user what to replace. Never leave them to discover a dead link.
 
 **Do not invent claims.** No prices, awards, customer numbers or quotes the user did not give you. Mention any small fact you had to make up, so they can correct it.

@@ -22,6 +22,14 @@ body{min-height:100svh;font-family:var(--cp-body);color:var(--cp-ink);background
 .cp-headline{font-family:var(--cp-display);font-weight:400;font-size:calc(var(--size)*var(--u));line-height:.92}
 .cp-line{font-size:clamp(1.0625rem,calc(22*var(--u)),1.75rem);line-height:1.4;text-wrap:balance}
 .cp-action{font-weight:800;color:var(--cp-accent)}
+/* The one thing to press. --cp-round follows the object: round for a doughnut, square for a ticket. */
+.cp-button{display:inline-block;margin-top:.9em;padding:.7em 1.35em;border-radius:var(--cp-round,.5em);background:var(--cp-accent);color:var(--cp-on-accent,#fff)}
+/* Below the first screen. One thought each, set large. */
+.cp-scene{position:relative;overflow:hidden;padding:clamp(5rem,12vw,11rem) var(--edge);background:var(--cp-ground);color:var(--cp-ink)}
+.cp-scene h2{font:400 clamp(2.75rem,7.6vw,7.5rem)/.95 var(--cp-display);max-width:11em;text-wrap:balance}
+.cp-scene p{font-size:clamp(1.0625rem,1.55vw,1.5rem);line-height:1.5;max-width:30em;margin-top:1.4em}
+.cp-scene a{color:var(--cp-accent);text-underline-offset:.2em}.cp-scene a.cp-button{font-size:clamp(1.0625rem,1.55vw,1.5rem);margin-top:1.8em;color:var(--cp-on-accent,#fff);text-decoration:none;font-weight:800}
+.cp-scene :focus-visible{outline:3px solid currentColor;outline-offset:6px}
 /* The headline is part of the picture (woven, neon, carved). The words stay in the HTML for everyone who cannot see it. */
 .cp-drawn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-aspect-ratio:1/1){.cp-menu{display:block;z-index:2}

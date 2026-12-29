@@ -30,7 +30,7 @@ Ask for a page in your own words.
 
 > Home page for a shop that sells second-hand cameras. In French, please.
 
-The agent writes down five candidate objects and picks one. It decides how the words and the object need each other, then draws, looks at the result, fixes the worst part and measures the rest. You get plain HTML, CSS and images. Visitors never run the drawing code.
+The agent writes down five candidate objects and picks one. It decides how the words and the object need each other, then draws, looks at the result, fixes the worst part and measures the rest. A home page goes on below the first screen, with scenes that answer a customer's next questions. You get plain HTML, CSS and images. Visitors never run the drawing code.
 
 Its choices are in a file called `PLAN.md`, so you can disagree before the drawing starts. Say so if you want to approve the plan first.
 
@@ -46,9 +46,13 @@ Dashboards, tables, long forms, catalogues and checkouts. People come to those t
 
 It also will not draw real people, characters someone owns or other companies' logos.
 
-## How far it has been tested
+## Does it work?
 
-The first 23 pages were made while the skill was being developed. The last one, [Hallam](gallery/hallam), was made by following the finished instructions from an installed copy, but by the same AI that wrote them. Tests with agents that have never seen the project have not been done yet.
+We gave seven page requests to agents that had never seen this project, with and without the skill. Four other agents picked the page they would take, without knowing which was which. In each pair below, the page on the right was made with the skill.
+
+![Seven pairs of pages made from the same request](docs/blind-test.webp)
+
+They found the skill's page more memorable 23 times out of 28, and would take it 19 times. They also called the ordinary page clearer every single time. The one person who has voted so far, the project's owner, split 4 to 3. So expect pages that people remember, not pages that always win. The [full results](evals/RESULTS.md) include the losses and what we changed because of them.
 
 ## Gallery
 
@@ -89,8 +93,16 @@ The businesses are invented, and most of the words are Indonesian. Each folder h
 | `references/` | How to choose, compose, colour and draw, read one at a time |
 | `engine/` | Solids, clear liquids, materials, light and strand drawing |
 | `scripts/` | Render, check, fetch a font, export |
-| `assets/starter/` | The empty page every new one begins with |
+| `assets/scenes/` | Five working objects that every new page starts from |
 | `gallery/` | The 24 examples |
+| `evals/` | The test requests and the results |
+| `CONTRIBUTING.md` | How to change the skill itself |
+
+## It does not start from nothing
+
+Left alone, agents make the same page for every business: dark ground, cream serif, amber button, object on the right. So `scripts/new.mjs` deals each business its own few lights, fonts and layouts, and builds a page that already works. The agent then turns the placeholder object into the right one. Five of these are the starting objects, untouched. The candle is what one of them became.
+
+![Five starting pages and one finished page](docs/starters.webp)
 
 ## Without an agent
 
@@ -98,8 +110,10 @@ Everything also works by hand. `references/layout-and-phone.md` explains the coo
 
 ```sh
 npm install && npx playwright install chromium
-cp -r assets/starter my-page
-node scripts/font.mjs my-page fredoka        # prints an @font-face line to paste into index.html
+node scripts/new.mjs "Sea Soap"              # deals lights, fonts and layouts for this name
+node scripts/new.mjs my-page --name "Sea Soap" --scene soft --layout stands --light tomato-soup \
+  --from "upper left" --font ultra --headline "Swim, then soap" --line "Soap that lathers in salt water." --action "See soaps" \
+  --because "trying it out"
 node scripts/render.mjs my-page --draft      # draws, then photographs seven screen sizes
 node scripts/check.mjs my-page               # contrast, overlaps, fonts, file size, copy length
 node scripts/export.mjs my-page --out site   # plain files, ready to host

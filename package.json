@@ -1,16 +1,20 @@
 {
   "name": "centerpiece",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "One page. One object. Drawn in code.",
   "license": "MIT",
   "scripts": {
+    "new": "node scripts/new.mjs",
     "render": "node scripts/render.mjs",
     "check": "node scripts/check.mjs",
     "export": "node scripts/export.mjs",
     "preview": "node scripts/preview.mjs",
-    "recipes": "node scripts/recipes.mjs"
+    "recipes": "node scripts/recipes.mjs",
+    "specimen": "node scripts/specimen.mjs",
+    "sheet": "node scripts/sheet.mjs",
+    "pack": "git archive --format=zip --prefix=centerpiece/ -o centerpiece.skill HEAD . \":(exclude,glob)gallery/*/art/**\" \":(exclude,glob)gallery/*/fonts/**\" \":(exclude,glob)gallery/*/README.md\" \":(exclude,glob)docs/phone.webp\" \":(exclude,glob)docs/blind-test.webp\" \":(exclude,glob)docs/starters.webp\" \":(exclude,glob)README.md\" \":(exclude,glob)CONTRIBUTING.md\" \":(exclude,glob)evals/**\" \":(exclude,glob)scripts/sheet.mjs\""
   },
   "dependencies": {
     "playwright": "^1.50.0"

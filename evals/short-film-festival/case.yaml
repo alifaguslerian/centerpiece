@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: short-film-festival
+expected_outcome: |
+  Little text, with dates that must be right. One object from cinema without the clapperboard, reel and popcorn cliche, or with a truly new angle.

@@ -18,7 +18,7 @@ for (const scope of o.weight ? ['@fontsource'] : ['@fontsource-variable', '@font
   const pkg = JSON.parse(await readFile(path.join(tmp, 'package/package.json'), 'utf8')); if (!/OFL|Apache|MIT|UFL/i.test(pkg.license || '')) die(`${id} is licensed "${pkg.license}". Choose a font you may ship`);
   await mkdir(path.join(dir, 'fonts'), { recursive: true }); await copyFile(path.join(tmp, 'package/files', pick), path.join(dir, 'fonts', pick));
   await access(path.join(tmp, 'package/LICENSE')).then(() => copyFile(path.join(tmp, 'package/LICENSE'), path.join(dir, 'fonts', `${id}-LICENSE.txt`)));
-  const css = await readFile(path.join(tmp, 'package', variable ? 'index.css' : `${weight}.css`), 'utf8').catch(() => ''), range = variable ? (css.match(/font-weight:\s*(\d+(?: \d+)?)/)?.[1] || '400') : weight;
-  console.log(`@font-face{font-family:"${id}";src:url(fonts/${pick}) format("woff2");font-weight:${range};font-style:${style};font-display:swap}`); done = true; break;
+  const css = await readFile(path.join(tmp, 'package', variable ? 'index.css' : `${weight}.css`), 'utf8').catch(() => ''), stretch = css.match(/font-stretch:\s*([\d.]+% [\d.]+%)/)?.[1], range = variable ? (css.match(/font-weight:\s*(\d+(?: \d+)?)/)?.[1] || '400') : weight;
+  console.log(`@font-face{font-family:"${id}";src:url(fonts/${pick}) format("woff2");font-weight:${range};font-style:${style};${stretch && /-(wdth|full)-/.test(pick) ? `font-stretch:${stretch};` : ''}font-display:swap}`); done = true; break;
 }
 await rm(tmp, { recursive: true, force: true }); if (!done) die(notes.join('\n') || `could not fetch "${id}" from npm`);

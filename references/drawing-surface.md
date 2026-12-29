@@ -8,7 +8,8 @@ vec4 paint(vec2 at){ … return vec4(color, alpha); }`, { center: [330, 300], ra
 ```
 
 - `at` is in page pixels with **y pointing down**. Move and scale it first: `vec2 p=(at-u_center)/u_radius;`
-- Every uniform you pass arrives as `u_<name>`: a number, a `'#hex'` colour, or 2 to 4 numbers.
+- Every uniform you pass arrives as `u_<name>`: a number, a `'#hex'` colour, 2 to 4 numbers, or a **picture** (a canvas, an image or another stage). Read a picture with `ink(u_name, uv)`, where uv runs from 0 to 1, or a stage with `onStage(u_name, at)`.
+- There is no blur inside a shader. Blur a stage first with `stage.blank().put(other, { filter: 'blur(8px)' })` and pass both.
 - Return alpha 0 where there is nothing. Then the gradient from `stage.fill()` shows through.
 - `{ aa: 2 }` is the default and right for hard edges. Use `{ aa: 1 }` for soft, slow pictures.
 - The noise, `cells` and `hex` helpers are the same as in `drawing-solid.md`.
@@ -53,6 +54,19 @@ vec4 paint(vec2 at){
   vec4 k=cells(at/34.,.85);float wall=k.y-k.x,v=hash2(k.zw+5.);
   vec3 c=mix(hex(0xb5482a),hex(0xf0a35c),v);c*=.72+.40*smoothstep(0.,.5,wall);
   c=mix(hex(0x3a1410),c,smoothstep(.03,.10,wall));return vec4(c,1.);}
+```
+
+**Cracks** (glaze, ice, old paint, dry earth, stone paving). The difference between the two distances above gives walls of uneven width. For cracks, measure the true distance to the border.
+
+```glsl
+float crack(vec2 p){vec2 g=floor(p),near=vec2(0);float best=9.;
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 k=vec2(x,y),r=k+.5+.8*(hash22(g+k)-.5)-(p-g);if(dot(r,r)<best){best=dot(r,r);near=r;}}
+  float d=9.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 k=vec2(x,y),r=k+.5+.8*(hash22(g+k)-.5)-(p-g),v=r-near;if(dot(v,v)>1e-4)d=min(d,dot(.5*(r+near),normalize(v)));}
+  return d;}
+vec4 paint(vec2 at){
+  vec2 p=at/52.+.10*vec2(noise2(at*.06),noise2(at*.06+9.)),l=vec2(-.03,-.04);float d=crack(p),lip=crack(p+l)-crack(p-l);
+  vec3 c=mix(hex(0x8f6b4c),hex(0xc2a07a),fbm2(at*.05))*(.92+.16*noise2(at*.7));
+  c*=1.-2.2*lip*smoothstep(.25,.03,d);c=mix(hex(0x2a1a10),c,smoothstep(.015,.05,d));return vec4(c,1.);}
 ```
 
 **A ball without raymarching** (planets, eyes, pearls, marbles, mirror balls). Inside a circle, the height of the sphere gives the direction it faces.

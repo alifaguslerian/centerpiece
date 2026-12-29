@@ -1,0 +1,77 @@
+# Test results
+
+28 and 29 December 2026, with Claude Opus 5.6 as the agent. Every request in this folder was given word for word to a new agent that knew nothing about the project, once with the skill installed and once without. Both sides had the same tools and could look at their own screenshots. We used the first result each time.
+
+## Does it trigger?
+
+Seven of seven page requests used the skill, including "my site looks like an AI template", which never mentions a landing page. The warehouse dashboard did not use it, as it should.
+
+## Is it better?
+
+Four other agents judged the seven pairs without knowing what was being tested. Half of them saw left and right swapped.
+
+| | First version | After the fixes |
+| --- | --- | --- |
+| Would choose the page made with the skill | 9 of 28 | **19 of 28** |
+| Would choose the page made without it | 19 of 28 | 9 of 28 |
+| Skill page is more memorable | 27 of 28 | 23 of 28 |
+| Skill page is clearer about what to do | 0 of 28 | 0 of 28 |
+
+| Request | Judges for the skill, first version | After the fixes |
+| --- | --- | --- |
+| Data backup | 4 of 4 | 4 of 4, same page |
+| Fix a generic site | 4 of 4 | 4 of 4, same page |
+| Short film festival | 1 of 4 | 4 of 4 |
+| Slow hiking club | 0 of 4 | 4 of 4 |
+| Student budget app | 0 of 4 | 3 of 4 |
+| Watch repair | 0 of 4 | 0 of 4 |
+| Home sourdough | 0 of 4 | 0 of 4 |
+
+![The seven pairs. In each pair, without the skill on the left and with it on the right](../docs/blind-test.webp)
+
+## What a person said
+
+The project's owner voted on the same seven pairs, without labels, and chose the page made with the skill **4 times out of 7**. That is a coin toss. He was not a neutral voter: he had seen some of the pages before.
+
+He disagreed with the judges on three pairs, and his reasons were better than theirs:
+
+- **Data backup.** All four judges chose the shredded sheet of paper. He saw French fries. At thumbnail size, so do we.
+- **Slow hiking club.** All four judges chose the snail with a mountain on its back. He trusted the page with a real mountain more, because a mountain is what people come for.
+- **Watch repair.** No judge chose the skill. He found the two pages equally good, and picked it.
+
+On the bread he voted for the other page, but wrote that the skill's page looked more like bread, so that vote may have been a slip.
+
+This led to two new rules, *believable comes before clever* and *what else could it be?*, and to a thumbnail of the picture alone that agents must look at first. **These changes have not been tested with new runs yet.**
+
+## What the first round taught us
+
+The pages were remembered and not chosen. Visitors could not tell what the business was, the action was a line of coloured text, and nothing came after the first screen. The skill now asks for a sentence that names the business, a real button, and two to four scenes below the first screen of a home page. The agents' own complaints led to the lettering recipes, pictures in shaders, close-ups, and a stricter checker.
+
+## Another agent, another model
+
+The owner then gave the seven requests to a different AI, with version 0.3.1. The ideas were believable and the headlines were readable. The pictures were weaker, and alike:
+
+| Average of seven first screens | Other AI | Ours | Gallery |
+| --- | --- | --- | --- |
+| Lightness | 0.43 | 0.66 | 0.67 |
+| Colour | 0.16 | 0.36 | 0.28 |
+| Nearly black | 39% | 7% | 10% |
+
+Four of the seven used the same headline font, and most had cream words and an amber button on a dark ground. Version 0.4.0 answers with a hand of choices for each business, five working starting objects, six measured layouts, and a checker that refuses an unfinished plan and points out the house look. **It has not been tested with that AI yet.**
+
+## What it still does badly
+
+- **Clarity.** The judges found the ordinary page clearer every single time, even when they preferred the other one.
+- **Food that should look delicious.** The bread was compared to a plate, a pie and a varnished board.
+- **An object that hides letters.** The snail covers the tops of the headline, although the skill says not to. The checker missed it, because of a bug that skipped some headlines altogether. It catches it now.
+
+## Read these numbers with care
+
+- The judges are the same model as the makers. They may share its taste. Only one person has voted, and he owns the project.
+- Seven requests is a small test. A different day could give a different score.
+- The five failed requests were repeated after the fixes, with the same words. The ordinary pages were not made again. That favours the second round.
+- Two requests appeared as examples in the first version of the instructions. The examples were replaced and the runs repeated, before any judging.
+
+## Run it yourself
+
+Each folder here has a `prompt.md`. Start a new session for each one, paste the text under the settings block, and do not mention the skill. With Claude Code you can also run `claude plugin eval .` from the skill folder. These are real runs and use your quota: one page took an agent about 155,000 to 270,000 tokens.

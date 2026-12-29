@@ -3,8 +3,9 @@ dist/
 site/
 gallery/*/shots/
 gallery/*/report.json
-assets/starter/shots/
-assets/starter/report.json
+centerpiece.skill
+CLAUDE.local.md
+.claude/settings.local.json
 .DS_Store
 Thumbs.db
 .env*

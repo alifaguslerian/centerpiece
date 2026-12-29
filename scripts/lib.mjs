@@ -35,10 +35,12 @@ export async function browser() {
 
 export function options(argv) {
   const o = { _: [] };
-  for (let i = 0; i < argv.length; i++) { const a = argv[i]; if (!a.startsWith('--')) o._.push(a); else { const [k, v] = a.slice(2).split('='); o[k] = v ?? (argv[i + 1] && !argv[i + 1].startsWith('--') && ['only', 'view', 'out', 'weight', 'axes'].includes(k) ? argv[++i] : true); } }
+  for (let i = 0; i < argv.length; i++) { const a = argv[i]; if (!a.startsWith('--')) o._.push(a); else { const [k, v] = a.slice(2).split('='); o[k] = v ?? (argv[i + 1] && !argv[i + 1].startsWith('--') && ['only', 'view', 'out', 'weight', 'axes', 'crop', 'name', 'scene', 'layout', 'light', 'from', 'font', 'body', 'headline', 'line', 'action', 'lang', 'because'].includes(k) ? argv[++i] : true); } }
   return o;
 }
 export async function files(dir) { const out = []; for (const e of await readdir(dir, { withFileTypes: true }).catch(() => [])) { const p = path.join(dir, e.name); if (e.isDirectory()) out.push(...await files(p)); else out.push(p); } return out; }
+/** Files a page points to beside itself, without queries and anchors. */
+export const localLinks = (html) => [...new Set([...html.replace(/<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '').matchAll(/\s(?:href|src|srcset)="([^"#?\s]+)/g)].map((m) => m[1]).filter((l) => !/^([a-z][a-z0-9+.-]*:|\/)/i.test(l)))];
 export const kb = async (f) => Math.round((await stat(f)).size / 1024);
 export const die = (m) => { console.error(m); process.exit(1); };
 

@@ -1,0 +1,60 @@
+# Working on Centerpiece
+
+This is for people and agents who change the skill itself. If you only want to make a page, read `SKILL.md`.
+
+There is no `CLAUDE.md` here on purpose. When the skill is installed inside a project, an agent would load that file along with the skill, and notes for maintainers would leak into somebody's landing page.
+
+## Set up
+
+```sh
+npm install
+npx playwright install chromium
+node scripts/check.mjs gallery/tungku      # should end with "Nothing is broken"
+```
+
+## How it fits together
+
+| Part | What to know |
+| --- | --- |
+| `SKILL.md` | The only file an agent surely reads. Keep it short. Every rule has its reason beside it |
+| `references/` | Read one at a time, when a step asks for it |
+| `scripts/choices.mjs` | Lights, fonts and layouts that `new.mjs` deals out. The business name is the seed, so the same name gets the same hand |
+| `scripts/new.mjs` | Prints a hand, or builds a working page from the choices |
+| `assets/scenes/` | The five starting objects. `/*VIEWS*/`, `/*GROUND*/`, `/*SHADE*/` and `/*LETTER*/` are filled in by `new.mjs` |
+| `engine/` | Runs in the browser while drawing. Visitors never download it, except `page.css` |
+| `scripts/check.mjs` | What can be measured. `picture.mjs` holds the numbers about light and colour |
+| `gallery/` | 24 finished pages. The drawings are committed, the screenshots are not |
+| `evals/` | Eight test requests and the results |
+
+## After a change
+
+| You changed | Run |
+| --- | --- |
+| `engine/`, or code in `references/drawing-*.md` | `npm run recipes`, then look at `references/recipes-*.webp` |
+| `engine/` | Copy a gallery page that uses it, render the copy, and compare it with the original |
+| `scripts/check.mjs` or `page.css` | `check.mjs` on all 24 gallery pages. None may show an `x` |
+| `choices.mjs`, `new.mjs` or a starting object | Build each layout with a narrow font and a wide one, a short headline and a long one. Then `node scripts/sheet.mjs <folder>` puts them in one picture |
+
+Always open the pictures. Every serious mistake in this project passed the checks.
+
+## Rules that keep the skill honest
+
+- **The test requests stay out of the instructions.** Never use a business or an object from `evals/` as an example in `SKILL.md`, `references/`, `scripts/` or `assets/`. It happened twice, and the runs had to be repeated.
+- **A page made to test the skill never sees `evals/`.** Test with the packed version, which leaves that folder out, in a folder outside this repository.
+- **Fix causes, not test cases.** If one page fails, ask what in the instructions allowed it.
+- **`RESULTS.md` keeps the losses.** Say what was not tested.
+- **Fonts need an open licence,** and the licence file goes beside the font. `font.mjs` does this.
+- **A layout never covers a letter.**
+
+## Traps
+
+- GLSL cannot choose a struct with `? :`. Use `if (…) return …;`.
+- A picture that covers everything grows fast in size. Limits are 300 KB wide and 250 KB tall. Lower `quality` before `scale`.
+- `check.mjs` cannot read letters drawn into a picture.
+- `README.md` is written by hand now. If a gallery page is added, add its row to the table.
+
+## Release
+
+1. Raise `version` in `package.json` and commit.
+2. `npm run pack` writes `centerpiece.skill` from the last commit. Uncommitted changes are not in it. It leaves out the gallery's artwork and the tests, because Claude accepts at most 200 files.
+3. Unzip it somewhere else and build one page with it.

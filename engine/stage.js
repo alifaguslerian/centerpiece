@@ -11,11 +11,13 @@ export const VIEWS = {
   tall: { safe: [390, 844], bleed: [640, 960], scale: 2 },
 };
 
+const isPicture = (v) => v instanceof HTMLCanvasElement || v instanceof HTMLImageElement || v instanceof ImageBitmap || v instanceof Stage;
 const uniformLine = (k, v) => {
+  if (isPicture(v)) return `uniform sampler2D u_${k};`;
   if (typeof v === 'number') return `uniform float u_${k};`;
   if (typeof v === 'string') return `uniform vec3 u_${k};`;
   if (Array.isArray(v) && v.length >= 2 && v.length <= 4) return `uniform vec${v.length} u_${k};`;
-  throw new Error(`uniform "${k}" must be a number, a #hex colour, or 2 to 4 numbers`);
+  throw new Error(`uniform "${k}" must be a number, a #hex colour, 2 to 4 numbers, or a canvas, image or stage`);
 };
 const linear = (hex) => {
   const n = parseInt(hex.replace('#', ''), 16);
@@ -32,6 +34,19 @@ export class Stage {
   }
   resetTransform() { this.ctx.setTransform(this.scale, 0, 0, this.scale, this.origin[0] * this.scale, this.origin[1] * this.scale); }
 
+  /** An empty stage of the same size: draw a part on its own, then use it as a layer, a shadow or a texture. */
+  blank() { return new Stage({ safe: this.safe, bleed: this.bleed, scale: this.scale }); }
+
+  /** Lay another stage on top of this one. `filter` is a CSS filter; dx and dy are page pixels. */
+  put(other, { dx = 0, dy = 0, alpha = 1, blend = 'source-over', filter = 'none' } = {}) {
+    const c = this.ctx; c.save(); c.setTransform(1, 0, 0, 1, dx * this.scale, dy * this.scale); c.globalAlpha = alpha; c.globalCompositeOperation = blend; c.filter = filter; c.drawImage(other.canvas, 0, 0); c.restore(); return this;
+  }
+
+  /** The shadow another stage casts on what is already here. It follows the real outline, holes included. Call before put(). */
+  shadow(other, { dx = 10, dy = 16, blur = 14, color = 'rgba(0,0,0,.45)' } = {}) {
+    const s = other.blank(); s.put(other); s.ctx.globalCompositeOperation = 'source-in'; s.fill(color); return this.put(s, { dx, dy, filter: `blur(${blur * this.scale}px)` });
+  }
+
   /** Canvas 2D in page pixels. */
   draw(fn) { this.ctx.save(); fn(this.ctx, this); this.ctx.restore(); return this; }
 
@@ -40,13 +55,18 @@ export class Stage {
 
   /**
    * Flat shader. `body` defines `vec4 paint(vec2 at)`: `at` is in page pixels, y down; return linear rgb + alpha.
-   * Uniforms are declared for you as u_<name>. `aa` supersamples: 2 is right for hard edges.
+   * Uniforms are declared for you as u_<name>: a number, a '#hex' colour, 2 to 4 numbers, or a picture (canvas, image, stage).
+   * Read a picture with ink(u_name, uv), or a stage with onStage(u_name, at). `aa` supersamples: 2 is right for hard edges.
    */
   shader(body, uniforms = {}, { aa = 2 } = {}) {
     const frag = `#version 300 es
 precision highp float;out vec4 _o;uniform vec2 _size;uniform float _scale;uniform vec2 _origin;
 ${Object.entries(uniforms).map(([k, v]) => uniformLine(k, v)).join('\n')}
 ${COMMON}
+// A drawn picture, in linear colour. uv runs 0 to 1 from the top left; outside it is empty.
+vec4 ink(sampler2D s,vec2 uv){if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return vec4(0);vec4 c=texture(s,uv);return vec4(c.a>0.?pow(c.rgb/c.a,vec3(2.2)):vec3(0),c.a);}
+// The same for a stage of this size: ask by page pixel.
+vec4 onStage(sampler2D s,vec2 at){return ink(s,(at+_origin)*_scale/vec2(_size.x,_size.y));}
 ${body}
 void main(){vec4 s=vec4(0);for(int y=0;y<${aa};y++)for(int x=0;x<${aa};x++){
   vec2 f=gl_FragCoord.xy-.5+(vec2(x,y)+.5)/float(${aa});vec4 c=paint(vec2(f.x,_size.y-f.y)/_scale-_origin);c=max(c,0.);s+=vec4(min(c.rgb,4.)*c.a,c.a);}
@@ -59,12 +79,26 @@ void main(){vec4 s=vec4(0);for(int y=0;y<${aa};y++)for(int x=0;x<${aa};x++){
   solid({ shape, material, finish, aa = 2, uniforms = {}, ...place }) {
     const u = { ...SOLID_DEFAULTS, ...place, ...uniforms };
     const last = finish || 'vec4 finish(vec3 c,vec3 p,vec3 n,float t){return vec4(c,1.);}';
-    return this.shader(`${MATERIALS}\n${shape}\n${material}\n${last}\n${SOLID}`, u, { aa });
+    const define = /float\s+relief\s*\(/.test(shape + material) ? '#define RELIEF\n' : '';
+    return this.shader(`${define}${MATERIALS}\n${shape}\n${material}\n${last}\n${SOLID}`, u, { aa });
   }
 
   /** Clear liquid: honey, syrup, juice, glass. `shape` returns a plain distance. See liquid.js. */
   liquid({ shape, aa = 1, uniforms = {}, ...place }) {
     return this.shader(`${shape}\n${LIQUID}`, { ...LIQUID_DEFAULTS, ...place, ...uniforms }, { aa });
+  }
+
+  /**
+   * fillText for lettering that people must be able to read. Works under any translate, rotate or scale, and stops the render
+   * if a corner of the text leaves the safe area. Pass { stroke: true } to outline instead of fill.
+   */
+  write(c, text, x, y, { stroke = false, margin = 8 } = {}) {
+    const m = c.measureText(text), t = c.getTransform(), [w, h] = this.safe;
+    for (const [a, b] of [[-m.actualBoundingBoxLeft, -m.actualBoundingBoxAscent], [m.actualBoundingBoxRight, -m.actualBoundingBoxAscent], [-m.actualBoundingBoxLeft, m.actualBoundingBoxDescent], [m.actualBoundingBoxRight, m.actualBoundingBoxDescent]]) {
+      const p = t.transformPoint(new DOMPoint(x + a, y + b)), px = p.x / this.scale - this.origin[0], py = p.y / this.scale - this.origin[1];
+      if (px < margin || py < margin || px > w - margin || py > h - margin) throw new Error(`"${text}" reaches (${Math.round(px)}, ${Math.round(py)}), outside the ${w} x ${h} that every screen shows. Make it smaller or break the line`);
+    }
+    c[stroke ? 'strokeText' : 'fillText'](text, x, y); return m;
   }
 
   /** Lettering drawn into the picture is invisible to check.mjs, so say how far it reaches. Stops the render if it leaves the safe area. */
@@ -90,7 +124,14 @@ void main(){vec4 s=vec4(0);for(int y=0;y<${aa};y++)for(int x=0;x<${aa};x++){
     g.useProgram(p); g.viewport(0, 0, cv.width, cv.height);
     const loc = (n) => g.getUniformLocation(p, n);
     g.uniform2f(loc('_size'), cv.width, cv.height); g.uniform1f(loc('_scale'), this.scale); g.uniform2f(loc('_origin'), ...this.origin);
+    let unit = 0;
     for (const [k, v] of Object.entries(uniforms)) {
+      if (isPicture(v)) {
+        g.activeTexture(g.TEXTURE0 + unit); g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, v instanceof Stage ? v.canvas : v); g.generateMipmap(g.TEXTURE_2D);
+        for (const [a, b] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR]]) g.texParameteri(g.TEXTURE_2D, a, b);
+        g.uniform1i(loc('u_' + k), unit++); continue;
+      }
       const a = typeof v === 'number' ? [v] : typeof v === 'string' ? linear(v) : v;
       g[`uniform${a.length}f`](loc('u_' + k), ...a);
     }
@@ -104,8 +145,9 @@ void main(){vec4 s=vec4(0);for(int y=0;y<${aa};y++)for(int x=0;x<${aa};x++){
 
 const excerpt = (log, src) => {
   const lines = src.split('\n');
+  const hint = /ternary/.test(log) ? '\n    A Mat cannot be chosen with ?: . Write: if (id < 1.5) return metal(...); return wood(...);' : '';
   return log.trim().split('\n').slice(0, 6).map((l) => {
     const n = +(l.match(/ERROR: \d+:(\d+)/)?.[1] || 0);
     return n ? `${l}\n    > ${lines[n - 1]?.trim().slice(0, 220)}` : l;
-  }).join('\n');
+  }).join('\n') + hint;
 };

@@ -14,8 +14,11 @@ The picture and the words share a coordinate system, so they stay together on ev
 - In CSS, `--u` is one page pixel. `calc(300*var(--u))` is 300 page pixels at any window size.
 - `.cp-stage` is the safe area. Put everything fused to the object in it. `class="at"` with `--x` and `--y` places an element.
 - `.cp-top` holds the brand and nav and follows the window's edges instead. So can a sentence that is not fused to the object, positioned with `var(--edge)`.
-- **Read positions off the screenshots.** `shots/wide.png` is 1600 × 900, so one image pixel is one page pixel. `shots/phone.png` is twice the size, so halve its numbers. Use this to line a letter up with the object: capitals usually start a little below the `top` you set, and fill about 70% of the font size.
+- **Read positions off the screenshots.** `shots/wide.png` is 1600 × 900, so one image pixel is one page pixel. `shots/phone.png` is twice the size, so halve its numbers. Use this to line a letter up with the object: capitals start a little below the `top` you set, and fill 65 to 80% of the font size, depending on the font. `specimen.mjs` tells you exactly.
 - Font sizes in `.cp-headline` come from `--size`, in page pixels. Small text has a floor of 16 px, so on small windows it takes up relatively more room. Leave space under it.
+
+- A sentence away from the object looks wrong if it does not line up with the brand above it. Inside `.cp-stage` it lines up on one screen only. Take it out of the stage and position it with `left:var(--edge);bottom:var(--edge)`, and it lines up on all of them.
+- Text placed with `.at` near the right side wraps early, because the browser gives it only the room that is left. Give it a `width`.
 
 **Keep the object's important parts and all the words inside the safe area.** Always paint the background, the ground and anything that leaves the screen right out into the bleed. `stage.fill()` covers it. For your own shapes, use `stage.origin` (width of the bleed on each side) and `stage.bleed` (full size).
 
@@ -33,7 +36,8 @@ export const layers = {
 
 - `views` holds only **where and how big**. The object's shape is defined once, above. This is what makes the phone version cheap.
 - A layer with `size` becomes a single transparent image, saved at twice that size. Every page needs `kit`: it is also the favicon.
-- `quality` (default 0.82) and `scale` lower the file size of a very detailed picture. The limits are 300 KB wide and 250 KB tall.
+- `quality` (default 0.82) and `scale` lower the file size of a very detailed picture. The limits are 300 KB wide and 250 KB tall. Set them on the layer, or for one view only: `tall: { at: …, export: { quality: 0.9, scale: 2 } }`. A texture that covers everything, such as grass or gravel, may need `quality: 0.5` when wide and still look sharp with `0.8` on the phone.
+- `views` can also hold a rotation (`turn`), a shorter length, fewer parts: whatever the second composition needs.
 
 ## The phone version is a second composition
 
@@ -59,7 +63,7 @@ Rules that hold for all of them:
 
 ## The seven screens
 
-`render.mjs` photographs all of them and `check.mjs` measures all of them.
+`render.mjs` photographs all of them and `check.mjs` measures all of them. `shots/all.png` shows them side by side.
 
 | Shot | Size | What tends to go wrong |
 | --- | --- | --- |
@@ -67,7 +71,7 @@ Rules that hold for all of them:
 | `laptop` | 1366 × 680 | Short, so the nav meets a high headline |
 | `tablet-wide` | 1180 × 820 | Small text reaches its minimum size and grows into the object |
 | `ultrawide` | 2100 × 900 | Unpainted bleed at the sides |
-| `phone` | 390 × 844 | The second one you design on |
+| `phone` | 390 × 844 | The second one you design on. `phone-menu` shows it with the menu open: is `--cp-ground` still the colour of this page? |
 | `phone-short` | 375 × 600 | Text pinned to the bottom meets the headline |
 | `tablet` | 820 × 1180 | Uses the tall picture. Look at the sides |
 
@@ -78,4 +82,4 @@ When two texts collide on only one screen, move the fused text a few page pixels
 - One `h1.cp-headline`, one `.cp-line`, one `.cp-action`, up to three nav links.
 - `lang` on `<html>`, and a real `<title>`.
 - `alt` on the picture says what it shows. Leave it empty only when the headline's `aria-label` already covers it.
-- Links go somewhere real, or are listed for the user as placeholders.
+- Links go somewhere real, or are listed for the user as placeholders. `check.mjs` lists the ones that go nowhere.

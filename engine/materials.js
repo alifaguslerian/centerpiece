@@ -14,5 +14,8 @@ Mat cloth(vec3 c,vec3 p){float w=sin(p.x*120.)*sin(p.y*120.);c*=.9+.1*w;return M
 Mat ice(vec3 c,vec3 p){c=mix(c,vec3(1.),.25*fbm3(p*3.));return Mat(c,.9,.8,0.,.30);}
 Mat brass(vec3 p){return Mat(hex(0xd9a441)*(.92+.16*noise3(p*vec3(6.,90.,6.))),.8,1.,1.,0.);}
 Mat steel(vec3 p){return Mat(vec3(.62,.64,.67)*(.92+.16*noise3(p*vec3(6.,90.,6.))),.85,1.,1.,0.);}
+// Any metal. polish 0..1 runs from cast iron to a mirror. Gold 0xe8b04a, copper 0xc9713f, silver 0xd4d8dc, iron 0x4a4d52.
+Mat metal(vec3 c,float polish,vec3 p){c*=.90+.2*fbm3(p*5.);return Mat(c,mix(.35,.96,polish),mix(.55,1.,polish),1.,0.);}
+Mat wood(vec3 c,vec3 p){float g=fbm3(p*vec3(14.,1.6,14.));c*=.62+.66*g;c*=.94+.12*noise3(p*vec3(90.,6.,90.));return Mat(c,.55,.35,0.,.04);}
 Mat fruit(vec3 c,vec3 p){c*=.92+.16*fbm3(p*5.);return Mat(c,.6,.4,0.,.24);}
 `;

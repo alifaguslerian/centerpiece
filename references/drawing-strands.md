@@ -66,6 +66,8 @@ stage.draw((c) => { c.fillStyle = linear(c, 0, 0, 0, 256, [[0, '#f7b267'], [1, '
   [[128, 60, '#d9695f'], [164, 46, '#9d4059'], [204, 34, '#4f2547']].forEach(([y, amp, color], i) => { const n = noise(i + 4); c.fillStyle = color; c.beginPath(); c.moveTo(0, 256); for (let x = 0; x <= 256; x += 2) c.lineTo(x, y - fbm(n, x / 62 + i * 9, 4) * amp * 2); c.lineTo(256, 256); c.fill(); }); });
 ```
 
+For words made of thread, wire or slices, see `drawing-lettering.md`.
+
 Mix techniques freely. A shader can paint the sky, canvas can stand a house in front of it. Each call draws on top of the last one.
 
 ## Light that adds up
