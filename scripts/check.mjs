@@ -4,6 +4,7 @@ import { readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { serve, browser, options, open, SCREENS, files, kb, localLinks, die, ROOT } from './lib.mjs';
 import { WORN } from './choices.mjs';
+import { follows } from './compose.mjs';
 import { BLOCK, placesIn } from './fit.mjs';
 import { pictureNumbers, roomNumbers } from './picture.mjs';
 import { drift, signature, silhouette } from './silhouette.mjs';
@@ -73,7 +74,7 @@ const covered = async ({ mask, front, texts }) => {
 };
 
 if (!await stat(path.join(dir, 'index.html')).catch(() => null)) die(`${dir} has no index.html`);
-const site = await serve(dir), b = await browser();
+const inGallery = path.resolve(dir).startsWith(path.join(ROOT, 'gallery') + path.sep), site = await serve(dir), b = await browser();
 try {
   for (const [name, size] of Object.entries(SCREENS)) {
     const { page, errors } = await open(b, `${site.url}/page/index.html`, size);
@@ -111,6 +112,12 @@ try {
       for (const [text, h] of Object.entries(worst)) if (h.top > 0.12 || h.all > 0.2) fail(name, `the picture in front hides ${Math.round(h.all * 100)}% of ${h.single ? `a letter in "${text}"` : `"${text}"`}, and ${Math.round(h.top * 100)}% of its upper half. Letters are recognised by their tops, so move the object or the words`);
     }
     if (c.flat) fail(name, 'the picture is blank');
+    // Headline, sentence, button: in this order, and near each other. The gallery is older than this rule.
+    if (!inGallery && (name === 'wide' || name === 'phone')) { const of = (role) => m.texts.filter((t) => t.first && t.role === role).flatMap((t) => t.rects), head = of('cp-headline'), line = of('cp-line'), press = of('cp-action'), around = (l) => { const x = Math.min(...l.map((r) => r.x)), y = Math.min(...l.map((r) => r.y)); return { x, y, w: Math.max(...l.map((r) => r.x + r.w)) - x, h: Math.max(...l.map((r) => r.y + r.h)) - y }; };
+      if (head.length && line.length && press.length) { const block = around([...line, ...press]), curved = await page.locator('.cp-headline svg').count(), slack = curved ? Math.max(...head.map((r) => r.h)) : 0;
+        if (around(press).y < around(line).y) fail(name, 'the button comes before the sentence. People read the headline, then the sentence, then the button');
+        if (!follows(head, block, 1e9, slack)) fail(name, 'the sentence and the button come before the headline, or beside its middle. Put them under its last line, or after its end');
+        else if (!follows(head, block, name === 'wide' ? 130 : 72, slack)) fail(name, 'the sentence is far from the headline, so the words fall apart into two groups. Move it up to the last line of the headline'); } }
     if (name === 'wide' && !await page.locator('.cp-scene').count()) warn('one screen', 'the page ends after the first screen. Right for a hero, a teaser or a login; for a home page or landing page, read references/below-the-first-screen.md');
     if (name === 'wide' && m.actionLooks === 'text') warn('action', 'the action is plain text. Will a stranger see within five seconds that it can be pressed?');
     m.texts.forEach((t, i) => { const need = t.size >= 24 || (t.size >= 18.66 && t.bold) ? 3 : 4.5; if (c.ratios[i] === null) return warn(name, `"${t.text}" could not be measured. Look at it yourself`); if (c.ratios[i] < need) fail(name, `"${t.text}" has contrast ${(Math.floor(c.ratios[i] * 100) / 100).toFixed(2)}:1 at its worst, it needs ${need}:1`); });
@@ -132,7 +139,7 @@ try {
   for (const f of await files(path.join(dir, 'art'))) { const size = await kb(f), limit = /-tall/.test(f) ? 250 : 300; if (size > limit) fail('size', `${path.basename(f)} is ${size} KB, the limit is ${limit}`); }
   if (!(await files(path.join(dir, 'fonts'))).some((f) => /LICENSE/i.test(f))) fail('fonts', 'no license file next to the fonts');
   // The picture in numbers, against the gallery. These are questions, not faults: a night sky may be dark.
-  const n = await pictureNumbers(b, site.url), inGallery = path.resolve(dir).startsWith(path.join(ROOT, 'gallery') + path.sep);
+  const n = await pictureNumbers(b, site.url);
   if (!inGallery) {
     if (n.colour < 0.14) warn('picture', `dull: colour ${n.colour}, and 22 of the 24 gallery pages have more. A stronger ground or a purer object colour fixes this`);
     if (n.dark > 0.33 || (n.light < 0.4 && n.colour < 0.25)) warn('picture', `dark: lightness ${n.light}, and ${Math.round(n.dark * 100)}% of the screen is nearly black. Most gallery pages are light. Does this product live in the dark? If not, choose a lighter ground from the hand`);

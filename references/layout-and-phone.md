@@ -26,6 +26,7 @@ The picture and the words share a coordinate system, so they stay together on ev
 
 `fit.mjs` draws your object alone, measures its outline row by row, and tries some thousands of placements for the wide screen and, separately, for the phone. It keeps the one with the largest object and headline and the least leftover space, in which no letter is covered and nothing meets the nav.
 
+- **Headline, then sentence, then button.** The sentence comes under the last line of the headline or after its end, and close to it, on the wide screen and on the phone. People read the three as one group. `check.mjs` refuses a page where they are out of order or far apart.
 - It needs `export const object = (stage, [x, y, r]) => …` in `scene.js`: the object alone, without ground or shadow, inside the circle.
 - It writes `object: [x, y, r]` in `views`, the headline, and the CSS between the two `layout` comments. Put your own CSS outside them. What you move by hand stays until you run it again.
 - `onLetters: true` appears in `views` when the object stands on the headline. There is no floor there, so draw no shadow on the ground.
