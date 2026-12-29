@@ -49,6 +49,28 @@ Score all five before you fall for one. If you already know which one you want, 
 
 **Easy in code, and it looks expensive:** things that are glazed, wet, sliced, woven, folded, coiled, lit from behind, or packed with many copies of one part.
 
+## The moment
+
+A thing that just stands there looks like a photo from a catalogue. A thing to which something has just happened makes people look twice. So ask: **what happened one second ago?** It was poured, cut, sharpened, opened, dropped, lit, picked.
+
+1. **One cause.** Say it in one sentence: "It has just been sharpened, and the curls are what is left." Every loose piece must follow from that sentence. If one does not, remove it.
+2. **The object shows the cause.** Something is missing from it, open, wet, bent or broken at the place where the pieces come from. Splinters beside an untouched log are decoration; splinters beside a fresh notch are a story.
+3. **One kind of piece, three to seven of them, and one effect.** A second kind only when the same cause explains it, such as ice in a drink that splashes.
+4. **The largest piece is a third of the object at most.** Only a blurred one, close to the camera in a corner, may be larger.
+5. **The effect touches its source.** A splash begins at the rim, a drawn line ends at the tip.
+6. **Leave room.** No piece on a letter, and one large area stays empty. If the page feels busy, halve the pieces.
+
+**Or let it be still.** Calm can be the point: a spa, a museum, a view, something precious that nobody should drop. Then the object, its light and its scale do the work. Write in `PLAN.md` "Still, because …" and mean it.
+
+| It is about | A moment that fits |
+| --- | --- |
+| A drink, a sauce, paint | poured or splashed, with drops |
+| Something hot or cold | steam, or dew and frost |
+| Something handmade | the shavings, chips or dust of the making |
+| Something that grew | a few petals or leaves that came loose |
+| A tool | the mark it has just left |
+| A place, a rest, a treasure | still |
+
 ## Check the winner
 
 - Say it in one noun, plus an angle.

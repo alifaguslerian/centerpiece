@@ -1,15 +1,15 @@
 ---
 name: centerpiece
-description: Design and build a landing page or home page around one large object, drawn in code, that fuses with the headline. Each page gets its own object, light, gradient, typeface and copy, with a separate phone composition. Use whenever the user asks for a landing page, home page, hero section, launch page, coming-soon page, brand page, title screen or 404 page, or says a site looks generic, templated, boring or AI-made, or wants something distinctive without stock photos or interactive 3D, even if they never name this skill. Draws with shaders and canvas, renders to static images, then checks the result by measuring it and looking at it. Not for dashboards, admin screens, data tables, long forms, documentation or checkout flows.
+description: Design and build a landing page or home page around one large centerpiece, drawn in code, that fuses with the headline, with at most one moment around it, such as a splash, steam or falling petals. Each page gets its own object, light, gradient, typeface and copy, with a separate phone composition. Use whenever the user asks for a landing page, home page, hero section, launch page, coming-soon page, brand page, title screen or 404 page, or says a site looks generic, templated, boring or AI-made, or wants something distinctive without stock photos or interactive 3D, even if they never name this skill. Draws with shaders and canvas, renders to static images, then checks the result by measuring it and looking at it. Not for dashboards, admin screens, data tables, long forms, documentation or checkout flows.
 license: MIT
 compatibility: Needs Node 20+, npm, and Chromium through Playwright. Judging the result needs an agent that can open images.
 ---
 
 # Centerpiece
 
-One page. One object. Drawn in code.
+One page. One centerpiece. Drawn in code.
 
-You are making the front door of a product: one big thing, a few words that need it, and nothing else. The object is drawn once by code and saved as an image, so visitors download a picture, not a program.
+You are making the front door of a product: one big thing, a few words that need it, and nothing without a reason. Code draws it once and saves an image, so visitors download a picture, not a program.
 
 `$CP` below means the folder this file is in. Before you start, look at `$CP/docs/gallery.webp`: 24 example pages that set the bar.
 
@@ -23,13 +23,13 @@ You are making the front door of a product: one big thing, a few words that need
 
 Each has a reason, so you can judge cases nobody wrote down.
 
-1. **One object.** The eye should know where to land. If you need two nouns to say what is on the page, remove one.
+1. **One centerpiece, and at most one moment.** The eye lands on one object. Around it something may just have happened: it splashed, steamed, was cut, lost its petals. Everything loose on the page comes from **one cause that you can say in one sentence**. Whatever has no cause goes. A page may also be still.
 2. **The object comes from the product, and makes it believable.** Swap in a business from another field. If the picture still fits, it is decoration, so choose again. If it is a joke that hides what people come for, choose again too.
 3. **The words and the object need each other, and the words win.** Every letter of the headline stays whole and readable at a glance. When the object gets in the way, the object moves. Text beside a picture is the layout everyone has seen. If the composition survives without the object, there is no relation yet.
 4. **The first screen has one headline, one sentence, one action.** Five words, twelve words, three words at most. The headline may play; the **sentence says in plain words what this is**, and the action looks like something you can press. Everything else goes below.
 5. **No divider lines, no boxes, no cards.** Space and size already separate things. Lines that belong to the object, such as threads, are fine. The one filled shape is the button.
 6. **Its own light, gradient and headline font.** The page generator deals you a hand of these, because agents left alone all choose the same: dark ground, cream serif, amber button. Never reuse the pairing of a gallery page.
-7. **Not seen means not finished.** Most mistakes only show in the render. Open the images, both wide and phone.
+7. **Not seen means not finished.** Most mistakes only show in the render. Open the images, wide and phone.
 
 ## Set up once
 
@@ -45,13 +45,13 @@ Finish steps 1 to 4 before you write any drawing code. A good drawing cannot res
 
 ### 1. Understand the product
 
-What it is, who it is for, how it should feel, which language its customers read. If the request or its files give a name, a price or a text, use exactly that. If the request does not say what the product is, ask one question. Otherwise decide, and write it down.
+What it is, who it is for, how it should feel, which language its customers read. Use names, prices and texts from the request exactly as given. If it does not say what the product is, ask one question. Otherwise decide, and write it down.
 
 Decide how long the page is: a hero, a teaser, a login or a title screen is one screen; a **home page or landing page goes on below it**, with two to four scenes (`references/below-the-first-screen.md`).
 
 ### 2. Choose the object
 
-Read `references/choosing-the-object.md`. Write five candidates from five directions, score them, take the winner. The first idea is nearly always the one everybody has. Name three things the winner could be mistaken for.
+Read `references/choosing-the-object.md`. Write five candidates from five directions, score them, take the winner. The first idea is nearly always the one everybody has. Name three things the winner could be mistaken for. Then decide its **moment**: what has just happened to it, or why it should stay still.
 
 ### 3. Take your hand
 
@@ -91,7 +91,7 @@ node "$CP/scripts/render.mjs" <page> --draft
 | Clear liquid | `soft`, then `stage.liquid` | | `references/drawing-solid.md` | lebah-rimba |
 | The letters themselves | any | | `references/drawing-lettering.md` | tenun, warung-malam |
 
-Open `shots/wide.png` and `shots/phone.png`. The page already works; only the object is wrong, and the layout belongs to it. Fill in the rest of `PLAN.md`: the candidates, the lookalikes, and, if the page goes on, the customer's questions. `gallery/hallam/PLAN.md` shows a finished one.
+Open `shots/wide.png` and `shots/phone.png`. The page already works; only the object is wrong. Fill in the rest of `PLAN.md`: the candidates, the lookalikes, the moment, and, if the page goes on, the customer's questions. `gallery/hallam/PLAN.md` shows a finished one.
 
 Tell the user in two or three lines what the object, layout and headline are. Carry on without waiting, unless they asked to approve the plan first.
 
@@ -104,7 +104,8 @@ Tell the user in two or three lines what the object, layout and headline are. Ca
 3. **The part only this object has:** a rim, a seam, a hinge, a stalk, a thread. Without one it looks like a toy brick.
 4. **Surface.** Put pores, grain, engraving or stitches in `relief`, not in the colour. Then take a `--crop`: does it look real, or like a toy? Smooth is right for most pages. If people must trust the thing itself, read **Real metal** in `references/drawing-surface.md`.
 5. **Colour.** Three or four tones that change for a reason: worn edges, a ripe side, a burnt rim. Never one flat colour with noise on it.
-6. **Light last.** One clear bright highlight, one side in shade, and a contact shadow that touches the object.
+6. **Light.** One clear bright highlight, one side in shade, and a contact shadow that touches the object.
+7. **The moment,** if the plan has one. `references/drawing-effects.md` has splashes, steam, petals, chips, sparks and more, ready to use, and `scatter`, which keeps loose pieces off the words. Start it exactly where its cause is.
 
 ```sh
 node "$CP/scripts/render.mjs" <page> --draft                 # half size, quick
@@ -113,7 +114,7 @@ node "$CP/scripts/render.mjs" <page> --crop 400,300,500,280  # close-up, in page
 node "$CP/scripts/render.mjs" <page>                         # full size
 ```
 
-If a shader does not compile, the message shows the line. The `scene.js` of the closest gallery page shows how a part is built. Do not copy its object, colours or layout. Coordinates: `references/layout-and-phone.md`.
+The `scene.js` of the closest gallery page shows how a part is built. Do not copy its object, colours or layout. Coordinates: `references/layout-and-phone.md`.
 
 ### 6. Fit the words to it
 
@@ -125,7 +126,7 @@ Open `shots/wide.png` and `shots/phone.png`, then a close-up of the object and o
 
 1. Open `shots/glance.png` first: the picture alone, thumbnail size. What are the first three things it could be? If a snack or a famous logo comes before the right answer, change the colour, the crop or the object.
 2. Did you see the object first? Now cover the brand name: what does this business do, and what would you press? If a stranger cannot say within five seconds, rewrite the sentence or make the action plainer. Would they trust this business, or only smile at the joke?
-3. Is there a shape nobody intended, such as a face?
+3. What is happening in the picture? If you cannot say it in one sentence, remove pieces until you can. Is there a shape nobody intended, such as a face, a heart or blood?
 4. Do the light and every shadow agree?
 5. What is the ugliest part? There is always one. Fix that first.
 6. Which gallery page is it most like? If the answer comes quickly, change something big.
@@ -138,7 +139,7 @@ When the picture is good, measure it:
 node "$CP/scripts/check.mjs" <page>
 ```
 
-Fix everything marked `x`. That includes an unfinished plan and fewer than three rounds, because the first render is never the best one. Answer everything marked `!` in `PLAN.md`: it also compares your picture with the gallery, and says so when the page is dull, dark, flat, or has the look most agents make. If the page goes on below, open `shots/wide-full.png` and `shots/phone-full.png` and ask what a customer still does not know. Then open `shots/all.png`, which shows every screen side by side. The tablet and the short phone are where text and object drift apart. A pass means nothing is broken. It does not mean the page is good.
+Fix everything marked `x`. That includes an unfinished plan and fewer than three rounds, because the first render is never the best one. Answer everything marked `!` in `PLAN.md`. If the page goes on below, open `shots/wide-full.png` and `shots/phone-full.png` and ask what a customer still does not know. Then open `shots/all.png`, which shows every screen side by side. The tablet and the short phone are where text and object drift apart. A pass means nothing is broken. It does not mean the page is good.
 
 **After three rounds that still do not convince you, go back to step 2 and change the object.** Polishing a weak idea is the most expensive mistake here.
 
@@ -148,7 +149,7 @@ Fix everything marked `x`. That includes an unfinished plan and fewer than three
 node "$CP/scripts/export.mjs" <page> --out <folder>
 ```
 
-The folder holds plain HTML, CSS, images and fonts, any other file the page links to, plus `kit/`: colours, type and a transparent cut-out of the object for icons, empty states and inner pages. In a React, Vue or similar project, move the markup into a component, load `page.css` with it, and put `art/` and `fonts/` with the other static files. Keep the class names and the `--u` unit, because the words are placed with them.
+The folder holds the finished website, plus `kit/`: colours, type and a cut-out of the object for inner pages. In a React, Vue or similar project, move the markup into a component, load `page.css` with it, and put `art/` and `fonts/` with the other static files. Keep the class names and the `--u` unit, because the words are placed with them.
 
 Tell the user:
 
@@ -164,6 +165,6 @@ If the user says it is ugly, it is ugly, even when every check passes. Ask what 
 ## When something is missing
 
 - **You cannot open images.** Do not say the page is finished. Give the user the screenshots and say nobody has looked at them yet.
-- **There is no browser.** `render.mjs` tries Playwright's Chromium, then `CHROME_PATH`, then an installed Chrome. If all fail, say so. Do not deliver a page that has never been drawn.
-- **You have an image generator and the object is hard to draw in code.** Code comes first. If you do use the generator, make one whole object on a plain background with no lettering, save it in the page folder as `source/object.png`, and place it from `scene.js` as shown at the end of `references/drawing-strands.md`. Everything else stays code. Tell the user which part was generated, because it can cost money.
-- **The user wants movement.** Pages are still by default. If they ask, move one thing slowly with CSS and switch it off under `prefers-reduced-motion`.
+- **There is no browser,** and `CHROME_PATH` does not help either. Say so. Do not deliver a page that has never been drawn.
+- **You have an image generator and the object is hard to draw in code.** Code comes first. The end of `references/drawing-strands.md` shows how to place a generated object. Tell the user which part was generated, because it can cost money.
+- **The user wants movement.** Nothing moves by default. If they ask, move one thing slowly with CSS and switch it off under `prefers-reduced-motion`.

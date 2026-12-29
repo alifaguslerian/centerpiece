@@ -26,6 +26,9 @@ All of this happened while the gallery was being made. Look for the symptom, not
 | Patches or facets on something round | The step is too long, or the shape has hard cuts | `step: .6`, and `smax` instead of `max` |
 | Food does not look edible | Gloss all over, one flat brown | Mostly matte with a few small highlights, three or four browns, crumbs and broken edges |
 | A turned object spells nonsense | It carries lettering, and the phone version rotated it | Turn the object without its lettering, or move the light and the crop instead |
+| Two pieces side by side became the eyes of a monster | Equal pieces above a curve, a drip or a rim | Move one, and make it smaller |
+| Juice looks like blood | Dark red that runs down or lies in a pool | A lighter red, fewer runs, no pool |
+| Loose pieces look like confetti | They have no cause, or the object does not show it | One sentence for all of them, and a mark on the object. See The moment in `choosing-the-object.md` |
 | It could be anything | The angle hides the silhouette | Turn it until its outline alone tells you what it is |
 
 ## In the layout

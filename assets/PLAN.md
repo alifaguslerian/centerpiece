@@ -10,6 +10,8 @@
 
 **Object.** The one that won, and the angle we see it from. Three things it could be mistaken for, and why it will not be.
 
+**Moment.** What has just happened, in one sentence: the cause, the pieces, the effect, and where on the object you see it. Or: Still, because …
+
 **Relation.** How the text and the object need each other. Wide: … Phone: …
 
 **Words.** Headline / sentence / action.

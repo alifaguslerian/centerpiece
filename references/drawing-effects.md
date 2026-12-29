@@ -1,6 +1,6 @@
 # Drawing what happens
 
-Ready-made effects for the moment around the object: something splashes, steams, falls, breaks or flies. Use them only when the object causes them. A page may also be still.
+Ready-made effects for the moment around the object: something splashes, steams, falls, breaks or flies. Use them only for the moment in your `PLAN.md`, when the object causes it. How to choose one: `choosing-the-object.md`.
 
 ```js
 import * as fx from '/engine/effects.js';

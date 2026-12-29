@@ -80,7 +80,7 @@ Fine strands compress badly. If a picture is over the limit, lower `quality` on 
 
 ## An image from outside
 
-For a generated picture, or a photo the user supplied. Put it in the page folder under `source/`, which `export.mjs` leaves out.
+For a generated picture, or a photo the user supplied. Ask the generator for one whole object on a plain background, with no lettering. Put it in the page folder as `source/object.png`; `export.mjs` leaves that folder out. Everything else on the page stays code.
 
 ```js
 async draw(stage, { at, width }) {
