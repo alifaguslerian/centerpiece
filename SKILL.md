@@ -11,7 +11,7 @@ One page. One object. Drawn in code.
 
 You are making the front door of a product: one big thing, a few words that need it, and nothing else. The object is drawn once by code and saved as an image, so visitors download a picture, not a program.
 
-`$CP` below means the folder this file is in. Look at `$CP/docs/gallery.webp` before you start. It shows the 24 example pages, and it sets the bar.
+`$CP` below means the folder this file is in. Before you start, look at `$CP/docs/gallery.webp`: 24 example pages that set the bar.
 
 ## When not to use it
 
@@ -25,7 +25,7 @@ Each has a reason, so you can judge cases nobody wrote down.
 
 1. **One object.** The eye should know where to land. If you need two nouns to say what is on the page, remove one.
 2. **The object comes from the product, and makes it believable.** Swap in a business from another field. If the picture still fits, it is decoration, so choose again. If it is a joke that hides what people come for, choose again too.
-3. **The words and the object need each other, and the words win.** Every letter of the headline stays whole and readable at a glance. When the object gets in the way, the object moves. Text beside a picture is the layout everyone has seen. Slide the object away in your head. If the composition survives, there is no relation yet.
+3. **The words and the object need each other, and the words win.** Every letter of the headline stays whole and readable at a glance. When the object gets in the way, the object moves. Text beside a picture is the layout everyone has seen. If the composition survives without the object, there is no relation yet.
 4. **The first screen has one headline, one sentence, one action.** Five words, twelve words, three words at most. The headline may play; the **sentence says in plain words what this is**, and the action looks like something you can press. Everything else goes below.
 5. **No divider lines, no boxes, no cards.** Space and size already separate things. Lines that belong to the object, such as threads, are fine. The one filled shape is the button.
 6. **Its own light, gradient and headline font.** The page generator deals you a hand of these, because agents left alone all choose the same: dark ground, cream serif, amber button. Never reuse the pairing of a gallery page.
@@ -102,7 +102,7 @@ Tell the user in two or three lines what the object, layout and headline are. Ca
 1. **Outline.** Replace `shape` (or the paths) with three to six simple parts. Fill the circle the layout gives you: the object reaches from -1 to 1. Stop when the outline alone says what it is, in `shots/glance.png`. **Then compose the page around it:** `node "$CP/scripts/fit.mjs" <page>` measures your object, makes it as large as the screen allows and sets the words against its real edge. Run it again whenever the outline changes.
 2. **Edges and joins.** Nothing real has a perfectly sharp edge. Round them and blend the joins with `smin`.
 3. **The part only this object has:** a rim, a seam, a hinge, a stalk, a thread. Without one it looks like a toy brick.
-4. **Surface.** Put pores, grain, engraving or stitches in `relief`, not in the colour. Then take a `--crop`, because this is where cheap work shows.
+4. **Surface.** Put pores, grain, engraving or stitches in `relief`, not in the colour. Then take a `--crop`: does it look real, or like a toy? Smooth is right for most pages. If people must trust the thing itself, read **Real metal** in `references/drawing-surface.md`.
 5. **Colour.** Three or four tones that change for a reason: worn edges, a ripe side, a burnt rim. Never one flat colour with noise on it.
 6. **Light last.** One clear bright highlight, one side in shade, and a contact shadow that touches the object.
 
@@ -113,18 +113,18 @@ node "$CP/scripts/render.mjs" <page> --crop 400,300,500,280  # close-up, in page
 node "$CP/scripts/render.mjs" <page>                         # full size
 ```
 
-If a shader does not compile, the message shows the line. Open the `scene.js` of the gallery page closest to yours to see how a part is built. Do not copy its object, colours or layout. `references/layout-and-phone.md` explains the coordinates.
+If a shader does not compile, the message shows the line. The `scene.js` of the closest gallery page shows how a part is built. Do not copy its object, colours or layout. Coordinates: `references/layout-and-phone.md`.
 
 ### 6. Fit the words to it
 
-`node "$CP/scripts/fit.mjs" <page> --all` tries every layout with your object and your words. Look at two of them (`--layout giant/left`), or at another arrangement (`--take 2`), before you settle, then move things by hand if your eye wants it. The phone is a second composition, not a crop. Then replace the nav, the links and the alt text, and build the scenes below the first screen with the same colours, parts and light. `gallery/hallam` is the complete example.
+`node "$CP/scripts/fit.mjs" <page> --all` tries every layout with your object and your words. Look at two (`--layout giant/left`), or at another arrangement (`--take 2`), before you settle; adjust by hand if needed. The phone is a second composition, not a crop. Then replace the nav, the links and the alt text, and build the scenes below the first screen with the same colours, parts and light. `gallery/hallam` is the complete example.
 
 ### 7. Look, then measure
 
-Open `shots/wide.png` and `shots/phone.png`, then a close-up of the object and of every drawn letter. Do this at least three times. Each time, add a numbered line under Rounds in `PLAN.md` with the ugliest part and what you changed. Answer these questions as if you had never seen the code:
+Open `shots/wide.png` and `shots/phone.png`, then a close-up of the object and of every drawn letter. At least three times. Each time, add a numbered line under Rounds in `PLAN.md`: the ugliest part, and what you changed. Answer these questions as if you had never seen the code:
 
 1. Open `shots/glance.png` first: the picture alone, thumbnail size. What are the first three things it could be? If a snack or a famous logo comes before the right answer, change the colour, the crop or the object.
-2. What did you see first? Was it the object? Now cover the brand name: what does this business do, and what would you press? If a stranger cannot say within five seconds, rewrite the sentence or make the action plainer. Would they trust this business, or only smile at the joke?
+2. Did you see the object first? Now cover the brand name: what does this business do, and what would you press? If a stranger cannot say within five seconds, rewrite the sentence or make the action plainer. Would they trust this business, or only smile at the joke?
 3. Is there a shape nobody intended, such as a face?
 4. Do the light and every shadow agree?
 5. What is the ugliest part? There is always one. Fix that first.

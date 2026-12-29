@@ -45,7 +45,7 @@ Score all five before you fall for one. If you already know which one you want, 
 - **They come for an experience or a place:** let them see it. Make it unusual through the angle, the light or the scale, not by swapping it for a mascot.
 - **They buy something small, cheap or fun:** a joke is welcome, as long as the product is in it.
 
-**Hard in code:** faces, hands, furry animals up close, crowds, machines with many different parts, and food that has to make people hungry. Bread, meat and cooked dishes easily look like wood or plastic: choose the raw ingredient, a cross-section, the packaging or the day it is sold, or ask for a photo. When a product seems to demand one of these, take another direction rather than drawing it badly. A bicycle shop does not need a whole bicycle; two links of its chain will do.
+**Hard in code:** faces, hands, furry animals up close, crowds, machines with many different parts, and food that has to make people hungry. Bread, meat and cooked dishes easily look like wood or plastic: choose the raw ingredient, a cross-section, the packaging or the day it is sold, or ask for a photo. When a product seems to demand one of these, take another direction rather than drawing it badly. A bicycle shop does not need a whole bicycle; two links of its chain will do. If a machine is the right object all the same, give it 1 for "can code draw it" and go so close that three or four parts fill the screen: many small parts with one finish look like a toy.
 
 **Easy in code, and it looks expensive:** things that are glazed, wet, sliced, woven, folded, coiled, lit from behind, or packed with many copies of one part.
 

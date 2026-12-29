@@ -20,6 +20,7 @@ All of this happened while the gallery was being made. Look for the symptom, not
 | At first glance it is a different thing | Its colours and rough shape belong to something more familiar | Check `shots/glance.png`. Change the colour or the crop before the detail |
 | Funny, but nobody would hire them | The joke replaced what people come for | Show the real thing from an unusual angle |
 | Metal looks like yellow plastic | One flat colour, nothing to mirror | `metal(…)` with polish above .7, rounded edges that catch the lamp, a dark `ground` |
+| It looks like a toy, and people have to trust it | Soft reflection, fat edges, pure colours, one finish on every part | **Real metal** in `drawing-surface.md`. For a cheerful business, leave it |
 | The surface looks like worms or crumpled foil | One noise at one size, stretched or too strong | Two sizes, one coarse and one fine, in `relief`, at a third of the strength |
 | Holes and pores look printed on | They were painted, not dug | Put them in `relief` or cut them out of `shape`, and vary the size |
 | Patches or facets on something round | The step is too long, or the shape has hard cuts | `step: .6`, and `smax` instead of `max` |
