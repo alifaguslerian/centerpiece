@@ -83,4 +83,4 @@ A thing that just stands there looks like a photo from a catalogue. A thing to w
 
 Do not use these again with the same angle.
 
-agate slice · iced doughnuts · ice-cream cone · dunes at sunset · melted chocolate · volcano cut open · two koi from above · iceberg at the waterline · mirror ball · hot-air balloon · dripping honey · sunflower head · peacock tail · jellyfish · grapefruit slice · moon with craters · mushroom from below · rain on glass · postage stamp · latte from above · cloth on a loom · glazed vase · neon sign · steel tuning fork
+agate slice · iced doughnuts · ice-cream cone · dunes at sunset · melted chocolate · volcano cut open · two koi from above · iceberg at the waterline · mirror ball · hot-air balloon · dripping honey · sunflower head · peacock tail · jellyfish · grapefruit slice · moon with craters · mushroom from below · rain on glass · postage stamp · latte from above · cloth on a loom · glazed vase · neon sign · steel tuning fork · splashing glass of juice · pink dahlia · sharpened pencil with shavings

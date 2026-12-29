@@ -1,0 +1,21 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Byur</title>
+<link rel="icon" href="art/kit.webp"><link rel="stylesheet" href="../engine/page.css"><style>
+@font-face{font-family:"chango";src:url(fonts/chango-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"instrument-sans";src:url(fonts/instrument-sans-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+:root{--cp-display:"chango",serif;--cp-body:"instrument-sans",sans-serif;--cp-ground:#a4e1d5;--cp-ink:#052f35;--cp-accent:#c30f2c;--cp-on-accent:#ffffff;--cp-round:.4em}
+.words{position:absolute}
+/* Positions are page pixels (1600 x 900, and 390 x 844 on a phone). Capitals run exactly from the top to the foot of their box. */
+.r{position:absolute;display:block;white-space:nowrap}
+.r1{left:calc(64*var(--u));width:calc(446*var(--u));top:calc(302.3*var(--u));font-size:calc(109.3*var(--u));text-align:right}
+.r2{left:calc(1092*var(--u));width:calc(444*var(--u));top:calc(462.3*var(--u));font-size:calc(109.3*var(--u));text-align:left}
+.words{left:calc(1092*var(--u));top:calc(662*var(--u));width:calc(420*var(--u))}
+@media (max-aspect-ratio:1/1){.r1{left:calc(24*var(--u));width:calc(342*var(--u));top:calc(117.6*var(--u));font-size:calc(83.8*var(--u));text-align:left}.r2{left:calc(24*var(--u));width:calc(342*var(--u));top:calc(547.6*var(--u));font-size:calc(83.8*var(--u));text-align:right}.words{left:calc(24*var(--u));top:calc(672*var(--u));width:calc(342*var(--u))}}
+</style></head><body><main class="cp">
+<picture><source media="(max-aspect-ratio:1/1)" srcset="art/art-tall.webp"><img class="cp-art" src="art/art-wide.webp" alt="Segelas jus semangka dingin dengan es batu, menciprat dan meluber di sisi gelas"></picture>
+<header class="cp-top"><a class="cp-brand" href="#">Byur</a><nav class="cp-nav" id="nav"><a href="#" aria-current="page">Menu</a><a href="#">Kedai</a><a href="#">Antar</a></nav><button class="cp-menu" aria-expanded="false" aria-controls="nav">Menu</button></header>
+<div class="cp-stage"><h1 class="cp-headline"><span class="r r1">Haus?</span> <span class="r r2">Byur!</span></h1><div class="words"><p class="cp-line">Jus semangka dingin, diperas saat kamu pesan. <br><a class="cp-action cp-button" href="#">Pesan segelas</a></p></div></div>
+</main>
+<!-- A home page or landing page goes on here. See references/below-the-first-screen.md
+<section class="cp-scene" style="--cp-ground:#62b9b4"><h2>One thought</h2><p>The answer to the customer's next question.</p></section>
+-->
+<script>const t=document.querySelector(".cp-top"),b=t.querySelector(".cp-menu");b.onclick=()=>b.setAttribute("aria-expanded",t.classList.toggle("open"))</script></body></html>

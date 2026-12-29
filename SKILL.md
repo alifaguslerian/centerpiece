@@ -11,7 +11,7 @@ One page. One centerpiece. Drawn in code.
 
 You are making the front door of a product: one big thing, a few words that need it, and nothing without a reason. Code draws it once and saves an image, so visitors download a picture, not a program.
 
-`$CP` below means the folder this file is in. Before you start, look at `$CP/docs/gallery.webp`: 24 example pages that set the bar.
+`$CP` below means the folder this file is in. Before you start, look at `$CP/docs/gallery.webp`: 27 example pages that set the bar.
 
 ## When not to use it
 
@@ -84,11 +84,11 @@ node "$CP/scripts/render.mjs" <page> --draft
 | Your object | `--scene` | Starts as | Then read | Gallery pages to learn from |
 | --- | --- | --- | --- | --- |
 | Turned, cast, forged, or made of wood | `metal` | a hand bell | `references/drawing-solid.md` | tungku, hallam |
-| Grown, cooked, kneaded, worn, matte | `soft` | a pear | `references/drawing-solid.md` | bolong, gelato-nona |
+| Grown, cooked, kneaded, worn, matte | `soft` | a pear | `references/drawing-solid.md` | bolong, gelato-nona, kembang, raut |
 | Flat, cut open, or seen from straight above | `surface` | a sawn log | `references/drawing-surface.md` | peras, akik, seduh, kakao-kita |
 | Threads, hair, petals, grass, drops, lights | `strands` | a ball of wool | `references/drawing-strands.md` | merak, mentari, palung, warung-malam |
 | Crisp flat shapes, paper, print | `graphic` | a paper balloon | `references/drawing-strands.md` | sahabat-pena |
-| Clear liquid | `soft`, then `stage.liquid` | | `references/drawing-solid.md` | lebah-rimba |
+| Clear liquid | `soft`, then `stage.liquid` | | `references/drawing-solid.md` | lebah-rimba, byur |
 | The letters themselves | any | | `references/drawing-lettering.md` | tenun, warung-malam |
 
 Open `shots/wide.png` and `shots/phone.png`. The page already works; only the object is wrong. Fill in the rest of `PLAN.md`: the candidates, the lookalikes, the moment, and, if the page goes on, the customer's questions. `gallery/hallam/PLAN.md` shows a finished one.

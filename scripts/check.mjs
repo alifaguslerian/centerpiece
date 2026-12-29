@@ -149,7 +149,7 @@ try {
   // The picture in numbers, against the gallery. These are questions, not faults: a night sky may be dark.
   const n = await pictureNumbers(b, site.url);
   if (!inGallery) {
-    if (n.colour < 0.14) warn('picture', `dull: colour ${n.colour}, and 22 of the 24 gallery pages have more. A stronger ground or a purer object colour fixes this`);
+    if (n.colour < 0.14) warn('picture', `dull: colour ${n.colour}, and 25 of the 27 gallery pages have more. A stronger ground or a purer object colour fixes this`);
     if (n.dark > 0.33 || (n.light < 0.4 && n.colour < 0.25)) warn('picture', `dark: lightness ${n.light}, and ${Math.round(n.dark * 100)}% of the screen is nearly black. Most gallery pages are light. Does this product live in the dark? If not, choose a lighter ground from the hand`);
     if (n.range !== undefined && n.range < 0.36) warn('picture', `the object is flat: its darkest and lightest parts are only ${n.range} apart. Raise the sun, lower the ground light, or give the material more shine`);
     const { page } = await open(b, `${site.url}/page/index.html`, SCREENS.wide);
