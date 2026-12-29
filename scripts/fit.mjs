@@ -22,6 +22,7 @@ const holed = (headline) => headline.replace(/\[.\]/u, '_'), plain = (headline) 
 export const letterOf = (headline) => headline.match(/\[(.)\]/u)?.[1];
 export function halves(layout, headline, variant) {
   const parts = holed(headline).split('|').map((s) => s.trim()).filter(Boolean); if (parts.length > 1) return parts;
+  if (layout === 'column') { const w = parts[0].split(/\s+/); while (w.length > 4 || w.some((q, i) => i && w.length > 2 && q.length + w[i - 1].length < 6)) { let k = 0; for (let i = 1; i < w.length - 1; i++) if (w[i].length + w[i + 1].length < w[k].length + w[k + 1].length) k = i; w.splice(k, 2, `${w[k]} ${w[k + 1]}`); } return w; }   // one word on each line, very short ones together
   const t = parts[0], cuts = [...t].map((_, i) => i).filter((i) => (t.includes(' ') ? t[i] === ' ' : i > 0)); if (!cuts.length || (!t.includes(' ') && layout !== 'letter')) return [t];
   if (variant === 'storeys') return [t.slice(0, cuts[0]).trim(), t.slice(cuts[0]).trim()];   // a short first line, so there is room beside it
   const cut = cuts.sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0]; return [t.slice(0, cut).trim(), t.slice(cut).trim()];
@@ -92,7 +93,7 @@ export async function write(dir, L, m, p, { starter = false } = {}) {
   const css = styles(L, p, m); await writeFile(file('index.html'), html.replace(BLOCK, (_, a, __, c) => a + css + c).replace(/<h1 class="[^"]*cp-headline[\s\S]*?<\/h1>/, () => markup(L, p)));
   const set = (view, value) => { const re = new RegExp(`(views:[\\s\\S]*?\\b${view}:\\s*\\{[^{}]*?object:\\s*)(\\[[^\\]]*\\]|null)(, onLetters: true)?`); if (!re.test(js)) die(`scene.js has no "views: { ${view}: { object: [x, y, radius] } }", so the object cannot be placed`); js = js.replace(re, `$1${value}`); };
   if (L.layout === 'letter') { set('wide', 'null'); set('tall', 'null'); const S = m.wide.S, k = 420 / S.h, air = 420 * AIR, layer = `letter: { size: [${Math.round(S.w * k + 2 * air)}, ${Math.round(420 + 2 * air)}], draw: (stage) => object(stage, [${one(air - S.x0 * k)}, ${one(air - S.y0 * k)}, ${one(k)}]) },`; js = /\n\s*letter: \{ size:.*\n/.test(js) ? js.replace(/\n(\s*)letter: \{ size:.*\n/, `\n$1${layer}\n`) : js.replace(/\n(\s*)kit: /, `\n$1${layer}\n$1kit: `); }
-  else { for (const v of ['wide', 'tall']) set(v, spot(p[v].o) + (p[v].onto ? ', onLetters: true' : '')); js = js.replace(/\n\s*letter: \{ size:.*\n/, '\n'); }
+  else { for (const v of ['wide', 'tall']) set(v, spot(p[v].o) + (p[v].onto || p[v].air ? ', onLetters: true' : '')); js = js.replace(/\n\s*letter: \{ size:.*\n/, '\n'); }
   if (L.from === 'behind the object') { const o = p.wide.o, b = L.layout === 'letter' ? [0.5, 0.45] : [o.x / 1600, Math.min(0.9, o.y / 900)]; js = js.replace(/(backdrop\(stage, \{[^}]*from: )\[[^\]]*\]/, `$1[${b.map((v) => v.toFixed(2)).join(', ')}]`); }
   await writeFile(file('scene.js'), js);
   const note = { ...L, outline: signature(m.wide.S) }; if (starter) note.start = { places: placesIn(js), css }; await writeFile(file('layout.json'), JSON.stringify(note, null, 1));
@@ -114,7 +115,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     if (o.all) { const r = rank(m, L.headline, has); console.log(`\nWhat fits, best first. Object: share of the wide screen, share of the phone. Empty: largest empty area on each.`); for (const q of r) console.log(`  ${`${q.layout}/${q.variant}`.padEnd(18)} object ${Math.round(q.p.wide.seen.share * 100)}%, ${Math.round(q.p.tall.seen.share * 100)}%   empty ${Math.round(q.p.wide.empty * 100)}%, ${Math.round(q.p.tall.empty * 100)}%${LAYOUTS[q.layout].shapes.includes(S.shape) ? '' : '   not made for this shape'}`); console.log('\nThe numbers do not know which one is beautiful. Try two: fit.mjs <page> --layout …'); }
     else { if (!LAYOUTS[L.layout].shapes.includes(S.shape)) console.log(`! "${L.layout}" suits objects that are ${LAYOUTS[L.layout].shapes.join(' or ')}. Try --all to see what fits this one`);
       if (m.misread) die(`${m.misread}. Take a word with a letter that fits, or another layout: ${rank(m, L.headline).slice(0, 4).map((r) => `${r.layout}/${r.variant}`).join(', ')}`);
-      const p = plan(m, L.layout, L.variant, L.headline, L.name, L.take); if (!p) die(`${L.layout}/${L.variant} cannot hold this object and these words. Run with --all to see what can, or shorten the headline`);
+      let p = plan(m, L.layout, L.variant, L.headline, L.name, L.take);
+      // The layout of the placeholder may not suit the real object. Then its other variants, then the spare from the hand, then whatever fits best.
+      if (!p && !o.layout) { const best = rank(m, L.headline, has).map((r) => [r.layout, r.variant]), was = `${L.layout}/${L.variant}`; for (const [k, v] of [...variantsOf(L.layout).map((v) => [L.layout, v]), ...(L.spare ? [L.spare.split('/')] : []), ...best]) { const M = k === L.layout ? m : await measure(b, dir, { ...L, layout: k, variant: v, headline: has[k] }), q = plan(M, k, v, has[k] ?? L.headline, L.name); if (!q) continue; Object.assign(L, { layout: k, variant: v, headline: has[k] ?? L.headline }); Object.assign(m, M); p = q; console.log(`${was} cannot hold this object and these words, so this is ${k}/${v}.`); break; } }
+      if (!p) die(`${L.layout}/${L.variant} cannot hold this object and these words. Run with --all to see what can, or shorten the headline`);
       await write(dir, L, m, p); console.log(`${L.layout}/${L.variant}: the object covers ${describe(p)}.\nArrangement ${p.wide.nth} of ${p.wide.of} on the wide screen, ${p.tall.nth} of ${p.tall.of} on the phone. See another with --take 1, --take 2, …\nNow: node scripts/render.mjs ${dir} --draft`); }
   } finally { await b.close(); }
 }

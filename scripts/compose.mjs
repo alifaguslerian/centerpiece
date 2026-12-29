@@ -67,8 +67,8 @@ function beside(T, o, f1, f2) {
 function* splits(T, v) {
   const { W, H, E, S, line } = T, whole = v === 'down' || v === 'up';
   if (T.wide) {
-    for (const h of whole ? steps(H - 56, H * 0.6, 8) : steps(H * 1.35, H * 0.7, 9)) { if ((h / S.h) * S.w > W * 0.6) continue;
-      for (const cx of (v === 'aside' ? [0.33, 0.38, 0.62, 0.67] : [0.4, 0.45, 0.5, 0.55, 0.6])) for (const top of whole ? [24, (H - h) / 2, H - h - 30] : [36, 84, 120, H * 1.08 - h, H * 1.2 - h, H * 1.32 - h]) {
+    for (const h of whole ? steps(H * 1.16, H * 0.7, 10) : steps(H * 1.35, H * 0.7, 9)) { if ((h / S.h) * S.w > W * 0.6) continue;
+      for (const cx of (v === 'aside' ? [0.33, 0.38, 0.62, 0.67] : [0.4, 0.45, 0.5, 0.55, 0.6])) for (const top of whole ? (h > H - 50 ? [24, 60] : [24, (H - h) / 2, H - h - 30]) : [36, 84, 120, H * 1.08 - h, H * 1.2 - h, H * 1.32 - h]) {
         if (whole ? top < 20 : top < 30 || top + h < H * 1.04) continue; const o = T.put(cx * W, top, h), feet = steps(H * 0.27, H * 0.84, 11);
         for (const f1 of feet) for (const f2 of feet) {
           if (v === 'down' && f2 - f1 < 110) continue; if (v === 'up' && f1 - f2 < 110) continue; if (v === 'aside' && Math.abs(f1 - f2) > 200) continue;
@@ -219,6 +219,47 @@ function* curves(T, v) {
           for (const [x, y, al] of places) yield { o, rows: [], arcs, words: T.words(x, y, k, al) }; } } } }
 }
 
+// ----------------------------------------------------------------------------------------------------------------- hangs
+/** The object enters through the top edge. The headline lies under it, as large as the screen is wide. */
+function* hangs(T, v) {
+  const { W, H, E, G, S, M, line } = T, two = M.rows.length > 1, inner = W - 2 * E;
+  if (T.wide) {
+    const at = { middle: [0.5, 0.46, 0.54], left: [0.3, 0.36, 0.25], right: [0.7, 0.64, 0.75] }[v];
+    for (const size of [1, 0.88, 0.76, 0.64, 0.54].map((q) => Math.min(inner / T.long, (T.cap * 1.3) / T.up) * q)) for (const k of line) for (const mid of v === 'middle' ? [true, false] : [false]) {
+      const foot = H - 34 - k.h - T.after({ i: 0, foot: 0, size }), x0 = mid ? (W - T.long * size) / 2 : v === 'left' ? W - E - T.long * size : E, rows = T.joined(x0, foot, size), roof = Math.min(...rows.map((r) => T.ink(r).y)); if (roof < H * 0.34) continue;
+      const words = T.words(mid ? W / 2 : x0, T.after(rows.at(-1)), k, mid ? 'center' : 'left');
+      for (const cut of steps(0.03, 0.42, 9)) { const h = (roof - G * 0.7) / (1 - cut); if ((h / S.h) * S.w > W * 0.7) continue; for (const px of at) yield { o: T.put(px * W, -h * cut, h), rows, words, air: true, bonus: -0.7 * cut }; }
+      // Or it reaches down beside a short headline.
+      if (!mid && T.long * size < W * 0.56) for (const h of steps(H * 1.2, H * 0.9, 5)) for (const cut of [0.05, 0.12, 0.2, 0.28]) for (const px of v === 'left' ? [0.2, 0.26] : [0.8, 0.74]) { const o = T.put(px * W, -h * cut, h); if (T.box(o).y + T.box(o).h < H - 20) yield { o, rows, words, air: true, bonus: -0.7 * cut }; }
+    }
+    // Or the headline takes two lines, and the object hangs down beside it, nearly to the floor.
+    if (v !== 'middle' && two) { const widest = Math.max(...M.rows.map((m) => m.w)); for (const share of [0.62, 0.54, 0.46]) for (const k of line) { const size = Math.min((W * share - E) / widest, (T.cap * 1.25) / T.up); if (size * T.up < T.least) continue; const foot = H - 40 - k.h - T.after({ i: 1, foot: 0, size }), x0 = v === 'left' ? W - E - Math.max(widest * size, k.w) : E, rows = [T.row(0, x0, foot - T.lead * size, size), T.row(1, x0, foot, size)]; if (T.ink(rows[0]).y < 130) continue; const words = T.words(x0, T.after(rows[1]), k);
+      for (const low of [0.97, 0.9, 0.82, 1.04]) for (const cut of steps(0.02, 0.34, 8)) { const h = (H * low) / (1 - cut); if ((h / S.h) * S.w > W * 0.62) continue; for (const px of [0.66, 0.7, 0.74, 0.78, 0.82]) yield { o: T.put((v === 'left' ? 1 - px : px) * W, -h * cut, h), rows, words, air: true, bonus: 0.10 - 0.7 * cut }; } } }
+    return;
+  }
+  const fits = Math.min(...M.rows.map((m) => inner / m.w), T.cap / T.up);
+  for (const size of [fits, fits * 0.86]) for (const k of line) { const last = H - 30 - k.h - T.after({ i: M.rows.length - 1, foot: 0, size }), put = (i) => (v === 'middle' ? (W - M.rows[i].w * size) / 2 : v === 'left' ? W - E - M.rows[i].w * size : E), rows = M.rows.map((m, i) => T.row(i, put(i), last - (M.rows.length - 1 - i) * T.lead * size, size)), roof = T.ink(rows[0]).y, words = T.words(v === 'middle' ? W / 2 : v === 'left' ? Math.max(E, Math.min(W - E - k.w, rows.at(-1).x)) : E, T.after(rows.at(-1)), k, v === 'middle' ? 'center' : 'left');
+    for (const cut of steps(0.03, 0.4, 9)) { const h = (roof - G * 0.8) / (1 - cut); if ((h / S.h) * S.w > W * 1.5) continue; for (const px of v === 'middle' ? [0.5, 0.54, 0.47] : [0.5, 0.56, 0.44]) yield { o: T.put(px * W, -h * cut, h), rows, words, air: true, bonus: 0.12 - 0.7 * cut }; } }
+  for (const c of above(T, { a1: 'left', a2: v === 'middle' ? 'center' : 'left', over: 0, big: 1.3 })) yield { ...c, air: true };   // too wide to pass between the brand and the menu
+}
+
+// ---------------------------------------------------------------------------------------------------------------- column
+/** One word on each line. The object fills the other side and may leave through any edge there. */
+function* column(T, v) {
+  const { W, H, E, G, S, M, line } = T, n = M.rows.length, lead = Math.max(...M.rows.map((m) => m.up)) + Math.max(0.09, Math.min(0.2, T.down)) + 0.02, widest = Math.max(...M.rows.map((m) => m.w));
+  if (T.wide) {
+    for (const k of line) for (const share of [0.62, 0.54, 0.46, 0.38]) for (const start of [118, 150, 190, 235]) {
+      const size = Math.min((W * share - E) / widest, (H - start - 44 - k.h - 30) / (T.up + (n - 1) * lead + T.down), (T.cap * 1.75) / T.up); if (size * T.up < 74) continue;
+      const x = v === 'left' ? E : W - E - Math.max(widest * size, k.w), rows = M.rows.map((m, i) => T.row(i, x, start + (T.up + i * lead) * size, size)), words = T.words(x, T.after(rows.at(-1)), k);
+      for (const h of steps(H * 1.6, H * 0.84, 9)) { const w = (h / S.h) * S.w; if (w > W * 0.95) continue;
+        for (const cut of [-0.04, 0, 0.1, 0.2, 0.32, 0.44]) for (const dy of [0, 0.08, 0.18, 0.28, -0.08]) { const cx = v === 'left' ? W + w * cut - w / 2 : w / 2 - w * cut, o = T.put(cx, (H - h) / 2 + dy * H, h), s = T.seen(o); if (s.part < 0.5 || (cut > 0 && s.part > 0.98)) continue; yield { o, rows, words }; } } }
+    return;
+  }
+  const head = Math.max(...T.header.plain.map((b) => b.y + b.h));
+  for (const size of [1, 0.88, 0.76].map((q) => q * Math.min((W - 2 * E) / widest, (T.cap * 1.35) / T.up, (H * 0.40) / (T.up + (n - 1) * lead)))) for (const k of line) { const rows = M.rows.map((m, i) => T.row(i, v === 'left' ? E : W - E - m.w * size, head + 18 + (T.up + i * lead) * size, size)), words = T.words(v === 'left' ? E : Math.max(E, Math.min(W - E - k.w, rows.at(-1).x)), T.after(rows.at(-1)), k);
+    for (const wide of steps(1.8, 0.7, 12)) for (const px of v === 'left' ? [0.6, 0.72, 0.84, 0.5] : [0.4, 0.28, 0.16, 0.5]) for (const cut of [0, 0.08, 0.18, 0.28, 0.38]) { const h = ((wide * W) / S.w) * S.h; if (h > H * 1.1) continue; const o = T.put(px * W, H + h * cut - h, h), s = T.seen(o); if (s.part > 0.5) yield { o, rows, words }; } }
+}
+
 export const VARIANTS = {
   splits: { make: splits, down: 'the first part high, the second part low', up: 'the first part low, the second part high', aside: 'the object stands off centre and leaves through the bottom, so one part gets more room' },
   letter: { make: letter, line: 'the word fills one line', low: 'the word lies low, and the object grows up out of it', grown: 'the object outgrows the other letters', stack: 'the word goes down a step in the middle, larger than ever' },
@@ -226,6 +267,8 @@ export const VARIANTS = {
   stands: { make: stands, right: 'on the right end of the headline, the sentence under it', left: 'on the left end, and the sentence follows the headline on the right', middle: 'in the middle, all words centred', storeys: 'on the second line, beside the first' },
   face: { make: face, middle: 'object in the middle', rising: 'the object rises from the bottom edge' },
   curves: { make: curves, rising: 'the object rises from the bottom, the words go over it', right: 'the object leaves on the right, the words climb its shoulder', left: 'the object leaves on the left, the words run down its shoulder', smile: 'the object is whole, and all words hang under it' },
+  hangs: { make: hangs, middle: 'from the middle of the top edge', left: 'on the left, the headline on the right', right: 'on the right, the headline on the left' },
+  column: { make: column, left: 'the words on the left, the object on the right', right: 'the words on the right, the object on the left' },
 };
 export const variantsOf = (layout) => Object.keys(VARIANTS[layout]).filter((k) => k !== 'make');
 
@@ -242,9 +285,9 @@ export function compose({ layout, variant, view, S, M, line, header }) {
     if (c.wordsInside ? false : !T.clear(c.o, q, G * 0.8)) continue;
     if (!follows(boxes, q, T.wide ? 78 : 42, c.arcs ? c.arcs[0].size * 0.3 : 0)) continue;
     // Too small to be the reason for the page? The same limits as check.mjs.
-    const seen = T.seen(c.o), box = T.box(c.o), reach = Math.max((Math.min(W, box.x + box.w) - Math.max(0, box.x)) / W, (Math.min(H, box.y + box.h) - Math.max(0, box.y)) / H); if (!c.isLetter && (T.wide ? seen.share < 0.14 && reach < 0.63 : seen.share < 0.12 && reach < 0.48)) continue;
+    const seen = T.seen(c.o), box = T.box(c.o), reach = Math.max((Math.min(W, box.x + box.w) - Math.max(0, box.x)) / W, (Math.min(H, box.y + box.h) - Math.max(0, box.y)) / H); if (!c.isLetter && (T.wide ? seen.share < 0.16 && reach < 0.8 : seen.share < 0.13 && reach < 0.54)) continue;
     const cap = T.up * (c.rows[0] || c.arcs[0]).size, text = c.rows.length ? sum(boxes.map((b) => b.w * b.h)) : c.arcs[0].size ** 2 * T.long * 0.8;
-    good.push({ ...c, seen, reach, cheap: Math.sqrt(seen.share) + 0.8 * Math.sqrt(text / (W * H)) + (c.bonus || 0) - (c.isLetter ? 0 : 3 * Math.max(0, 0.12 - seen.share)) - 0.3 * Math.max(0, 1 - cap / (T.wide ? 104 : 44)) });
+    good.push({ ...c, seen, reach, cheap: 1.3 * Math.sqrt(seen.share) + 0.8 * Math.sqrt(text / (W * H)) + (c.bonus || 0) - (c.isLetter ? 0 : 3 * Math.max(0, 0.16 - seen.share)) - 0.3 * Math.max(0, 1 - cap / (T.wide ? 104 : 44)) });
   }
   // Placements that look alike share a drawer, and only the best of each drawer counts.
   const drawers = new Map(), look = (c) => { const t = c.rows[0] ? { x: c.rows[0].x, y: c.rows[0].foot, s: c.rows[0].size } : { x: c.arcs[0].boxes[0].x, y: c.arcs[0].boxes[0].y, s: c.arcs[0].size }, b = T.box(c.o); return [(b.x + b.w / 2) / W, (b.y + b.h / 2) / H, b.h / H, t.x / W, t.y / H, (t.s * T.up * 3) / H, c.words.x / W, c.words.y / H]; };

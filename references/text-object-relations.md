@@ -2,7 +2,7 @@
 
 Choose the relation before you draw. It decides the camera, the empty space and the length of the headline.
 
-`new.mjs` and `fit.mjs` build six of these for you, placed along the real outline of your object. Each has a few variants, and the phone version is composed on its own. The rest of the catalogue you place yourself.
+`new.mjs` and `fit.mjs` build eight of these for you, placed along the real outline of your object. Each has a few variants, and the phone version is composed on its own. The rest of the catalogue you place yourself.
 
 | Relation | Variants |
 | --- | --- |
@@ -12,6 +12,8 @@ Choose the relation before you draw. It decides the camera, the empty space and 
 | `stands` | `right`: on the right end of the headline, the sentence under it; `left`: on the left end, and the sentence follows the headline on the right; `middle`: in the middle, all words centred; `storeys`: on the second line, beside the first |
 | `face` | `middle`: object in the middle; `rising`: the object rises from the bottom edge |
 | `curves` | `rising`: the object rises from the bottom, the words go over it; `right`: the object leaves on the right, the words climb its shoulder; `left`: the object leaves on the left, the words run down its shoulder; `smile`: the object is whole, and all words hang under it |
+| `hangs` | `middle`, `left`, `right`: the object comes in through the top edge, and the headline lies large beneath it or beside its end. No shadow on the floor |
+| `column` | `left`, `right`: one word on each line, very large; the object fills the other side and may leave through any edge |
 
 `face` needs an object that is calm and even in the middle. The checker measures the contrast there: make that part of the object plainer, lighter or darker until it passes.
 
