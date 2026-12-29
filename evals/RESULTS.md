@@ -69,8 +69,12 @@ The owner compared new pages with the 0.3.1 pages from the same AI and the same 
 | Data backup | 0.4.0 | **The old page.** The object was small, and the layout was still the one of the starting object |
 | Data backup | 0.5.0, unfinished | The new page |
 | Watch repair | 0.5.0, unfinished | **The old page,** by a little. Both watches looked like toys, which costs trust |
+| Data backup | 0.5.0 | No choice: both |
+| Student budget | 0.5.0 | No choice: both |
 
-The first loss led to layouts that follow the real outline of the object. The second led to the recipe for real metal. The owner had already seen the old backup page before its second round, so that vote was not fully blind. Effects, scattered pieces and the rule about one moment came after these tests. **No other AI has used them yet.**
+The first loss led to layouts that follow the real outline of the object. The second led to the recipe for real metal. The owner had already seen the old backup page before its second round, so that vote was not fully blind. With 0.5.0 the owner liked the fonts, the words and how they were set, and called the objects half-hearted. The numbers agree. The keys covered 7% of the screen, where the gallery's median is 29%. Every page this AI had made since 0.4.0 had a blue ground, three of the last four had the same layout, and neither page used the ready-made effects. The skill had offered all of it, and offering was not enough.
+
+Version 0.6.0 therefore moves these choices into the tools: the light is mixed instead of listed, one layout is dealt instead of three, and a moment is drawn from the start. Pages we built from the defaults alone differ clearly from each other. That proves little, because we built them. **No other AI has used 0.6.0 yet.**
 
 ## What it still does badly
 
