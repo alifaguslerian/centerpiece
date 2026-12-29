@@ -4,7 +4,7 @@
 
 A skill that teaches AI coding agents to build a landing page around one big thing, with the words built into it. No cards, no boxes, no divider lines. Something may have just happened to it, such as a splash or a falling petal, and everything loose on the page comes from that one cause. All of it is drawn by code: no photos, no stock images, no image generator.
 
-![Twenty-four home pages, each built around one large object](docs/gallery.webp)
+![Twenty-seven home pages, each built around one large object](docs/gallery.webp)
 
 ## Install
 
@@ -62,11 +62,13 @@ The businesses are invented, and most of the words are Indonesian. Each folder h
 | --- | --- | --- |
 | [Akik](gallery/akik) | A slice of green agate with a pale crystal hollow | Surface |
 | [Bolong](gallery/bolong) | Iced doughnuts from slightly above, one pink and one cocoa | Solid |
+| [Byur](gallery/byur) | A glass of watermelon juice, one second after a slice fell in | Solid |
 | [Gelato Nona](gallery/gelato-nona) | A cone with pistachio on strawberry | Solid |
 | [Hallam](gallery/hallam) | A steel tuning fork, seen straight on, taller than the screen | Solid |
 | [Kafilah](gallery/kafilah) | Dunes at sunset | Solid |
 | [Kakao Kita](gallery/kakao-kita) | Melted chocolate, mid-swirl, filling the whole screen | Surface |
 | [Kawah](gallery/kawah) | A volcano cut open | Surface |
+| [Kembang Pagi](gallery/kembang) | A pink garden flower losing a few petals to the wind | Solid |
 | [Kolam](gallery/kolam) | Two koi seen from above, circling | Surface |
 | [Kutub](gallery/kutub) | One iceberg, cut by the waterline | Solid |
 | [Lantai Dua](gallery/lantai-dua) | A mirror ball, close | Surface |
@@ -75,8 +77,9 @@ The businesses are invented, and most of the words are Indonesian. Each folder h
 | [Mentari](gallery/mentari) | One sunflower head rising from the bottom edge | Strands |
 | [Merak](gallery/merak) | A peacock tail, opened | Strands |
 | [Palung](gallery/palung) | One glowing jellyfish | Strands |
-| [Peras](gallery/peras) | One slice of ruby grapefruit seen flat, too big for the screen | Surface |
+| [Peras](gallery/peras) | One slice of ruby grapefruit seen flat, just opened by a knife | Surface and solid |
 | [Purnama](gallery/purnama) | The moon, close enough to see craters, half in shadow | Surface |
+| [Raut](gallery/raut) | A freshly sharpened pencil at the end of its first line | Solid and strands |
 | [Rimba](gallery/rimba) | One red-capped mushroom seen from the height of a beetle | Solid |
 | [Rintik](gallery/rintik) | A window with rain on it, city lights behind | Strands |
 | [Sahabat Pena](gallery/sahabat-pena) | A postage stamp | Surface and flat shapes |
@@ -94,7 +97,7 @@ The businesses are invented, and most of the words are Indonesian. Each folder h
 | `engine/` | Solids, clear liquids, materials, light, strand drawing and ready-made effects |
 | `scripts/` | Render, check, fetch a font, export |
 | `assets/scenes/` | Five working objects that every new page starts from |
-| `gallery/` | The 24 examples |
+| `gallery/` | The 27 examples |
 | `evals/` | The test requests and the results |
 | `CONTRIBUTING.md` | How to change the skill itself |
 

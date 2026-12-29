@@ -26,7 +26,7 @@ node scripts/check.mjs gallery/tungku      # should end with "Nothing is broken"
 | `assets/scenes/` | The five starting objects. `/*VIEWS*/`, `/*GROUND*/` and `/*SHADE*/` are filled in by `new.mjs` |
 | `engine/` | Runs in the browser while drawing. Visitors never download it, except `page.css` |
 | `scripts/check.mjs` | What can be measured. `picture.mjs` holds the numbers about light, colour, size and empty space |
-| `gallery/` | 24 finished pages. The drawings are committed, the screenshots are not |
+| `gallery/` | 27 finished pages. The drawings are committed, the screenshots are not |
 | `evals/` | Eight test requests and the results |
 
 ## After a change
@@ -35,7 +35,7 @@ node scripts/check.mjs gallery/tungku      # should end with "Nothing is broken"
 | --- | --- |
 | `engine/`, or code in `references/drawing-*.md` | `npm run recipes`, then look at `references/recipes-*.webp` |
 | `engine/` | Copy a gallery page that uses it, render the copy, and compare it with the original |
-| `scripts/check.mjs` or `page.css` | `check.mjs` on all 24 gallery pages. None may show an `x` |
+| `scripts/check.mjs` or `page.css` | `check.mjs` on all 27 gallery pages. None may show an `x` |
 | `choices.mjs`, `compose.mjs`, `fit.mjs`, `new.mjs` or a starting object | Build each layout with a narrow font and a wide one, a short headline and a long one. Then `node scripts/sheet.mjs <folder>` puts them in one picture |
 
 Always open the pictures. Every serious mistake in this project passed the checks.
@@ -54,7 +54,7 @@ Always open the pictures. Every serious mistake in this project passed the check
 - GLSL cannot choose a struct with `? :`. Use `if (…) return …;`.
 - A picture that covers everything grows fast in size. Limits are 300 KB wide and 250 KB tall. Lower `quality` before `scale`.
 - `check.mjs` cannot read letters drawn into a picture.
-- `README.md` is written by hand now. If a gallery page is added, add its row to the table.
+- `README.md` is written by hand now. If a gallery page is added, add its row to the table, place it in `scripts/gallery.mjs`, and run that to redraw `docs/gallery.webp`.
 
 ## Release
 
