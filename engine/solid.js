@@ -5,6 +5,9 @@
 //   float relief(float id, vec3 p)            -> height in world units, up to about .02: grain, pores, engraving, stitches
 // Placement is separate from shape: `at` is where the world origin lands in page pixels and `unit` is how many
 // page pixels one world unit covers. That split is what lets the phone layout reuse the object unchanged.
+// tumble(p) turns a point by u_spin (radians around x, y, z). Call it first in shape() and in material(): the object turns and the
+// light stays where it is, so many pieces can share one light.
+export const TUMBLE = /* glsl */ `vec3 tumble(vec3 p){p.xy*=rot(u_spin.z);p.xz*=rot(u_spin.y);p.yz*=rot(u_spin.x);return p;}`;
 export const SOLID = /* glsl */ `
 vec3 _normal(vec3 p){vec2 e=vec2(.0012,0);return normalize(vec3(shape(p+e.xyy).x-shape(p-e.xyy).x,shape(p+e.yxy).x-shape(p-e.yxy).x,shape(p+e.yyx).x-shape(p-e.yyx).x));}
 #ifdef RELIEF
@@ -43,5 +46,5 @@ vec4 paint(vec2 at){
 export const SOLID_DEFAULTS = {
   at: [800, 450], unit: 200, eye: [0, 0.25, 1], distance: 9, reach: 3,
   light: [-0.55, 0.85, 0.65], sun: [1.25, 1.12, 1.0], sky: [0.6, 0.64, 0.7], ground: [0.5, 0.4, 0.4],
-  step: 0.7, steps: 200, turn: 0,
+  step: 0.7, steps: 200, turn: 0, spin: [0, 0, 0],
 };

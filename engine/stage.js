@@ -3,7 +3,7 @@
 // screens with a different shape, but it must be painted.
 import { COMMON } from './glsl.js';
 import { MATERIALS } from './materials.js';
-import { SOLID, SOLID_DEFAULTS } from './solid.js';
+import { SOLID, SOLID_DEFAULTS, TUMBLE } from './solid.js';
 import { LIQUID, LIQUID_DEFAULTS } from './liquid.js';
 
 export const VIEWS = {
@@ -58,7 +58,7 @@ export class Stage {
    * Uniforms are declared for you as u_<name>: a number, a '#hex' colour, 2 to 4 numbers, or a picture (canvas, image, stage).
    * Read a picture with ink(u_name, uv), or a stage with onStage(u_name, at). `aa` supersamples: 2 is right for hard edges.
    */
-  shader(body, uniforms = {}, { aa = 2 } = {}) {
+  shader(body, uniforms = {}, { aa = 2, box } = {}) {
     const frag = `#version 300 es
 precision highp float;out vec4 _o;uniform vec2 _size;uniform float _scale;uniform vec2 _origin;
 ${Object.entries(uniforms).map(([k, v]) => uniformLine(k, v)).join('\n')}
@@ -71,7 +71,7 @@ ${body}
 void main(){vec4 s=vec4(0);for(int y=0;y<${aa};y++)for(int x=0;x<${aa};x++){
   vec2 f=gl_FragCoord.xy-.5+(vec2(x,y)+.5)/float(${aa});vec4 c=paint(vec2(f.x,_size.y-f.y)/_scale-_origin);c=max(c,0.);s+=vec4(min(c.rgb,4.)*c.a,c.a);}
   s/=float(${aa * aa});_o=s.a>0.?vec4(toSRGB(s.rgb/s.a)*s.a,s.a):vec4(0);}`;
-    this.#run(frag, uniforms, body);
+    this.#run(frag, uniforms, box);
     return this;
   }
 
@@ -80,7 +80,8 @@ void main(){vec4 s=vec4(0);for(int y=0;y<${aa};y++)for(int x=0;x<${aa};x++){
     const u = { ...SOLID_DEFAULTS, ...place, ...uniforms };
     const last = finish || 'vec4 finish(vec3 c,vec3 p,vec3 n,float t){return vec4(c,1.);}';
     const define = /float\s+relief\s*\(/.test(shape + material) ? '#define RELIEF\n' : '';
-    return this.shader(`${define}${MATERIALS}\n${shape}\n${material}\n${last}\n${SOLID}`, u, { aa });
+    const far = (u.unit * u.reach * u.distance) / Math.max(1, u.distance - u.reach), box = [u.at[0] - far, u.at[1] - far, far * 2, far * 2];
+    return this.shader(`${define}${MATERIALS}\n${TUMBLE}\n${shape}\n${material}\n${last}\n${SOLID}`, u, { aa, box });
   }
 
   /** Clear liquid: honey, syrup, juice, glass. `shape` returns a plain distance. See liquid.js. */
@@ -104,10 +105,13 @@ void main(){vec4 s=vec4(0);for(int y=0;y<${aa};y++)for(int x=0;x<${aa};x++){
   /** Lettering drawn into the picture is invisible to check.mjs, so say how far it reaches. Stops the render if it leaves the safe area. */
   keepInside(label, left, right, margin = 12) { const [w] = this.safe; if (left < margin || right > w - margin) throw new Error(`"${label}" runs from ${Math.round(left)} to ${Math.round(right)}, but only ${margin} to ${w - margin} is visible on every screen. Make it smaller or break the line`); }
 
+  /** A piece on its own layer: `paint(layer)` draws it, `blur` puts it out of focus (page pixels), `shadow` is passed to shadow(). */
+  piece(paint, { blur = 0, shadow, alpha = 1 } = {}) { const s = this.blank(); paint(s); if (shadow) this.shadow(s, shadow); return this.put(s, { alpha, filter: blur ? `blur(${blur * this.scale}px)` : 'none' }); }
+
   /** Load a page font so it can be drawn into the picture. Call before draw(). */
   async font(family, file, descriptors = {}) { const f = new FontFace(family, `url(/page/fonts/${file})`, descriptors); document.fonts.add(await f.load()); return family; }
 
-  #run(frag, uniforms, body) {
+  #run(frag, uniforms, box) {
     const cv = document.createElement('canvas'); cv.width = this.canvas.width; cv.height = this.canvas.height;
     const g = cv.getContext('webgl2', { preserveDrawingBuffer: true, premultipliedAlpha: true, antialias: false });
     if (!g) throw new Error('WebGL2 is not available in this browser');
@@ -137,7 +141,9 @@ void main(){vec4 s=vec4(0);for(int y=0;y<${aa};y++)for(int x=0;x<${aa};x++){
     }
     // Small tiles keep software renderers and weak GPUs from hitting their time limit on heavy shaders.
     g.enable(g.SCISSOR_TEST);
-    for (let y = 0; y < cv.height; y += 192) for (let x = 0; x < cv.width; x += 192) { g.scissor(x, y, 192, 192); g.drawArrays(g.TRIANGLES, 0, 3); g.finish(); }
+    // `box` [x, y, w, h] in page pixels: nothing is drawn outside it, so a small piece costs little.
+    const [bx, by, bw, bh] = box ? [(box[0] + this.origin[0]) * this.scale, cv.height - (box[1] + box[3] + this.origin[1]) * this.scale, box[2] * this.scale, box[3] * this.scale] : [0, 0, cv.width, cv.height];
+    for (let y = 0; y < cv.height; y += 192) for (let x = 0; x < cv.width; x += 192) { if (x > bx + bw || x + 192 < bx || y > by + bh || y + 192 < by) continue; g.scissor(x, y, 192, 192); g.drawArrays(g.TRIANGLES, 0, 3); g.finish(); }
     this.ctx.save(); this.ctx.setTransform(1, 0, 0, 1, 0, 0); this.ctx.drawImage(cv, 0, 0); this.ctx.restore();
     g.getExtension('WEBGL_lose_context')?.loseContext();
   }
