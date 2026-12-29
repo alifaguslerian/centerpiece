@@ -27,6 +27,7 @@ const linear = (hex) => {
 export class Stage {
   constructor({ safe, bleed, scale }, draft = 1) {
     this.safe = safe; this.bleed = bleed; this.scale = scale * draft;
+    this.words = []; this.pieces = [];   // where people read, from render.mjs; and what scatter() has put down
     this.origin = [(bleed[0] - safe[0]) / 2, (bleed[1] - safe[1]) / 2];
     this.canvas = Object.assign(document.createElement('canvas'), { width: Math.round(bleed[0] * this.scale), height: Math.round(bleed[1] * this.scale) });
     this.ctx = this.canvas.getContext('2d');
@@ -35,7 +36,7 @@ export class Stage {
   resetTransform() { this.ctx.setTransform(this.scale, 0, 0, this.scale, this.origin[0] * this.scale, this.origin[1] * this.scale); }
 
   /** An empty stage of the same size: draw a part on its own, then use it as a layer, a shadow or a texture. */
-  blank() { return new Stage({ safe: this.safe, bleed: this.bleed, scale: this.scale }); }
+  blank() { return Object.assign(new Stage({ safe: this.safe, bleed: this.bleed, scale: this.scale }), { words: this.words, pieces: this.pieces }); }
 
   /** Lay another stage on top of this one. `filter` is a CSS filter; dx and dy are page pixels. */
   put(other, { dx = 0, dy = 0, alpha = 1, blend = 'source-over', filter = 'none' } = {}) {

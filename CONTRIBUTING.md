@@ -22,6 +22,7 @@ node scripts/check.mjs gallery/tungku      # should end with "Nothing is broken"
 | `scripts/compose.mjs` | The six layouts and their variants. Pure arithmetic: it gets an outline, letters and boxes, proposes placements and keeps the best |
 | `scripts/fit.mjs` | Measures the object (`silhouette.mjs`), the letters and the nav in the browser, asks `compose.mjs`, and writes the answer into the page. `new.mjs` uses it too |
 | `scripts/new.mjs` | Prints a hand, or builds a working page from the choices |
+| `scripts/words.mjs` | Boxes around every letter and button on the first screen, for all screen sizes. `render.mjs` gives them to scenes that use `scatter`, and writes where the pieces landed to `pieces.json` |
 | `assets/scenes/` | The five starting objects. `/*VIEWS*/`, `/*GROUND*/` and `/*SHADE*/` are filled in by `new.mjs` |
 | `engine/` | Runs in the browser while drawing. Visitors never download it, except `page.css` |
 | `scripts/check.mjs` | What can be measured. `picture.mjs` holds the numbers about light, colour, size and empty space |

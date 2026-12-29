@@ -78,7 +78,7 @@ const runsInto = async ({ mask, object, texts }) => { const read = async (src) =
   return texts.filter((t) => { let hit = 0; for (const r of t.rects) for (let y = Math.max(0, Math.floor(r.y)); y < Math.min(a.height, o.height, r.y + r.h); y++) for (let x = Math.max(0, Math.floor(r.x)); x < Math.min(a.width, o.width, r.x + r.w); x++) if (a.data[(y * a.width + x) * 4] < 110 && o.data[(y * o.width + x) * 4 + 3] > 190) hit++; return hit > (a.width > 800 ? 20 : 2); }).map((t) => t.text); };
 
 if (!await stat(path.join(dir, 'index.html')).catch(() => null)) die(`${dir} has no index.html`);
-const inGallery = path.resolve(dir).startsWith(path.join(ROOT, 'gallery') + path.sep), note = JSON.parse(await readFile(path.join(dir, 'layout.json'), 'utf8').catch(() => 'null')), site = await serve(dir), b = await browser();
+const inGallery = path.resolve(dir).startsWith(path.join(ROOT, 'gallery') + path.sep), note = JSON.parse(await readFile(path.join(dir, 'layout.json'), 'utf8').catch(() => 'null')), loose = JSON.parse(await readFile(path.join(dir, 'pieces.json'), 'utf8').catch(() => 'null')), site = await serve(dir), b = await browser();
 try {
   for (const [name, size] of Object.entries(SCREENS)) {
     const { page, errors } = await open(b, `${site.url}/page/index.html`, size);
@@ -118,6 +118,8 @@ try {
     if (c.flat) fail(name, 'the picture is blank');
     // The words may touch the object, but not lie on it, unless that is the idea of the layout.
     if (note && note.layout !== 'face' && (name === 'wide' || name === 'phone')) { const object = await alone(b, site.url, name === 'wide' ? 'wide' : 'tall').catch(() => null); if (object) for (const t of await page.evaluate(runsInto, { mask, object, texts: m.texts.filter((t) => t.first && /headline|line|action/.test(t.role)) })) fail(name, `the object runs into "${t}". Move it until it only touches the letters: run fit.mjs again, or try --take`); }
+    if (loose) { const s = await page.evaluate(() => { const r = document.querySelector('.cp-stage').getBoundingClientRect(); return { x: r.left, y: r.top, u: r.width / (innerWidth > innerHeight ? 1600 : 390) }; });
+      for (const [x, y, r] of loose[size[0] > size[1] ? 'wide' : 'tall'] || []) { const X = s.x + x * s.u, Y = s.y + y * s.u, R = r * s.u * 0.9; for (const t of m.texts) if (t.first && t.rects.some((k) => Math.hypot(Math.max(k.x - X, 0, X - k.x - k.w), Math.max(k.y - Y, 0, Y - k.y - k.h)) < R)) fail(name, `a loose piece lies on "${t.text}". The words have moved since the picture was drawn: run render.mjs again`); } }
     // Headline, sentence, button: in this order, and near each other. The gallery is older than this rule.
     if (!inGallery && (name === 'wide' || name === 'phone')) { const of = (role) => m.texts.filter((t) => t.first && t.role === role).flatMap((t) => t.rects), head = of('cp-headline'), line = of('cp-line'), press = of('cp-action'), around = (l) => { const x = Math.min(...l.map((r) => r.x)), y = Math.min(...l.map((r) => r.y)); return { x, y, w: Math.max(...l.map((r) => r.x + r.w)) - x, h: Math.max(...l.map((r) => r.y + r.h)) - y }; };
       if (head.length && line.length && press.length) { const block = around([...line, ...press]), curved = await page.locator('.cp-headline svg').count(), slack = curved ? Math.max(...head.map((r) => r.h)) : 0;
