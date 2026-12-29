@@ -91,6 +91,30 @@ vec4 paint(vec2 at){
   vec3 c=hex(0x8a1836)*(.16+.95*n.z*n.z)+hex(0xffd2c4)*.62*window;return vec4(c,1.);}
 ```
 
+**Real metal** (jewellery, instruments, locks, tools, medals). An extra, for one case only: people must believe in the object itself before they buy, and smooth metal would make it look like a toy. Everywhere else the lit height map above is the look of this skill, and it is the better one. Put the reason in `PLAN.md` under Technique.
+
+Import it with `import { FINE_METAL } from '/engine/finemetal.js'` and pass `FINE_METAL + code`. This is a door-bell plate:
+
+```glsl
+vec4 paint(vec2 at){
+  vec2 p=(at-128.)/112.,light=vec2(-.6,-.75);place(p,light);float r=length(p),px=.012;vec2 g=p/max(r,1e-4),round=vec2(-g.y,g.x);
+  // plate: straight brushing, thin polished edge
+  float d=r-.96;vec3 c=mix(brushed(facing(vec2(0)),vec2(1,0),NICKEL,.13,.34,hairlines(p.y,p.x,48.)),polished(facing(g*.28),NICKEL,.05),edge(d,.03));
+  // ring: polished and rounded. It rests on the plate, so the plate darkens beside it
+  float k=(r-.52)/.09;c*=resting(abs(length(p+light*.03)-.52)-.09,.03);c=mix(c,polished(facing(g*k*.7),GOLD,.08),1.-smoothstep(-px,px,abs(k)*.09-.09));
+  // button: turned on a lathe. The bright wedges come by themselves
+  vec3 b=mix(brushed(facing(vec2(0)),round,STEEL,.20,.75,hairlines(r,atan(p.y,p.x),110.)),polished(facing(g*.28),STEEL,.05),edge(r-.38,.025));
+  c=mix(c*resting(length(p+light*.02)-.38,.03),b,1.-smoothstep(-px,px,r-.38));
+  return vec4(develop(c),1.-smoothstep(-px,px,d));}
+```
+
+- **Give neighbours different finishes:** brushed beside polished beside matte. One finish everywhere is what makes a toy.
+- **`facing(lean)` is the direction a part leans to:** `vec2(0)` is flat, and an outer edge leans away from the middle. If an edge is bright on the side away from the light, turn the sign around.
+- **Edges are thin:** `edge(d, w)` with `w` near .01 to .03. A wide round edge is an inflatable one.
+- **Colours stay dark:** use the constants, or something darker. Paint, enamel and stones beside the metal should be deeper than you think.
+- **Fewer parts, better made.** Put polished parts on a dark, matte ground, and let each one rest on the next with `resting`.
+- It costs time to draw and bytes to store. Lower `quality` if the picture passes 300 KB.
+
 ## Making room for words
 
 Tell the shader where the words are, and calm the picture there: `quiet: [x, y, halfWidth, halfHeight]`.
@@ -107,6 +131,7 @@ Change what the object does there: a deeper fold, fewer drops, a longer shadow. 
 | You see | Cause | Do |
 | --- | --- | --- |
 | Clip art | No height, only flat colour | Light a height map, add one sharp highlight |
+| A toy, where people must trust the real thing | Soft reflection, fat round edges, bright pure colours | The recipe Real metal |
 | Static | Noise finer than two page pixels | Lower the frequency, or fade it with distance |
 | Everything in focus and nothing to look at | Same contrast everywhere | Let one third of the object fall into shadow |
 | Dents look like bumps | Light from below | Keep the light above. y points down here, so its y is **negative** |
