@@ -9,13 +9,13 @@ A skill that teaches AI coding agents to build a landing page around one big thi
 ## Install
 
 ```sh
-npx skills add <owner>/centerpiece
+npx skills add alifaguslerian/centerpiece
 ```
 
 This works with Claude Code, Codex, Cursor and the other agents that the [skills CLI](https://github.com/vercel-labs/skills) supports. To install by hand for Claude Code:
 
 ```sh
-git clone https://github.com/<owner>/centerpiece ~/.claude/skills/centerpiece
+git clone https://github.com/alifaguslerian/centerpiece ~/.claude/skills/centerpiece
 ```
 
 You need Node 20 or newer. The first time it runs, your agent installs Playwright and its Chromium.
