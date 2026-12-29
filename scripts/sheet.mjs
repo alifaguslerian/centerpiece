@@ -17,7 +17,7 @@ try {
     const dir = path.dirname(path.dirname(f)), report = await readFile(path.join(dir, 'report.json'), 'utf8').then(JSON.parse, () => null);
     const html = await readFile(path.join(dir, 'index.html'), 'utf8').catch(() => ''), plan = await readFile(path.join(dir, 'PLAN.md'), 'utf8').catch(() => '');
     rows.push({ name: path.relative(root, dir) || path.basename(path.resolve(dir)), wide: await url(f), phone: await url(path.join(dir, 'shots/phone.png')).catch(() => null), font: html.match(/--cp-display:\s*["']?([^"',;]+)/)?.[1] || '?',
-      rounds: (plan.split(/^## Rounds/m)[1] || '').split('\n').filter((l) => /^\s*(\d+[.)]|[-*]|#{3,})\s*\S/.test(l)).length, check: !report ? 'not run' : report.passed ? 'passed' : `${report.fails.length} to fix`, notes: report ? report.warnings.filter((w) => /picture|house look/.test(w.screen)).map((w) => w.msg.split(':')[0]).join('; ') : '' });
+      rounds: (plan.split(/^## Rounds/m)[1] || '').split(/^## /m)[0].split('\n').filter((l) => /^\s*(\d+[.)]|[-*]|#{3,})\s*\S/.test(l)).length, check: !report ? 'not run' : report.passed ? 'passed' : `${report.fails.length} to fix`, notes: report ? report.warnings.filter((w) => /picture|house look/.test(w.screen)).map((w) => w.msg.split(':')[0]).join('; ') : '' });
   }
   for (const r of rows) Object.assign(r, await page.evaluate(numbers, { picture: r.wide }));
   const data = await page.evaluate(async (list) => {

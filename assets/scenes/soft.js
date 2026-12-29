@@ -26,20 +26,20 @@ Mat material(float id,vec3 p,vec3 n){
   c=mix(c,hex(0xd9562c),0.80*smoothstep(-.25,1.15,dot(normalize(p),normalize(vec3(.75,-.05,.55)))+.45*(fbm3(p*vec3(7.,2.,7.))-.45)));   // the side that saw the sun
   float freckle=smoothstep(.70,.82,noise3(p*30.));c=mix(c,hex(0x7a5a1c),.55*freckle);
   return Mat(c,.52,.34,0.,.22);}`;
-const object = (stage, [x, y, r]) => stage.solid({ shape, material, at: [x, y + r * 0.08], unit: r * 0.92, turn: 0.08,
+export const object = (stage, [x, y, r]) => stage.solid({ shape, material, at: [x, y + r * 0.08], unit: r * 0.92, turn: 0.08,
   eye: [0, 0.14, 1], light: [-0.6, 0.75, 0.7], sun: [1.5, 1.36, 1.18], sky: [0.7, 0.76, 0.86], ground: [0.55, 0.42, 0.36], step: 0.7, steps: 240 });
 
 export const layers = {
   art: {
     quality: 0.88, // smooth grounds show steps below this
     views: /*VIEWS*/,
-    draw(stage, { object: o }) {
+    draw(stage, { object: o, onLetters }) {
       backdrop(stage, /*GROUND*/);
       if (!o) return;
-      contact(stage, o, { color: '/*SHADE*/', y: 0.92, width: 0.72 });
+      // The shadow on the floor. An object that stands on the headline has no floor.
+      if (!onLetters) contact(stage, o, { color: '/*SHADE*/', y: 0.92, width: 0.72 });
       object(stage, o);
     },
   },
   kit: { size: [256, 256], draw: (stage) => object(stage, [128, 128, 116]) },
-  /*LETTER*/
 };

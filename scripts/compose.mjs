@@ -1,0 +1,241 @@
+// Places one object and a few words so that they need each other, from the real outline of the object and the real shape of the letters.
+// No browser in here: fit.mjs measures, this file decides. Each variant proposes many placements; the best one that breaks nothing wins.
+// All numbers are page pixels, 1600 x 900 for `wide` and 390 x 844 for `tall`, with y down.
+
+export const PAGE = { wide: { W: 1600, H: 900, E: 64, G: 30, cap: 200, least: 62 }, tall: { W: 390, H: 844, E: 24, G: 13, cap: 96, least: 27 } };
+
+const steps = (a, b, n) => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / Math.max(1, n - 1));
+const sum = (list) => list.reduce((a, b) => a + b, 0);
+const apart = (a, b, g = 0) => a.x + a.w + g <= b.x || b.x + b.w + g <= a.x || a.y + a.h + g <= b.y || b.y + b.h + g <= a.y;
+
+/** Tools that know this outline, these words and this screen. */
+function tools({ view, S, M, line, header }) {
+  const P = PAGE[view], { W, H, E, G } = P;
+  const T = { ...P, view, S, M, line, header, wide: view === 'wide',
+    // The object with the middle of its box at cx and its top at `top`, h pixels high.
+    put(cx, top, h) { const r = h / S.h; return { r, x: cx - (r * (S.x0 + S.x1)) / 2, y: top - r * S.y0 }; },
+    box: (o) => ({ x: o.x + o.r * S.x0, y: o.y + o.r * S.y0, w: o.r * S.w, h: o.r * S.h }),
+    // Its outer edges between two heights, or null where there is no object.
+    span(o, ya, yb) { let a = Math.floor(((ya - o.y) / o.r - S.y0) / S.step), b = Math.ceil(((yb - o.y) / o.r - S.y0) / S.step); if (b < 0 || a >= S.n) return null; a = Math.max(0, a); b = Math.min(S.n - 1, b); let l = 1e9, r = -1e9, il = -1e9, ir = 1e9; for (let i = a; i <= b; i++) { if (S.left[i] < l) l = S.left[i]; if (S.right[i] > r) r = S.right[i]; if (S.left[i] > il) il = S.left[i]; if (S.right[i] < ir) ir = S.right[i]; } return { l: o.x + o.r * l, r: o.x + o.r * r, il: o.x + o.r * il, ir: o.x + o.r * ir }; },
+    clear(o, b, g = G) { const s = T.span(o, b.y - g, b.y + b.h + g); return !s || s.r + g <= b.x || s.l - g >= b.x + b.w; },
+    within(o, b, g = G) { const box = T.box(o); if (b.y - g < box.y || b.y + b.h + g > box.y + box.h) return false; const s = T.span(o, b.y - g, b.y + b.h + g); return !!s && s.il + g <= b.x && s.ir - g >= b.x + b.w; },
+    // How much of it is on the screen, and what share of the screen that is.
+    seen(o) { let all = 0, on = 0; for (let i = 0; i < S.n; i += 3) { const y = o.y + o.r * (S.y0 + i * S.step), f = S.fill[i] * o.r, l = o.x + o.r * S.left[i], r = o.x + o.r * S.right[i]; all += f; if (y >= 0 && y < H) on += f * Math.max(0, Math.min(W, r) - Math.max(0, l)) / Math.max(1, r - l); } return { part: on / all, share: (on * 3 * S.step * o.r) / (W * H) }; },
+    row: (i, x, foot, size) => ({ i, x, foot, size, w: M.rows[i].w * size }),
+    ink: (r) => ({ x: r.x, y: r.foot - M.rows[r.i].up * r.size, w: r.w, h: (M.rows[r.i].up + M.rows[r.i].down) * r.size }),
+    // Both parts on one line, or one under the other.
+    joined: (x, foot, size) => (M.rows.length < 2 ? [T.row(0, x, foot, size)] : [T.row(0, x, foot, size), T.row(1, x + (M.rows[0].w + M.space) * size, foot, size)]),
+    long: M.rows.length < 2 ? M.rows[0].w : M.rows[0].w + M.space + M.rows[1].w, up: Math.max(...M.rows.map((m) => m.up)), down: Math.max(...M.rows.map((m) => m.down)),
+    each: Math.max(...M.rows.map((m) => m.w / Math.max(1, m.count || 1))),
+    lead: M.rows.length < 2 ? 0 : M.rows[1].up + Math.max(0.1, Math.min(M.rows[0].down, 0.24)) + 0.05,
+    // The sentence and the button as one block; `line` holds its measured size for several widths.
+    words: (x, y, k, align = 'left') => ({ x: align === 'center' ? x - k.width / 2 : align === 'right' ? x - k.w : x, y, w: align === 'center' ? k.width : k.w, h: k.h, width: k.width, align: align === 'center' ? 'center' : 'left' }),
+    after: (r) => r.foot + Math.max(M.rows[r.i].down * r.size, 0.1 * r.size) + (view === 'wide' ? 30 : 17),
+    // The highest ink of a line of letters above the stretch from xa to xb, and how much of that stretch really carries weight.
+    top(rows, xa, xb) { let best = 1e9; const at = []; for (let x = xa; x <= xb; x += Math.max(2, (xb - xa) / 40)) { let y = 1e9; for (const r of rows) { const p = M.rows[r.i].tops, k = Math.floor(((x - r.x) / r.size) * 100); if (k >= 0 && k < p.length && p[k] > 0) y = Math.min(y, r.foot - p[k] * r.size); } at.push(y); if (y < best) best = y; } return { y: best, held: at.filter((y) => y < best + rows[0].size * 0.05).length / at.length }; },
+  };
+  return T;
+}
+
+/** The largest empty rectangle on the screen, as a share of it. */
+export function emptiest(T, c) {
+  const nx = T.wide ? 40 : 20, ny = T.wide ? 23 : 43, cw = T.W / nx, ch = T.H / ny, run = new Int32Array(nx); let best = 0;
+  const boxes = [...c.rows.map(T.ink), ...(c.arcs || []).flatMap((a) => a.boxes), c.words, ...T.header[c.flip ? 'flipped' : 'plain']];
+  for (let y = 0; y < ny; y++) { const s = T.span(c.o, y * ch, (y + 1) * ch), full = new Uint8Array(nx);
+    if (s) for (let x = Math.max(0, Math.floor(s.l / cw)); x < Math.min(nx, s.r / cw); x++) full[x] = 1;
+    for (const b of boxes) if (b.y < (y + 1) * ch && b.y + b.h > y * ch) for (let x = Math.max(0, Math.floor(b.x / cw)); x < Math.min(nx, (b.x + b.w) / cw); x++) full[x] = 1;
+    for (let x = 0; x < nx; x++) run[x] = full[x] ? 0 : run[x] + 1;
+    for (let x = 0; x < nx; x++) { let m = 1e9; for (let z = x; z < nx && run[z]; z++) { m = Math.min(m, run[z]); best = Math.max(best, m * (z - x + 1)); } } }
+  return best / (nx * ny);
+}
+
+// ---------------------------------------------------------------------------------------------------------------- splits
+/** Both parts set against the edge of the object, as large as the room beside it allows. */
+function beside(T, o, f1, f2) {
+  const { M, E, G, W } = T; let size = (T.cap * 1.05) / T.up, a, b;
+  for (let k = 0; k < 5; k++) { const s1 = T.span(o, f1 - M.rows[0].up * size - 6, f1 + M.rows[0].down * size + 6), s2 = T.span(o, f2 - M.rows[1].up * size - 6, f2 + M.rows[1].down * size + 6); if (!s1 || !s2) return null; a = s1.l - G; b = s2.r + G; size = Math.min(size, (a - E) / M.rows[0].w, (W - E - b) / M.rows[1].w); if (size * T.up < T.least) return null; }
+  return [T.row(0, a - M.rows[0].w * size, f1, size), T.row(1, b, f2, size)];
+}
+function* splits(T, v) {
+  const { W, H, E, S, line } = T, whole = v === 'down' || v === 'up';
+  if (T.wide) {
+    for (const h of whole ? steps(H - 56, H * 0.6, 8) : steps(H * 1.35, H * 0.7, 9)) { if ((h / S.h) * S.w > W * 0.6) continue;
+      for (const cx of (v === 'aside' ? [0.33, 0.38, 0.62, 0.67] : [0.44, 0.5, 0.56])) for (const top of whole ? [24, (H - h) / 2, H - h - 30] : [36, 84, 120, H * 1.08 - h, H * 1.2 - h, H * 1.32 - h]) {
+        if (whole ? top < 20 : top < 30 || top + h < H * 1.04) continue; const o = T.put(cx * W, top, h), feet = steps(H * 0.27, H * 0.84, 11);
+        for (const f1 of feet) for (const f2 of v === 'level' ? [f1] : feet) {
+          if (v === 'down' && f2 - f1 < 110) continue; if (v === 'up' && f1 - f2 < 110) continue; if (v === 'aside' && Math.abs(f1 - f2) > 200) continue;
+          const rows = beside(T, o, f1, f2); if (!rows) continue;
+          for (const k of line) { const a = rows[0], b = rows[1];
+            yield { o, rows, words: T.words(b.x, T.after(b), k) }; yield { o, rows, words: T.words(Math.max(E, a.x), T.after(a), k) }; if (v !== 'down') yield { o, rows, words: T.words(E, H - 56 - k.h, k) }; }
+        } } }
+    return;
+  }
+  // On a phone one part goes above and the other below, tucked in as close as the outline allows.
+  const [a1, a2, side] = { down: ['left', 'right', 0], up: ['right', 'right', -1], level: ['center', 'center', 0], aside: ['left', 'left', 1] }[v];
+  yield* above(T, { a1, a2, side, over: 1 });
+}
+
+/** One part (or both) over the object, the rest under it. Used by the phone versions. */
+function* above(T, { a1, a2, side = 0, over = 1, last = false, big = 1 }) {
+  const { W, H, E, G, S, M, line } = T, n = M.rows.length, put = (a, w) => (a === 'left' ? E : a === 'right' ? W - E - w : (W - w) / 2), head = Math.max(...T.header.plain.map((b) => b.y + b.h));
+  const fits = Math.min(...M.rows.map((m) => (W - 2 * E) / m.w));
+  for (const size of steps(Math.min(fits, T.cap / T.up), Math.min(fits, T.cap / T.up) * 0.72, 4)) { if (size * T.up < T.least) continue;
+    const first = []; let foot = head + 10 + M.rows[0].up * size; for (let i = 0; i < Math.min(over, n); i++) { first.push(T.row(i, put(i ? a2 : a1, M.rows[i].w * size), foot, size)); foot += T.lead * size; }
+    for (const wide of side ? steps(1.5, 0.5, 11) : steps(big, big * 0.5, 9)) for (const cut of side ? [0.14, 0.24, 0.34] : [0]) {
+      const h = Math.min((wide * (side ? W : W - 2 * G)) / S.w, 1.05 * H / S.h) * S.h, w = (h / S.h) * S.w, cx = side ? (side > 0 ? W + w * cut - w / 2 : w / 2 - w * cut) : W / 2;
+      let o = null; for (let top = head - 4; top < H * 0.7; top += 5) { const t = T.put(cx, top, h); if (first.every((r) => T.clear(t, T.ink(r))) && T.header.plain.every((b) => T.clear(t, b, 4))) { o = t; break; } } if (!o) continue;
+      const rest = []; let f = Math.max(...first.map((r) => r.foot), o.y) + 20; for (let i = first.length; i < n; i++) { const x = put(a2, M.rows[i].w * size); let r = null; for (; f < H; f += 5) { const t = T.row(i, x, f, size); if (T.clear(o, T.ink(t)) && first.every((q) => apart(T.ink(q), T.ink(t), 6))) { r = t; break; } } if (!r) break; rest.push(r); f += T.lead * size; }
+      if (first.length + rest.length < n) continue;
+      const rows = [...first, ...rest];
+      for (const k of line) { let y = rest.length ? T.after(rest.at(-1)) : Math.max(...first.map((r) => T.after(r))), q = null; const al = a2 === 'center' ? 'center' : 'left', x = al === 'center' ? W / 2 : a2 === 'right' && !last ? Math.max(E, Math.min(W - E - k.w, rest.length ? rest.at(-1).x : W)) : E;
+        for (; y + k.h <= H - 26; y += 6) { q = T.words(x, y, k, al); if (T.clear(o, q)) break; q = null; } if (!q) continue;
+        const slack = Math.max(0, H - 34 - (q.y + q.h)), d = Math.min(slack * 0.5, 34); yield { o: { ...o, y: o.y + d }, rows: rows.map((r) => ({ ...r, foot: r.foot + d })), words: { ...q, y: q.y + Math.min(slack, d + 10) } }; }
+    } }
+}
+
+// ---------------------------------------------------------------------------------------------------------------- stands
+/** The object with its foot on the letters, over the stretch around x. It sinks a hair behind them, so nothing floats. */
+function onto(T, rows, cx, h) { const { S } = T, r = h / S.h, x = cx - (r * (S.foot[0] + S.foot[1])) / 2, t = T.top(rows, x + r * S.foot[0], x + r * S.foot[1]); return t.y > 1e8 ? null : { o: { r, x, y: t.y - r * S.y1 + (T.wide ? 2 : 1) }, held: t.held }; }
+function* stands(T, v) {
+  const { W, H, E, G, S, M, line } = T, two = M.rows.length > 1, inner = W - 2 * E;
+  const storeys = v === 'storeys' && two;
+  if (T.wide) {
+    const most = storeys ? Math.min(inner / M.rows[1].w, (T.cap * 1.1) / T.up, inner / (M.rows[0].w + 0.2)) : Math.min(inner / T.long, (T.cap * 1.15) / T.up);
+    for (const size of [most, most * 0.86]) for (const F of steps(H - 50 - T.down * size, H * 0.62, 6)) {
+      const rows = storeys ? [T.row(0, E, F - T.lead * size, size), T.row(1, E, F, size)] : T.joined(v === 'left' ? W - E - T.long * size : v === 'middle' ? (W - T.long * size) / 2 : E, F, size);
+      if (T.ink(rows[0]).y < 150) continue; const on = storeys ? [rows[1]] : rows, from = on[0].x, to = on.at(-1).x + on.at(-1).w;
+      for (const h of steps(F * 0.98, F * 0.42, 11)) { const w = (h / S.h) * S.w; if (w > W * 0.92) continue;
+        const room = v === 'middle' ? steps(W * 0.44, W * 0.56, 9) : v === 'left' ? steps(Math.max(from, E + w * 0.3), from + (to - from) * 0.42, 9) : steps(from + (to - from) * 0.66, Math.min(to, W - E - w * 0.3), 9);
+        for (const cx of room) { const p = onto(T, on, cx, h); if (!p || p.held < 0.12) continue; const { o } = p, b = T.box(o); if (b.y < 18) continue; if (storeys && !T.clear(o, T.ink(rows[0]))) continue;
+          const bonus = p.held * 0.10, base = { o, rows, onto: true, bonus }, roof = Math.min(...rows.map((r) => T.ink(r).y));
+          for (const k of line) { yield { ...base, words: T.words(v === 'left' ? from : E, F + T.down * size + 28, k) };
+            for (const y of [roof - 46 - k.h, (120 + roof - k.h) / 2]) { const s = T.span(o, y, y + k.h) || { l: b.x, r: b.x + b.w }; yield { ...base, words: v === 'left' ? T.words(Math.max(s.r + G * 2, W - E - 520), y, k) : T.words(E, y, k) }; if (v === 'middle') yield { ...base, words: T.words(s.r + G * 2, y, k) }; } }
+        } } }
+    return;
+  }
+  const fits = Math.min(...M.rows.map((m) => inner / m.w), T.cap / T.up), head = Math.max(...T.header.plain.map((b) => b.y + b.h));
+  for (const size of [fits, fits * 0.85]) for (const k of line) {
+    const first = v === 'middle', tail = first ? H - 34 - T.down * size : H - 30 - k.h - (T.after({ i: M.rows.length - 1, foot: 0, size })), f1 = two ? tail - T.lead * size : tail;
+    const al = v === 'left' ? 'right' : 'left', put = (i) => (al === 'right' ? W - E - M.rows[i].w * size : E), rows = M.rows.map((m, i) => T.row(i, put(i), i ? tail : f1, size)), on = storeys ? [rows[1]] : [rows[0]], from = on[0].x, to = from + on[0].w;
+    for (const h of steps(f1 * 0.95, f1 * 0.35, 14)) { const w = (h / S.h) * S.w; if (w > W * 1.35) continue;
+      for (const cx of steps(from + 20, to - 20, 11)) { if (v === 'right' && cx < W * 0.5) continue; if (v === 'left' && cx > W * 0.5) continue; const p = onto(T, on, cx, h); if (!p || p.held < 0.12) continue; const b = T.box(p.o); if (b.y < head - 30) continue; if (storeys && !T.clear(p.o, T.ink(rows[0]))) continue;
+        yield { o: p.o, rows, onto: true, bonus: p.held * 0.10, words: first ? T.words(E, head + 14, k) : T.words(E, T.after(rows.at(-1)), k) }; } } }
+}
+
+// ----------------------------------------------------------------------------------------------------------------- giant
+function* giant(T, v) {
+  const { W, H, E, G, S, M, line } = T, two = M.rows.length > 1;
+  if (T.wide) {
+    const [sx, sy] = { right: [1, 1], left: [-1, 1], side: [1, 0], above: [-1, -1] }[v], flip = v === 'above', hug = v === 'side' || sx < 0; if (flip && S.shape === 'tall') return;   // the top of a tall object is what people know it by
+    for (const h of steps(H * 1.75, H * 0.85, 10)) { const w = (h / S.h) * S.w; if (w < W * 0.24 || w > W * 1.2) continue;
+      for (const cutX of [0, 0.1, 0.22, 0.34]) for (const cutY of sy ? [0.06, 0.16, 0.28, 0.38] : [0, 0.08, 0.16]) {
+        const cx = sx > 0 ? W + w * cutX - w / 2 - (cutX ? 0 : E * 0.6) : w / 2 - w * cutX + (cutX ? 0 : E * 0.6), top = sy > 0 ? H + h * cutY - h : sy < 0 ? -h * cutY : Math.max((H - h) / 2 + h * cutY, 12), o = T.put(cx, top, h), s = T.seen(o); if (s.part < 0.55 || s.part > 0.97 || (sy >= 0 && top < 8)) continue;
+        for (const f1 of v === 'side' ? steps(H * 0.5, H * 0.86, 9) : steps(H * 0.3, H * 0.78, 9)) { let size = (T.cap * 1.05) / T.up, rows = null;
+          for (let k = 0; k < 5; k++) { const spans = M.rows.map((m, i) => T.span(o, f1 + i * T.lead * size - m.up * size - 4, f1 + i * T.lead * size + m.down * size + 4)), room = spans.map((q) => (!q ? W - 2 * E : sx > 0 ? Math.min(W - E, q.l - G) - E : W - E - Math.max(E, q.r + G)));
+            size = Math.min(size, ...room.map((q, i) => q / M.rows[i].w)); if (size * T.up < T.least) { rows = null; break; }
+            rows = M.rows.map((m, i) => T.row(i, sx > 0 ? (hug ? E + room[i] - m.w * size : E) : W - E - room[i], f1 + i * T.lead * size, size)); }
+          if (!rows) continue; const end = rows.at(-1);
+          if (v === 'side') { const roof = T.ink(rows[0]).y; if (end.foot < H * 0.78) continue; for (const k of line) for (const x of [E, rows[0].x]) yield { o, rows, words: T.words(x, roof - 44 - k.h, k) }; continue; }
+          for (const k of line) { const y = T.after(end), q = T.span(o, y, y + k.h), x = sx > 0 ? E : Math.max(q ? q.r + G : E, Math.min(...rows.map((r) => r.x))); yield { o, rows, flip, words: T.words(x, y, k) }; if (sx > 0) yield { o, rows, flip, words: T.words(E, H - 56 - k.h, k) }; } }
+      } }
+    return;
+  }
+  if (v === 'right' || v === 'left') yield* above(T, { a1: 'left', a2: v === 'right' ? 'left' : 'right', side: v === 'right' ? 1 : -1, over: 0 });
+  else if (v === 'above') yield* above(T, { a1: 'left', a2: 'left', over: two ? 2 : 1, big: 1.45, last: true });
+  else { // The words first, and the object rises from the bottom edge.
+    const fits = Math.min(...M.rows.map((m) => (W - 2 * E) / m.w), T.cap / T.up), head = Math.max(...T.header.plain.map((b) => b.y + b.h));
+    for (const size of [fits, fits * 0.85]) for (const k of line) { let foot = head + 14 + M.rows[0].up * size; const rows = M.rows.map((m, i) => T.row(i, E, foot + i * T.lead * size, size)), words = T.words(E, T.after(rows.at(-1)), k);
+      for (const wide of steps(1.7, 0.8, 10)) for (const cx of [0.5, 0.62, 0.74]) for (const cut of [0.05, 0.15, 0.25, 0.35]) { const h = ((wide * W) / S.w) * S.h, o = T.put(cx * W, H + h * cut - h, h), s = T.seen(o); if (s.part > 0.5 && s.part < 0.98) yield { o, rows, words }; } } }
+}
+
+// ------------------------------------------------------------------------------------------------------------------ face
+function* face(T, v) {
+  const { W, H, E, G, S, M, line } = T, pad = T.wide ? 34 : 16;
+  const inside = (o, f1) => { let size = (T.cap * (T.wide ? 0.95 : 0.85)) / T.up, rows = null; for (let k = 0; k < 5; k++) { const spans = M.rows.map((m, i) => T.span(o, f1 + i * T.lead * size - m.up * size - pad / 2, f1 + i * T.lead * size + m.down * size + pad / 2)); if (spans.some((q) => !q)) return null; const free = spans.map((q) => [Math.max(q.il + pad, E), Math.min(q.ir - pad, W - E)]); size = Math.min(size, ...free.map(([a, b], i) => (b - a) / M.rows[i].w)); if (size * T.up < T.least * 0.9) return null; const mid = sum(free.map(([a, b]) => (a + b) / 2)) / free.length; rows = M.rows.map((m, i) => { const w = m.w * size, x = Math.min(Math.max(mid - w / 2, free[i][0]), free[i][1] - w); return T.row(i, x, f1 + i * T.lead * size, size); }); } return rows; };
+  const spots = T.wide ? { middle: [[0.5, 0], [0.5, 0.08], [0.5, -0.06]], right: [[0.64, 0], [0.7, 0], [0.76, 0], [0.7, 0.1]], left: [[0.36, 0], [0.3, 0], [0.24, 0], [0.3, 0.1]], rising: [[0.5, 0.22], [0.5, 0.32], [0.58, 0.28]] }[v] : { middle: [[0.5, 0], [0.5, -0.06]], right: [[0.62, -0.06], [0.72, -0.04]], left: [[0.38, -0.06], [0.28, -0.04]], rising: [[0.5, 0.18], [0.5, 0.28]] }[v];
+  const tall = T.wide ? steps(H * 1.35, H * 0.8, 8) : steps(H * 1.05, H * 0.36, 12);
+  for (const h of tall) { const w = (h / S.h) * S.w; if (w > W * (T.wide ? 0.98 : 1.7)) continue;
+    for (const [px, dy] of spots) { const o = T.put(px * W, (H - h) / 2 + dy * H, h), b = T.box(o);
+      for (const f1 of steps(Math.max(b.y + h * 0.2, H * 0.14), Math.min(b.y + h * 0.75, H * 0.8), 9)) { const rows = inside(o, f1); if (!rows) continue;
+        for (const k of line) { if (v === 'middle' || !T.wide) { const y = T.after(rows.at(-1)), q = T.words(sum(rows.map((r) => r.x + r.w / 2)) / rows.length, y, k, 'center'); if (T.within(o, q, 8)) yield { o, rows, words: q, inside: true, wordsInside: true }; }
+          yield { o, rows, words: T.words(v === 'left' && T.wide ? W - E - k.w : E, H - (T.wide ? 56 : 30) - k.h, k), inside: true }; if (v === 'rising' || !T.wide) yield { o, rows, words: T.words(E, T.wide ? 150 : 96, k), inside: true }; } } } }
+}
+
+// ---------------------------------------------------------------------------------------------------------------- letter
+/** M carries a hole: the object is a letter as wide as its outline. `grow` lets it outgrow the capitals. */
+function* letter(T, v) {
+  const { W, H, E, M, line } = T, inner = W - 2 * E, two = M.rows.length > 1, stacked = two && (!T.wide || v === 'stack');
+  const big = (T.wide ? 470 : v === 'line' ? 210 : 190) / T.up, over = Math.max(0, (M.hole.grow - 1) * T.up) / 2;
+  const most = stacked ? Math.min(...M.rows.map((m) => inner / m.w), T.wide ? 330 / T.up : big) : Math.min(inner / T.long, big);
+  for (const size of [most, most * 0.9, most * 0.78]) { const lead = Math.max(T.lead, T.up + 0.1 + over * 1.4), high = (stacked ? lead : 0) * size + T.up * size;
+    for (const foot of steps(T.up * size + over * size + (T.wide ? 110 : 92), H - (stacked ? lead * size : 0) - (T.wide ? 50 : 30), 14)) {
+      const right = v === 'low' && !T.wide, rows = stacked ? M.rows.map((m, i) => T.row(i, right || (v === 'grown' && i) ? W - E - m.w * size : T.wide && i ? Math.min(W - E - m.w * size, E + (M.rows[0].w + 0.08) * size) : E, foot + i * lead * size, size)) : T.joined(v === 'line' ? (W - T.long * size) / 2 : E, foot, size);
+      const h = rows[M.hole.row], cap = T.up * size * M.hole.grow, cx = h.x + (M.hole.before + M.hole.w / 2) * size, o = T.put(cx, h.foot - (T.up * size) / 2 - cap / 2, cap), end = rows.at(-1);
+      for (const k of line) { const y = Math.max(T.after(end), T.box(o).y + T.box(o).h + 24), at = [T.words(end.x, y, k), T.words(E, H - 56 - k.h, k), T.words(E, T.wide ? 150 : 96, k)]; if (stacked && T.wide) at.push(T.words(rows[0].x + rows[0].w + 60, rows[0].foot - k.h, k), T.words(E, rows[1].foot - k.h, k));
+        for (const [i, words] of at.entries()) { if (v === 'low' && i !== 2) continue; if (v !== 'low' && i === 2) continue; yield { o, rows, words, isLetter: true, bonus: v === 'low' ? (foot / H) * 0.2 : -Math.abs(foot - high / 2 - H * 0.47) / H * 0.25 }; } } } }
+}
+
+// ---------------------------------------------------------------------------------------------------------------- curves
+/** The smallest calm ellipse around the part of the object above (or below) its middle. */
+function hull(T, o, down) {
+  const { S } = T, b = T.box(o), cx = b.x + b.w / 2, dots = []; for (let i = 0; i < S.n; i += 3) { const y = o.y + o.r * (S.y0 + i * S.step); dots.push([o.x + o.r * S.left[i] - cx, y], [o.x + o.r * S.right[i] - cx, y]); }
+  let best = null; for (const q of steps(0.35, 0.95, 7)) { const cy = down ? b.y + b.h * (1 - q) : b.y + b.h * q, part = dots.filter((p) => (down ? p[1] >= cy : p[1] <= cy)); if (part.length < 12) continue;
+    for (const ratio of steps(0.7, 1.45, 9)) { const k = Math.max(...part.map(([x, y]) => Math.hypot(x / ratio, y - cy))), gap = sum(part.map(([x, y]) => k - Math.hypot(x / ratio, y - cy))) / part.length / k, bend = Math.abs(Math.log(ratio)) * 0.12; if (!best || gap + bend < best.cost) best = { cost: gap + bend, cx, cy, a: k * ratio, b: k }; } }
+  return best;
+}
+/** Text of a given length along an ellipse, centred on `mid` (degrees from straight up, clockwise). */
+function along(e, grow, length, mid, down, letter) {
+  const a = e.a + grow, b = e.b + grow, at = (t) => (down ? [e.cx + a * Math.sin(t), e.cy + b * Math.cos(t)] : [e.cx + a * Math.sin(t), e.cy - b * Math.cos(t)]), m = (mid * Math.PI) / 180;
+  const walk = (dir, len) => { let t = m, p = at(t), go = 0; while (go < len) { t += dir * 0.01; const q = at(t); go += Math.hypot(q[0] - p[0], q[1] - p[1]); p = q; if (Math.abs(t - m) > 2.6) return null; } return t; };
+  const t0 = walk(-1, length / 2), t1 = walk(1, length / 2); if (t0 === null || t1 === null) return null;
+  const n = Math.max(6, Math.round(length / letter)), half = (t1 - t0) / n / 2, boxes = steps(t0 + half, t1 - half, n).map((t) => { const [x, y] = at(t), nx = Math.sin(t) * (down ? -1 : 1), ny = down ? -Math.cos(t) : -Math.cos(t), X = x + (down ? nx * letter * 0.45 : Math.sin(t) * letter * 0.45), Y = y + ny * letter * 0.45; return { x: X - letter * 0.5, y: Y - letter * 0.5, w: letter, h: letter }; });
+  const [w0, w1] = [0.62, 0.56, 0.52, 0.5].map((q) => [walk(-1, length * q), walk(1, length * q)]).find(([p, q]) => p !== null && q !== null), path = steps(w0, w1, 25).map(at);
+  return { t0, t1, boxes, path, steep: Math.max(Math.abs(t0), Math.abs(t1)) };
+}
+function* curves(T, v) {
+  const { W, H, E, S, M, line } = T, down = v === 'smile', two = !T.wide && M.rows.length > 1;
+  const spots = T.wide ? { rising: { x: [0.5, 0.44, 0.56], mid: [0, -8, 8], cut: [0.3, 0.42, 0.5, 0.12] }, right: { x: [0.72, 0.78, 0.84], mid: [-28, -36, -20], cut: [0.12, 0.24, 0.36] }, left: { x: [0.28, 0.22, 0.16], mid: [28, 36, 20], cut: [0.12, 0.24, 0.36] }, smile: { x: [0.5, 0.42, 0.58], mid: [0], cut: [] } }[v]
+    : { rising: { x: [0.5], mid: [0], cut: [0.3, 0.42, 0.18] }, right: { x: [0.66, 0.74], mid: [-14, -22], cut: [0.1, 0.24, 0.36] }, left: { x: [0.34, 0.26], mid: [14, 22], cut: [0.1, 0.24, 0.36] }, smile: { x: [0.5], mid: [0], cut: [] } }[v];
+  const tall = T.wide ? (down ? steps(H * 0.72, H * 0.4, 7) : steps(H * 1.6, H * 0.62, 10)) : down ? steps(H * 0.5, H * 0.2, 8) : steps(H * 0.95, H * 0.3, 12), head = Math.max(...T.header.plain.map((b) => b.y + b.h));
+  for (const h of tall) { const w = (h / S.h) * S.w; if (w > W * (T.wide ? 0.86 : 1.5)) continue;
+    for (const px of spots.x) for (const top of down ? (T.wide ? [28, 60] : [head + 4, head + 40]) : spots.cut.map((q) => H + h * q - h)) {
+      const o = T.put(px * W, top, h), e = hull(T, o, down); if (!e) continue; const seen = T.seen(o); if (seen.part < 0.5) continue;
+      for (const mid of spots.mid) for (const cap of steps(T.cap * (T.wide ? 0.8 : 0.72), T.least, 7)) { const size = cap / T.up, letter = size * Math.max(0.72, T.up * 0.9, T.each), air = T.wide ? 24 : 10;
+        const list = two ? [{ i: 1, grow: air + T.down * size * 0.5 }, { i: 0, grow: air + T.down * size * 0.5 + size * (T.up + T.down * 0.8 + 0.3) }] : [{ i: -1, grow: air + (down ? T.up * size : T.down * size * 0.6) }], arcs = [];
+        if (two && down) { list[0].i = 0; list[1].i = 1; list[0].grow = air + T.up * size; list[1].grow = list[0].grow + size * (T.up + T.down + 0.22); }
+        for (const q of list) { const a = along(e, q.grow, (q.i < 0 ? T.long : M.rows[q.i].w) * size, mid, down, letter); if (!a || a.steep > (T.wide ? 1.35 : 1.2)) break; arcs.push({ ...a, i: q.i, size }); } if (arcs.length < list.length) continue;
+        const lowest = Math.max(...arcs.flatMap((a) => a.boxes.map((b) => b.y + b.h)));
+        for (const k of line) { const places = T.wide ? (v === 'left' ? [[W - E - k.w, H - 56 - k.h], [W - E - k.w, 170]] : v === 'smile' ? [[E, H - 56 - k.h], [E, 170]] : [[E, 170], [E, 220], [E, H - 56 - k.h]]) : down ? [[E, Math.min(H - 30 - k.h, lowest + 26)]] : [[E, head + 18]];
+          for (const [x, y] of places) yield { o, rows: [], arcs, words: T.words(x, y, k) }; } } } }
+}
+
+export const VARIANTS = {
+  splits: { make: splits, down: 'the first part high, the second part low', up: 'the first part low, the second part high', level: 'both parts on one line, and the object leaves through the bottom', aside: 'the object stands off centre, so one part gets more room' },
+  letter: { make: letter, line: 'the word fills one line', low: 'the word lies along the bottom, the sentence is at the top', grown: 'the object outgrows the other letters', stack: 'the word goes down a step in the middle, larger than ever' },
+  giant: { make: giant, right: 'leaves through the lower right corner', left: 'leaves through the lower left corner', side: 'leaves on the right, the words lie low against its edge, the sentence above them', above: 'comes in from the upper left, and the brand moves to the right' },
+  stands: { make: stands, right: 'on the right end of the headline', left: 'on the left end, with the sentence on the right', middle: 'in the middle, between brand and nav', storeys: 'on the second line, beside the first' },
+  face: { make: face, middle: 'object in the middle', right: 'object on the right, the sentence beside it', left: 'object on the left, the sentence beside it', rising: 'the object rises from the bottom edge' },
+  curves: { make: curves, rising: 'the object rises from the bottom, the words go over it', right: 'the object leaves on the right, the words climb its shoulder', left: 'the object leaves on the left, the words run down its shoulder', smile: 'the object is whole, and the words hang under it' },
+};
+export const variantsOf = (layout) => Object.keys(VARIANTS[layout]).filter((k) => k !== 'make');
+
+/** Returns the best placement for one screen, or null when this object and these words cannot be put together this way. */
+export function compose({ layout, variant, view, S, M, line, header }) {
+  const T = tools({ view, S, M, line, header }), { W, H, E, G } = T, good = [];
+  for (const c of VARIANTS[layout].make(T, variant)) {
+    const boxes = [...c.rows.map(T.ink), ...(c.arcs || []).flatMap((a) => a.boxes)], heads = T.header[c.flip ? 'flipped' : 'plain'], q = c.words;
+    if (!T.wide && (c.rows[0] || c.arcs[0]).size < 23) continue;   // 16 pixels on the smallest phone
+    if (boxes.some((b) => b.x < E * 0.8 || b.x + b.w > W - E * 0.8 || b.y < (c.arcs && T.wide ? 34 : 14) || b.y + b.h > H - (c.arcs && T.wide ? 30 : 14)) || q.x < E - 1 || q.x + q.w > W - E * 0.7 || q.y < 60 || q.y + q.h > H - 22) continue;
+    if (boxes.some((b) => !apart(b, q, G * 0.7) || heads.some((k) => !apart(b, k, T.wide ? (c.arcs ? 56 : 34) : 12))) || heads.some((k) => !apart(q, k, 14))) continue;
+    if (!c.isLetter && heads.some((k) => !T.clear(c.o, k, 8))) continue;
+    if (c.isLetter ? heads.some((k) => !T.clear(c.o, k, 4)) : !c.inside && !c.onto && !c.arcs && boxes.some((b) => !T.clear(c.o, b, G * 0.6))) continue;
+    if (c.wordsInside ? false : !T.clear(c.o, q, G * 0.8)) continue;
+    // Too small to be the reason for the page? The same limits as check.mjs.
+    const seen = T.seen(c.o), box = T.box(c.o), reach = Math.max((Math.min(W, box.x + box.w) - Math.max(0, box.x)) / W, (Math.min(H, box.y + box.h) - Math.max(0, box.y)) / H); if (!c.isLetter && (T.wide ? seen.share < 0.14 && reach < 0.63 : seen.share < 0.12 && reach < 0.48)) continue;
+    const cap = T.up * (c.rows[0] || c.arcs[0]).size, text = c.rows.length ? sum(boxes.map((b) => b.w * b.h)) : c.arcs[0].size ** 2 * T.long * 0.8;
+    good.push({ ...c, seen, reach, cheap: Math.sqrt(seen.share) + 0.8 * Math.sqrt(text / (W * H)) + (c.bonus || 0) - (c.isLetter ? 0 : 3 * Math.max(0, 0.12 - seen.share)) - 0.3 * Math.max(0, 1 - cap / (T.wide ? 104 : 44)) });
+  }
+  good.sort((a, b) => b.cheap - a.cheap); let best = null;
+  for (const c of good.slice(0, 260)) { c.empty = emptiest(T, c); c.score = c.cheap - 1.6 * Math.max(0, c.empty - 0.07); if (!best || c.score > best.score) best = c; }
+  return best;
+}

@@ -1,5 +1,6 @@
 // What new.mjs deals out. Left alone, most agents choose the same dark ground, cream serif and amber button, with the words
 // on the left and the object on the right. Dealing a few good, different options from the business name prevents that.
+import { variantsOf } from './compose.mjs';
 
 /** Ground from the light outwards, ink, button, text on the button, and the tint of light for solids. `dark` is dealt rarely. */
 export const LIGHTS = {
@@ -25,51 +26,52 @@ export const LIGHTS = {
   'cherry-on-ice': { say: 'Cherry on ice', stops: ['#f5fbff', '#d2e8f6', '#a2c8e5'], ink: '#48050f', accent: '#b80f2b', on: '#ffffff' },
 };
 
-/** Headline fonts by character. One is dealt from each of six groups. All are on Fontsource under an open licence. */
+/** How the business should feel to a stranger. Every font below says which of these it can carry. */
+export const FEELS = { calm: 'people hand over something they care about, or come to rest', precise: 'exact work, instruments, technique', warm: 'made by a person, close by', playful: 'cheap, sweet, for fun', loud: 'an event, a sale, a dare' };
+
+/** Headline fonts by character. The hand takes one from each group that has the right feel. All are on Fontsource under an open licence. */
 export const FONTS = {
-  'fat and round': ['titan-one', 'chango', 'lilita-one', 'modak', 'gluten', 'chicle', 'rammetto-one'],
-  'tall and heavy': ['six-caps', 'big-shoulders-display', 'bowlby-one', 'rubik-mono-one', 'londrina-solid', 'bungee'],
-  'sharp contrast': ['chonburi', 'gravitas-one', 'limelight', 'emilys-candy', 'almendra'],
-  'thin and quiet': ['poiret-one', 'julius-sans-one', 'megrim', 'cormorant', 'syncopate'],
-  'printed or carved': ['ultra', 'bevan', 'rye', 'sancreek', 'pirata-one', 'grenze-gotisch', 'metamorphous'],
-  'brushed by hand': ['caveat-brush', 'yuji-boku', 'reggae-one', 'potta-one', 'carter-one'],
-  'machine made': ['monoton', 'tourney', 'saira-stencil-one', 'stardos-stencil', 'pixelify-sans', 'michroma', 'krona-one'],
-  strange: ['climate-crisis', 'dela-gothic-one', 'fascinate', 'spicy-rice', 'rampart-one'],
+  'fat and round': { 'titan-one': 'playful loud', 'lilita-one': 'playful warm', modak: 'playful', gluten: 'playful warm', chicle: 'playful', 'rammetto-one': 'playful loud' },
+  'tall and narrow': { 'six-caps': 'precise loud', 'big-shoulders-display': 'precise calm', 'londrina-solid': 'playful loud' },
+  'wide and heavy': { 'bowlby-one': 'loud', 'rubik-mono-one': 'loud', bungee: 'loud' },
+  'sharp contrast': { prata: 'calm precise', oranienbaum: 'calm precise', rufina: 'calm warm', vidaloka: 'warm', 'gravitas-one': 'loud', limelight: 'loud', 'emilys-candy': 'playful', almendra: 'warm' },
+  'thin and quiet': { 'poiret-one': 'calm precise', 'julius-sans-one': 'calm precise', cormorant: 'calm', aboreto: 'calm', 'antic-didone': 'calm precise', megrim: 'precise', syncopate: 'precise' },
+  'open and even': { marcellus: 'calm warm', 'tenor-sans': 'calm precise', philosopher: 'calm warm', federo: 'warm', belleza: 'calm' },
+  'like a good book': { 'fjord-one': 'calm warm', 'kaisei-tokumin': 'calm warm', 'gowun-batang': 'calm', corben: 'warm', oldenburg: 'warm playful' },
+  'printed or carved': { ultra: 'loud', bevan: 'loud warm', rye: 'loud playful', sancreek: 'loud', 'pirata-one': 'loud', 'grenze-gotisch': 'precise warm', metamorphous: 'warm' },
+  'brushed by hand': { 'yuji-boku': 'warm', 'reggae-one': 'playful loud', 'potta-one': 'playful warm', 'carter-one': 'playful loud' },
+  'machine made': { michroma: 'calm precise', 'krona-one': 'calm precise', 'stardos-stencil': 'precise warm', 'saira-stencil-one': 'precise loud', tourney: 'precise', 'pixelify-sans': 'playful', monoton: 'loud' },
+  strange: { 'climate-crisis': 'loud', 'dela-gothic-one': 'loud', fascinate: 'playful', 'spicy-rice': 'playful loud', 'rampart-one': 'playful' },
 };
 export const BODY = ['figtree', 'instrument-sans', 'onest', 'schibsted-grotesk', 'be-vietnam-pro', 'hanken-grotesk'];
 
 /** Used by the gallery, or chosen by nearly every agent that was left to choose. */
-export const WORN = ['young-serif', 'abril-fatface', 'alfa-slab-one', 'dm-serif-display', 'instrument-serif', 'playfair-display', 'yeseva-one', 'fredoka', 'dynapuff', 'italiana', 'fraunces', 'sofia-sans', 'shippori-mincho', 'anton', 'righteous', 'shrikhand', 'sansita-swashed', 'berkshire-swash', 'elsie-swash-caps', 'unbounded', 'bagel-fat-one', 'syne', 'caprasimo', 'newsreader', 'rokkitt', 'gloock', 'bodoni-moda', 'rozha-one', 'tilt-neon', 'inter', 'poppins', 'space-grotesk'];
+export const WORN = ['young-serif', 'abril-fatface', 'alfa-slab-one', 'dm-serif-display', 'instrument-serif', 'playfair-display', 'yeseva-one', 'fredoka', 'dynapuff', 'italiana', 'fraunces', 'sofia-sans', 'shippori-mincho', 'anton', 'righteous', 'shrikhand', 'sansita-swashed', 'berkshire-swash', 'elsie-swash-caps', 'unbounded', 'bagel-fat-one', 'syne', 'caprasimo', 'newsreader', 'rokkitt', 'gloock', 'bodoni-moda', 'rozha-one', 'tilt-neon', 'chango', 'chonburi', 'caveat-brush', 'inter', 'poppins', 'space-grotesk'];
 
 /** Where the light on the ground comes from, in parts of the screen. */
 export const FROM = { 'upper left': [0.12, 0.05], 'upper right': [0.9, 0.05], 'straight above': [0.5, -0.1], 'low on the left': [0, 0.85], 'low on the right': [1, 0.85], 'behind the object': null };
 
-/**
- * Compositions in page pixels, already fused. `object` is a circle [x, y, radius] the object should fill. `rows` are the boxes
- * for the parts of the headline, [x, y, width, height, align], where the capitals run from y to y + height.
- * `line` is [x, y, width] for the sentence and the button.
- */
+/** How wide the object is for its height, seen from the side we look at. fit.mjs measures the real one later. */
+export const SHAPES = { tall: 'clearly higher than wide', round: 'about as wide as it is high', wide: 'clearly wider than high' };
+
+/** How the words and the object belong together. The positions come from compose.mjs, which measures the object first. Each has variants. */
 export const LAYOUTS = {
-  splits: { say: 'The object stands between two parts of the headline', suits: 'tall or round objects', parts: 2,
-    wide: { object: [800, 458, 274], rows: [[64, 270, 446, 170, 'right'], [1092, 430, 444, 170, 'left']], line: [1092, 662, 420] },
-    tall: { object: [195, 372, 150], rows: [[24, 116, 342, 84, 'left'], [24, 546, 342, 84, 'right']], line: [24, 672, 342] } },
-  letter: { say: 'The object is a letter of the headline: put _ where it goes, as in "B_LD"', suits: 'round things or things shaped like a letter, in a word of up to seven letters', parts: 1,
-    wide: { rows: [[64, 210, 1472, 440, 'center']], line: [64, 730, 760] }, tall: { rows: [[24, 130, 342, 200, 'center'], [24, 372, 342, 200, 'center']], line: [24, 640, 330] } },
-  giant: { say: 'The object is so big that it leaves the screen, and the headline sits in the curve it leaves', suits: 'round or flat things with detail', parts: 2,
-    wide: { object: [1240, 640, 490], rows: [[64, 372, 560, 150, 'left'], [64, 540, 610, 150, 'left']], line: [64, 0, 440] }, tall: { object: [290, 282, 205], rows: [[24, 500, 342, 70, 'left'], [24, 582, 342, 70, 'left']], line: [24, 0, 320] } },
-  stands: { say: 'The object stands on the headline, which runs the whole width', suits: 'things with a flat bottom', parts: 1,
-    wide: { object: [1010, 292, 236], rows: [[64, 508, 1472, 186, 'left']], line: [64, 0, 900], wideLine: true }, tall: { object: [225, 312, 164], rows: [[24, 438, 342, 92, 'left'], [24, 546, 342, 92, 'left']], line: [24, 0, 330] } },
-  face: { say: 'The object fills the screen and carries the headline on its calm middle', suits: 'round, flat or folded things seen from the front', parts: 2, onObject: true,
-    wide: { object: [800, 450, 520], rows: [[430, 270, 740, 140, 'center'], [430, 432, 740, 140, 'center']], line: [560, 622, 480], centred: true }, tall: { object: [195, 420, 300], rows: [[34, 268, 322, 78, 'center'], [34, 360, 322, 78, 'center']], line: [44, 470, 302], centred: true } },
-  curves: { say: 'The headline follows the outline of the object', suits: 'round things rising from the bottom edge', parts: 1, curve: true,
-    wide: { object: [800, 860, 500], arc: [[800, 860, 540]], size: 190, line: [64, 200, 290] }, tall: { object: [195, 830, 262], arc: [[195, 830, 356], [195, 830, 290]], size: 84, line: [24, 122, 342] } },
+  splits: { say: 'The object stands between two parts of the headline', shapes: ['tall', 'round'], parts: 2 },
+  letter: { say: 'The object is a letter of the headline: put _ where it goes, as in "B_LD". For a word of up to seven letters', shapes: ['round', 'tall'], parts: 1 },
+  giant: { say: 'The object is so big that it leaves the screen, and the words sit against its edge', shapes: ['round', 'wide', 'tall'], parts: 2 },
+  stands: { say: 'The object stands on the letters of the headline. It needs something to stand on: a foot, a base, a flat side', shapes: ['tall', 'wide', 'round'], parts: 1 },
+  face: { say: 'The object fills the screen and carries the headline on its calm middle', shapes: ['round', 'wide'], parts: 2 },
+  curves: { say: 'The headline follows the outline of the object', shapes: ['round', 'wide'], parts: 1 },
 };
 
 /** Same name, same hand. */
-export const hand = (name) => {
+export const hand = (name, { shape = 'round', feel = 'warm' } = {}) => {
   let h = 2166136261; for (const c of name.toLowerCase().trim()) h = Math.imul(h ^ c.codePointAt(0), 16777619);
   const next = () => { h = (h + 0x6d2b79f5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const mix = (list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const lights = mix(Object.keys(LIGHTS)), dark = lights.filter((k) => LIGHTS[k].dark).slice(0, next() < 0.35 ? 1 : 0), bright = lights.filter((k) => !LIGHTS[k].dark);
-  return { lights: [...bright.slice(0, 4 - dark.length), ...dark], fonts: mix(Object.entries(FONTS)).slice(0, 6).map(([kind, list]) => ({ kind, id: mix(list)[0] })), body: mix(BODY).slice(0, 2), layouts: mix(Object.keys(LAYOUTS)).slice(0, 3), from: mix(Object.keys(FROM)).slice(0, 2) };
+  // One font from each group that can carry the feeling; when the groups run out, a second one from them.
+  const groups = mix(Object.entries(FONTS)).map(([kind, list]) => ({ kind, ids: mix(Object.keys(list).filter((id) => list[id].split(' ').includes(feel))) })), fonts = [0, 1].flatMap((i) => groups.filter((g) => g.ids[i]).map((g) => ({ kind: g.kind, id: g.ids[i] }))).slice(0, 6);
+  const layouts = mix(Object.keys(LAYOUTS).filter((k) => LAYOUTS[k].shapes.includes(shape))).slice(0, 3).map((k) => `${k}/${mix(variantsOf(k))[0]}`);
+  return { lights: [...bright.slice(0, 4 - dark.length), ...dark], fonts, body: mix(BODY).slice(0, 2), layouts, from: mix(Object.keys(FROM)).slice(0, 2) };
 };

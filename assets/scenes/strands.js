@@ -3,7 +3,7 @@ import { backdrop, contact, random, radial } from '/engine/canvas.js';
 // STARTER OBJECT: a ball of wool. It shows how things made of many threads are built: every thread is drawn dark, then coloured
 // by how much it faces the light, then given a thin highlight. Replace the body of object() with your object.
 const HUE = 6, SAT = 80;
-const object = (stage, [x, y, r]) => stage.draw((c) => {
+export const object = (stage, [x, y, r]) => stage.draw((c) => {
   const rnd = random(7), L = norm([-0.55, -0.7, 0.62]);          // the light: left, up, towards you
   c.translate(x, y); c.lineCap = 'round';
   c.fillStyle = `hsl(${HUE},${SAT}%,20%)`; c.beginPath(); c.arc(0, 0, r * 0.95, 0, 7); c.fill();
@@ -29,13 +29,13 @@ export const layers = {
   art: {
     quality: 0.88, // smooth grounds show steps below this
     views: /*VIEWS*/,
-    draw(stage, { object: o }) {
+    draw(stage, { object: o, onLetters }) {
       backdrop(stage, /*GROUND*/);
       if (!o) return;
-      contact(stage, o, { color: '/*SHADE*/', y: 0.97, width: 0.8 });
+      // The shadow on the floor. An object that stands on the headline has no floor.
+      if (!onLetters) contact(stage, o, { color: '/*SHADE*/', y: 0.97, width: 0.8 });
       const ball = stage.blank(); object(ball, o); stage.put(ball);   // its own stage, so the dark rim stays on the object
     },
   },
   kit: { size: [256, 256], draw: (stage) => object(stage, [128, 128, 118]) },
-  /*LETTER*/
 };

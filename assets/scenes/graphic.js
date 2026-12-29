@@ -3,7 +3,7 @@ import { backdrop, linear } from '/engine/canvas.js';
 // STARTER OBJECT: a hot-air balloon cut from paper. It shows how crisp, flat things get depth: every piece is its own sheet
 // with its own shadow and one lit edge. Replace the pieces inside object() with your object.
 const COLORS = ['#e8432f', '#ffc83a', '#fff4df', '#1f7a8c', '#ffc83a', '#e8432f'];
-const object = (stage, [x, y, r]) => {
+export const object = (stage, [x, y, r]) => {
   const sheet = (color, path, { dx = r * 0.012, dy = r * 0.022, blur = r * 0.02 } = {}) => {     // one piece of paper
     const s = stage.blank();
     s.draw((c) => { c.translate(x, y); c.scale(r, r); const p = new Path2D(path); c.fillStyle = color; c.fill(p); c.clip(p);
@@ -31,5 +31,4 @@ export const layers = {
     },
   },
   kit: { size: [256, 256], draw: (stage) => object(stage, [128, 128, 118]) },
-  /*LETTER*/
 };

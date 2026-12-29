@@ -18,11 +18,13 @@ node scripts/check.mjs gallery/tungku      # should end with "Nothing is broken"
 | --- | --- |
 | `SKILL.md` | The only file an agent surely reads. Keep it short. Every rule has its reason beside it |
 | `references/` | Read one at a time, when a step asks for it |
-| `scripts/choices.mjs` | Lights, fonts and layouts that `new.mjs` deals out. The business name is the seed, so the same name gets the same hand |
+| `scripts/choices.mjs` | Lights, fonts and layouts that `new.mjs` deals out. The business name is the seed, so the same name gets the same hand. Fonts are labelled by feeling, layouts by the shape of object they suit |
+| `scripts/compose.mjs` | The six layouts and their variants. Pure arithmetic: it gets an outline, letters and boxes, proposes placements and keeps the best |
+| `scripts/fit.mjs` | Measures the object (`silhouette.mjs`), the letters and the nav in the browser, asks `compose.mjs`, and writes the answer into the page. `new.mjs` uses it too |
 | `scripts/new.mjs` | Prints a hand, or builds a working page from the choices |
-| `assets/scenes/` | The five starting objects. `/*VIEWS*/`, `/*GROUND*/`, `/*SHADE*/` and `/*LETTER*/` are filled in by `new.mjs` |
+| `assets/scenes/` | The five starting objects. `/*VIEWS*/`, `/*GROUND*/` and `/*SHADE*/` are filled in by `new.mjs` |
 | `engine/` | Runs in the browser while drawing. Visitors never download it, except `page.css` |
-| `scripts/check.mjs` | What can be measured. `picture.mjs` holds the numbers about light and colour |
+| `scripts/check.mjs` | What can be measured. `picture.mjs` holds the numbers about light, colour, size and empty space |
 | `gallery/` | 24 finished pages. The drawings are committed, the screenshots are not |
 | `evals/` | Eight test requests and the results |
 
@@ -33,7 +35,7 @@ node scripts/check.mjs gallery/tungku      # should end with "Nothing is broken"
 | `engine/`, or code in `references/drawing-*.md` | `npm run recipes`, then look at `references/recipes-*.webp` |
 | `engine/` | Copy a gallery page that uses it, render the copy, and compare it with the original |
 | `scripts/check.mjs` or `page.css` | `check.mjs` on all 24 gallery pages. None may show an `x` |
-| `choices.mjs`, `new.mjs` or a starting object | Build each layout with a narrow font and a wide one, a short headline and a long one. Then `node scripts/sheet.mjs <folder>` puts them in one picture |
+| `choices.mjs`, `compose.mjs`, `fit.mjs`, `new.mjs` or a starting object | Build each layout with a narrow font and a wide one, a short headline and a long one. Then `node scripts/sheet.mjs <folder>` puts them in one picture |
 
 Always open the pictures. Every serious mistake in this project passed the checks.
 

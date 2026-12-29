@@ -4,7 +4,9 @@ import { readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { serve, browser, options, open, SCREENS, files, kb, localLinks, die, ROOT } from './lib.mjs';
 import { WORN } from './choices.mjs';
-import { pictureNumbers } from './picture.mjs';
+import { BLOCK, placesIn } from './fit.mjs';
+import { pictureNumbers, roomNumbers } from './picture.mjs';
+import { drift, signature, silhouette } from './silhouette.mjs';
 
 const o = options(process.argv.slice(2)), dir = o._[0] || die('usage: check.mjs <page-dir>');
 const fails = [], warns = [], seen = new Set();
@@ -129,7 +131,7 @@ try {
   }
   for (const f of await files(path.join(dir, 'art'))) { const size = await kb(f), limit = /-tall/.test(f) ? 250 : 300; if (size > limit) fail('size', `${path.basename(f)} is ${size} KB, the limit is ${limit}`); }
   if (!(await files(path.join(dir, 'fonts'))).some((f) => /LICENSE/i.test(f))) fail('fonts', 'no license file next to the fonts');
-  // The picture in numbers, against the 24 gallery pages. These are questions, not faults: a night sky may be dark.
+  // The picture in numbers, against the gallery. These are questions, not faults: a night sky may be dark.
   const n = await pictureNumbers(b, site.url), inGallery = path.resolve(dir).startsWith(path.join(ROOT, 'gallery') + path.sep);
   if (!inGallery) {
     if (n.colour < 0.14) warn('picture', `dull: colour ${n.colour}, and 22 of the 24 gallery pages have more. A stronger ground or a purer object colour fixes this`);
@@ -137,14 +139,25 @@ try {
     if (n.range !== undefined && n.range < 0.36) warn('picture', `the object is flat: its darkest and lightest parts are only ${n.range} apart. Raise the sun, lower the ground light, or give the material more shine`);
     const { page } = await open(b, `${site.url}/page/index.html`, SCREENS.wide);
     const look = await page.evaluate(() => { const hsl = (s) => { const [r, g, b] = s.match(/[\d.]+/g).map((v) => v / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m; return { h: !d ? 0 : M === r ? (((g - b) / d + 6) % 6) * 60 : M === g ? ((b - r) / d + 2) * 60 : ((r - g) / d + 4) * 60, s: d, l: (M + m) / 2 }; }, a = document.querySelector('.cp-action'), h = document.querySelector('.cp-headline'); return { ink: hsl(getComputedStyle(h).color), button: a && hsl(getComputedStyle(a).backgroundColor), family: getComputedStyle(h).fontFamily.split(',')[0].replace(/["']/g, '').trim() }; });
-    if (n.light < 0.4 && look.ink.l > 0.8 && look.button && look.button.s > 0.3 && look.button.h > 20 && look.button.h < 58) warn('house look', 'dark ground, cream words and an amber button: that is what most agents make for any business. Change at least two of the three');
-    if (WORN.includes(look.family)) warn('house look', `${look.family} is in the gallery or on every second generated page. Take a font from the hand: node scripts/new.mjs "Business name"`);
+    // Size and empty space, against 27 finished pages. Only Bolong has a picture this small, and there it is a letter of a huge word.
+    const m = await roomNumbers(b, site.url), isLetter = await page.locator('.cp-headline img').count();
+    for (const [screen, r, small, short, hole] of [['wide', m.wide, 0.15, 0.62, 0.18], ['phone', m.phone, 0.14, 0.47, 0.18]]) {
+      if (!isLetter && r.size < small && r.reach < short) fail(screen, `the object is small: it covers ${Math.round(r.size * 100)}% of the screen and reaches across ${Math.round(r.reach * 100)}% of it. Run fit.mjs, or --all to find a layout that lets it grow`);
+      if (r.empty > hole) warn(screen, `a rectangle of ${Math.round(r.empty * 100)}% of the screen holds neither picture nor words, and nearly every gallery page leaves less. Is it calm on purpose, or left over? Move or enlarge the object`);
+    }
+    if (n.light < 0.4 && n.colour < 0.4 && look.ink.l > 0.8 && look.button && look.button.s > 0.3 && look.button.h > 20 && look.button.h < 58) warn('house look', 'dark ground, cream words and an amber button: that is what most agents make for any business. Change at least two of the three');
+    if (WORN.includes(look.family)) warn('house look', `${look.family} is in the gallery or on every second generated page. Take a font from the hand: node scripts/new.mjs "Business name" --shape … --feel …`);
     await page.close();
     // Work that was skipped shows in the picture, so it is a fault.
     const html = await readFile(path.join(dir, 'index.html'), 'utf8'), scene = await readFile(path.join(dir, 'scene.js'), 'utf8').catch(() => ''), plan = await readFile(path.join(dir, 'PLAN.md'), 'utf8').catch(() => '');
     if (/STARTER OBJECT/.test(scene)) fail('object', 'scene.js still says STARTER OBJECT. Draw the object this business needs, then describe it in that comment');
     if (/alt="(Say )?what the picture shows"/i.test(html)) fail('copy', 'the alt text is still the placeholder'); if (/>One<\/a><a[^>]*>Two</.test(html)) fail('copy', 'the nav still says One, Two, Three');
-    const rows = plan.split('\n').filter((l) => /^\|(?!\s*(Object|:?-))/.test(l) && l.split('|')[1]?.trim()).length, rounds = (plan.split(/^## Rounds/m)[1] || '').split('\n').filter((l) => /^\s*(\d+[.)]|[-*]|#{3,})\s*\S/.test(l)).length;
+    { // Is this composition made for this object, or still for the placeholder?
+      const note = JSON.parse(await readFile(path.join(dir, 'layout.json'), 'utf8').catch(() => 'null'));
+      if (note?.start && placesIn(scene) === note.start.places && html.match(BLOCK)?.[2] === note.start.css) fail('layout', 'the words and the object are still where new.mjs put them for the placeholder. Run fit.mjs: it measures your object and composes the page around it');
+      else if (note) { const now = await silhouette(b, site.url, 'wide').catch((e) => { fail('object', e.message); }); if (now && drift(signature(now), note.outline) > 0.05) fail('layout', 'the outline of the object has changed since the page was composed around it. Run fit.mjs again'); }
+    }
+    const rows = plan.split('\n').filter((l) => /^\|(?!\s*(Object|:?-))/.test(l) && l.split('|')[1]?.trim()).length, rounds = (plan.split(/^## Rounds/m)[1] || '').split(/^## /m)[0].split('\n').filter((l) => /^\s*(\d+[.)]|[-*]|#{3,})\s*\S/.test(l)).length;
     if (!plan) fail('plan', 'there is no PLAN.md'); else {
       if (rows < 5) fail('plan', `PLAN.md has ${rows} candidates, step 2 asks for five`); if (/Three things it could be mistaken for, and why/.test(plan)) fail('plan', 'the lookalikes are not filled in: what else could this object be?');
       if (rounds < 3) fail('plan', `PLAN.md has ${rounds} rounds, and the first render is never the best one. Look, name the ugliest part, fix it, render again; at least three times`); }

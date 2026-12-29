@@ -22,13 +22,23 @@ The picture and the words share a coordinate system, so they stay together on ev
 
 **Keep the object's important parts and all the words inside the safe area.** Always paint the background, the ground and anything that leaves the screen right out into the bleed. `stage.fill()` covers it. For your own shapes, use `stage.origin` (width of the bleed on each side) and `stage.bleed` (full size).
 
+## Composed around your object
+
+`fit.mjs` draws your object alone, measures its outline row by row, and tries some thousands of placements for the wide screen and, separately, for the phone. It keeps the one with the largest object and headline and the least leftover space, in which no letter is covered and nothing meets the nav.
+
+- It needs `export const object = (stage, [x, y, r]) => …` in `scene.js`: the object alone, without ground or shadow, inside the circle.
+- It writes `object: [x, y, r]` in `views`, the headline, and the CSS between the two `layout` comments. Put your own CSS outside them. What you move by hand stays until you run it again.
+- `onLetters: true` appears in `views` when the object stands on the headline. There is no floor there, so draw no shadow on the ground.
+- It prints how much of each screen the object covers. `check.mjs` refuses a page whose object is smaller than in any gallery page, one that still has the placeholder's layout, and one whose outline changed after it was composed.
+- "Cannot hold this object" means what it says. A long word in a wide font does not fit beside a round object. Use a shorter headline, a narrower font or another layout, not smaller letters.
+
 ## scene.js
 
 ```js
 export const layers = {
   art: {                                   // drawn twice: art-wide.webp and art-tall.webp
-    views: { wide: { at: [942, 454], unit: 223 }, tall: { at: [206, 404], unit: 128 } },
-    draw(stage, place, view) { … },
+    views: { wide: { object: [942, 454, 223] }, tall: { object: [206, 404, 128] } },
+    draw(stage, { object: o }, view) { … object(stage, o); },
   },
   kit: { size: [256, 256], draw: (stage) => … },   // the object alone, transparent, one file
 };

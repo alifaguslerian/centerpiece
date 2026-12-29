@@ -1,6 +1,6 @@
 # Light, colour, type and words
 
-`scripts/new.mjs "Business name"` deals you lights, fonts and layouts that suit no gallery page. Read this to choose well among them, or to know when you have a reason to leave them.
+`scripts/new.mjs "Business name" --shape … --feel …` deals you lights, fonts and layouts that suit no gallery page. Read this to choose well among them, or to know when you have a reason to leave them.
 
 ## Light first, colour second
 
@@ -28,22 +28,31 @@ Do not put a translucent panel, a blur or a text shadow behind the words. That i
 
 One headline font with a character, one quiet font for everything small. That is all.
 
-Ask what the object would look like as a letter: plump, dripping, stitched, chiselled, thin as a horizon.
+First ask how the business should feel, then what the object would look like as a letter: plump, stitched, chiselled, thin as a horizon. **A fat, funny font says that nothing serious happens here.** That is right for sweets and wrong for anyone who keeps something that matters to you.
+
+| `--feel` | For | Fonts that carry it |
+| --- | --- | --- |
+| `calm` | People hand over something they care about, or come to rest | `big-shoulders-display`, `prata`, `oranienbaum`, `rufina`, `poiret-one`, `julius-sans-one`, `cormorant`, `aboreto`, `antic-didone`, `marcellus`, `tenor-sans`, `philosopher`, `belleza`, `fjord-one`, `kaisei-tokumin`, `gowun-batang`, `michroma`, `krona-one` |
+| `precise` | Exact work, instruments, technique | `six-caps`, `big-shoulders-display`, `prata`, `oranienbaum`, `poiret-one`, `julius-sans-one`, `antic-didone`, `megrim`, `syncopate`, `tenor-sans`, `grenze-gotisch`, `michroma`, `krona-one`, `stardos-stencil`, `saira-stencil-one`, `tourney` |
+| `warm` | Made by a person, close by | `lilita-one`, `gluten`, `rufina`, `vidaloka`, `almendra`, `marcellus`, `philosopher`, `federo`, `fjord-one`, `kaisei-tokumin`, `corben`, `oldenburg`, `bevan`, `grenze-gotisch`, `metamorphous`, `yuji-boku`, `potta-one`, `stardos-stencil` |
+| `playful` | Cheap, sweet, for fun | `titan-one`, `lilita-one`, `modak`, `gluten`, `chicle`, `rammetto-one`, `londrina-solid`, `emilys-candy`, `oldenburg`, `rye`, `reggae-one`, `potta-one`, `carter-one`, `pixelify-sans`, `fascinate`, `spicy-rice`, `rampart-one` |
+| `loud` | An event, a sale, a dare | `titan-one`, `rammetto-one`, `six-caps`, `londrina-solid`, `bowlby-one`, `rubik-mono-one`, `bungee`, `gravitas-one`, `limelight`, `ultra`, `bevan`, `rye`, `sancreek`, `pirata-one`, `reggae-one`, `carter-one`, `saira-stencil-one`, `monoton`, `climate-crisis`, `dela-gothic-one`, `spicy-rice` |
+
 
 | The object is | Look for | Try on Fontsource |
 | --- | --- | --- |
-| Round, soft, edible | Fat and rounded | `titan-one`, `chango`, `lilita-one`, `modak`, `gluten`, `chicle` |
+| Round, soft, edible | Fat and rounded | `titan-one`, `lilita-one`, `modak`, `gluten`, `chicle` |
 | Tall, heavy, industrial | Condensed and heavy | `oswald`, `six-caps`, `big-shoulders-display`, `bowlby-one` |
-| Precious, formal | High-contrast serif | `chonburi`, `gravitas-one`, `cinzel`, `limelight` |
+| Precious, formal | High-contrast serif | `prata`, `oranienbaum`, `vidaloka`, `gravitas-one`, `limelight` |
 | Thin, quiet, far away | Hairline | `poiret-one`, `julius-sans-one`, `megrim`, `cormorant` |
 | Old, carved, printed | Slab, wood type or blackletter | `ultra`, `bevan`, `rye`, `sancreek`, `pirata-one`, `grenze-gotisch` |
-| Painted by hand | Brush | `caveat-brush`, `londrina-solid`, `yuji-boku`, `reggae-one` |
+| Painted by hand | Brush | `yuji-boku`, `reggae-one`, `potta-one`, `carter-one` |
 | Electric, mechanical | Inline, stencil or pixel | `monoton`, `tourney`, `saira-stencil-one`, `silkscreen`, `pixelify-sans` |
 | Strange | Distorted | `climate-crisis`, `kablammo`, `dela-gothic-one` |
 
 Quiet partners: `figtree`, `instrument-sans`, `onest`, `schibsted-grotesk`, `be-vietnam-pro`, `hanken-grotesk`.
 
-Used by the gallery as headline fonts, so choose something else: Yeseva One, Fredoka, DynaPuff, Italiana, Fraunces, Sofia Sans, Shippori Mincho, Anton, Righteous, Shrikhand, Sansita Swashed, Berkshire Swash, Elsie Swash Caps, Unbounded, Bagel Fat One, Syne, Caprasimo, Newsreader, Rokkitt, Gloock, Bodoni Moda, Rozha One, Tilt Neon, League Gothic. Worn out, because agents choose them for every business: Young Serif, Abril Fatface, Playfair Display, DM Serif Display, Instrument Serif, Space Grotesk, Inter, Poppins.
+Used by the gallery as headline fonts, so choose something else: Yeseva One, Fredoka, DynaPuff, Italiana, Fraunces, Sofia Sans, Shippori Mincho, Anton, Righteous, Shrikhand, Sansita Swashed, Berkshire Swash, Elsie Swash Caps, Unbounded, Bagel Fat One, Syne, Caprasimo, Newsreader, Rokkitt, Gloock, Bodoni Moda, Rozha One, Tilt Neon, League Gothic, Chango, Chonburi, Caveat Brush. Worn out, because agents choose them for every business: Young Serif, Abril Fatface, Playfair Display, DM Serif Display, Instrument Serif, Space Grotesk, Inter, Poppins.
 
 Before you settle:
 

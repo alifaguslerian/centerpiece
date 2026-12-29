@@ -56,28 +56,28 @@ Read `references/choosing-the-object.md`. Write five candidates from five direct
 ### 3. Take your hand
 
 ```sh
-node "$CP/scripts/new.mjs" "Business name"
+node "$CP/scripts/new.mjs" "Business name" --shape tall --feel calm
 ```
 
-It deals four lights, six headline fonts and three layouts for this business. Choose what fits the object:
+`--shape` is your object from the side you show: `tall`, `round` or `wide`. `--feel` is what a stranger should feel: `calm` (they hand over something they care about), `precise`, `warm`, `playful` or `loud`. It deals four lights, six headline fonts and three layouts. Choose what fits the object:
 
-- **Layout first.** Each one already fuses the words with the object, on the wide screen and on the phone. `references/text-object-relations.md` has more relations, for when you can draw them well.
+- **Layout first.** Each is a relation and a variant, such as `stands/left`. More relations are in `references/text-object-relations.md`.
 - **Light:** one that sets the object off. A yellow object on yellow disappears.
 - **Font:** look at your real headline in all six with the `specimen.mjs` command it prints. Open the picture; do not choose by name.
 
-You may leave the hand. Then `--because` asks for the reason, and "it looks elegant" is not one.
+You may leave the hand with `--because`. "It looks elegant" is no reason.
 
 ### 4. Write the words, build the page
 
 Read the part about words in `references/color-type-copy.md`. Then build:
 
 ```sh
-node "$CP/scripts/new.mjs" <page> --name "…" --scene soft --layout stands --light fresh-mint --from "upper right" \
-  --font chango --headline "…" --line "…" --action "…" --lang en
+node "$CP/scripts/new.mjs" <page> --name "…" --shape tall --feel warm --scene soft --layout stands/left \
+  --light fresh-mint --from "upper right" --font corben --headline "…" --line "…" --action "…" --lang en
 node "$CP/scripts/render.mjs" <page> --draft
 ```
 
-`--headline` takes `|` between two parts, or `_` for the letter the object replaces. The command fetches the fonts, sizes and places the words, and writes `PLAN.md`, `index.html` and `scene.js`.
+`--headline` takes `|` between two parts, or `_` for the letter the object replaces. The command fetches the fonts and writes `PLAN.md`, `index.html` and `scene.js`.
 
 `--scene` is the technique. Choose it by what your object is made of:
 
@@ -91,15 +91,15 @@ node "$CP/scripts/render.mjs" <page> --draft
 | Clear liquid | `soft`, then `stage.liquid` | | `references/drawing-solid.md` | lebah-rimba |
 | The letters themselves | any | | `references/drawing-lettering.md` | tenun, warung-malam |
 
-Open `shots/wide.png` and `shots/phone.png`. The page already works; only the object is wrong. Fill in the rest of `PLAN.md`: the candidates, the lookalikes, and, if the page goes on, the customer's questions. `gallery/hallam/PLAN.md` shows a finished one.
+Open `shots/wide.png` and `shots/phone.png`. The page already works; only the object is wrong, and the layout belongs to it. Fill in the rest of `PLAN.md`: the candidates, the lookalikes, and, if the page goes on, the customer's questions. `gallery/hallam/PLAN.md` shows a finished one.
 
 Tell the user in two or three lines what the object, layout and headline are. Carry on without waiting, unless they asked to approve the plan first.
 
 ### 5. Turn the placeholder into your object
 
-**Do not start from an empty file, and do not rewrite `scene.js` in one go.** The starter has working light, shadow, surface and colour. Keep those and exchange one thing at a time. Render after every line of this list, and open the picture:
+**Do not start from an empty file, and do not rewrite `scene.js` in one go.** Keep the starter's light, shadow and surface, and exchange one thing at a time. Render after every line of this list, and open the picture:
 
-1. **Outline.** Replace `shape` (or the paths) with three to six simple parts. Fill the circle the layout gives you: the object reaches from -1 to 1. Stop when the outline alone says what it is, in `shots/glance.png`.
+1. **Outline.** Replace `shape` (or the paths) with three to six simple parts. Fill the circle the layout gives you: the object reaches from -1 to 1. Stop when the outline alone says what it is, in `shots/glance.png`. **Then compose the page around it:** `node "$CP/scripts/fit.mjs" <page>` measures your object, makes it as large as the screen allows and sets the words against its real edge. Run it again whenever the outline changes.
 2. **Edges and joins.** Nothing real has a perfectly sharp edge. Round them and blend the joins with `smin`.
 3. **The part only this object has:** a rim, a seam, a hinge, a stalk, a thread. Without one it looks like a toy brick.
 4. **Surface.** Put pores, grain, engraving or stitches in `relief`, not in the colour. Then take a `--crop`, because this is where cheap work shows.
@@ -117,7 +117,7 @@ If a shader does not compile, the message shows the line. Open the `scene.js` of
 
 ### 6. Fit the words to it
 
-Move the object or the words until they need each other: the outline should pass close to the letters without touching them. A tall, narrow object leaves gaps in its circle: make it larger until it nearly leaves the screen, and bring the words in. Do the phone at the same time. It is a second composition, not a crop. Then replace the nav, the links and the alt text, and build the scenes below the first screen with the same colours, parts and light. `gallery/hallam` is the complete example.
+`node "$CP/scripts/fit.mjs" <page> --all` tries every layout with your object and your words. Look at two of them (`--layout giant/left`) before you settle, then move things by hand if your eye wants it. The phone is a second composition, not a crop. Then replace the nav, the links and the alt text, and build the scenes below the first screen with the same colours, parts and light. `gallery/hallam` is the complete example.
 
 ### 7. Look, then measure
 

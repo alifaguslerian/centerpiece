@@ -23,7 +23,7 @@ vec4 paint(vec2 at){
   wood=mix(wood,mix(hex(0xe0a35c),skin,smoothstep(.945,.955,r+.8*rough)),bark);
   wood*=1.10+.24*dot(normalize(vec2(-.6,-.8)),p);                                                   // the light comes from the upper left
   o.rgb=mix(o.rgb,wood,inside);o.a=max(o.a,inside);return o;}`;
-const object = (stage, [x, y, r], shadow = 1) => stage.shader(cut, { center: [x, y], radius: r, shadow, shade: '/*SHADE*/' });
+export const object = (stage, [x, y, r], shadow = 1) => stage.shader(cut, { center: [x, y], radius: r, shadow, shade: '/*SHADE*/' });
 
 export const layers = {
   art: {
@@ -35,5 +35,4 @@ export const layers = {
     },
   },
   kit: { size: [256, 256], draw: (stage) => object(stage, [128, 128, 122], 0) },
-  /*LETTER*/
 };
