@@ -1,8 +1,8 @@
 # Centerpiece
 
-**One page. One object. Drawn in code.**
+**One page. One centerpiece. Drawn in code.**
 
-A skill that teaches AI coding agents to build a landing page around one big thing, with the words built into it. No cards, no boxes, no divider lines. The object is drawn by code: no photos, no stock images, no image generator.
+A skill that teaches AI coding agents to build a landing page around one big thing, with the words built into it. No cards, no boxes, no divider lines. Something may have just happened to it, such as a splash or a falling petal, and everything loose on the page comes from that one cause. All of it is drawn by code: no photos, no stock images, no image generator.
 
 ![Twenty-four home pages, each built around one large object](docs/gallery.webp)
 
@@ -30,7 +30,7 @@ Ask for a page in your own words.
 
 > Home page for a shop that sells second-hand cameras. In French, please.
 
-The agent writes down five candidate objects and picks one. It decides how the words and the object need each other, then draws, looks at the result, fixes the worst part and measures the rest. A home page goes on below the first screen, with scenes that answer a customer's next questions. You get plain HTML, CSS and images. Visitors never run the drawing code.
+The agent writes down five candidate objects, picks one, and decides what has just happened to it, or why it should stay still. It decides how the words and the object need each other, then draws, looks at the result, fixes the worst part and measures the rest. A home page goes on below the first screen, with scenes that answer a customer's next questions. You get plain HTML, CSS and images. Visitors never run the drawing code.
 
 Its choices are in a file called `PLAN.md`, so you can disagree before the drawing starts. Say so if you want to approve the plan first.
 
