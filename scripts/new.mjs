@@ -9,7 +9,7 @@ import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { FEELS, FONTS, FROM, hand, LAYOUTS, LIGHTS, SHAPES, WORN } from './choices.mjs';
 import { VARIANTS, variantsOf } from './compose.mjs';
-import { measure, plan, rank, write, wrong } from './fit.mjs';
+import { letterOf, measure, plan, rank, write, wrong } from './fit.mjs';
 import { browser, die, options, ROOT } from './lib.mjs';
 
 const SCENES = { metal: 'turned or cast things, metal, glass and wood', soft: 'things that grew, were baked or were kneaded; stone, wax, clay', surface: 'flat or cut-open things seen straight on', strands: 'things made of threads, hair, petals, grass or lights', graphic: 'crisp flat shapes, paper, print, toys' };
@@ -38,6 +38,7 @@ const dealt = { light: h.lights, font: h.fonts.map((f) => f.id), layout: h.layou
 if (strays.length && (!o.because || o.because === true)) die(`Not in the hand for "${name}": ${strays.join(', ')}. The hand exists because agents left alone all choose the same things. If yours is truly better, say why with --because "…"`);
 const feels = Object.values(FONTS).find((g) => g[font])?.[font]; if (feels && !feels.split(' ').includes(o.feel)) die(`${font} feels ${feels.replace(' ', ' and ')}, not ${o.feel}. Take one from the hand`);
 const bad = wrong(layout, headline); if (bad) die(bad);
+if (layout === 'letter' && o.shape === 'round' && !/[oO0]/.test(letterOf(headline))) die(`People will read "O" where the "${letterOf(headline)}" should be: a round object can only be an O or a 0. Take a word that has one, or another layout from the hand: ${h.layouts.filter((k) => !k.startsWith('letter')).join(', ')}`);
 if (await access(path.join(first, 'scene.js')).then(() => true, () => false)) die(`${first} already has a page. Choose another folder`);
 
 const body = o.body || h.body[0], esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), parts = headline.split('|').map((s) => s.trim()).filter(Boolean);
@@ -54,7 +55,7 @@ ${faces.join('\n')}
 </style></head><body><main class="cp">
 <picture><source media="(max-aspect-ratio:1/1)" srcset="art/art-tall.webp"><img class="cp-art" src="art/art-wide.webp" alt="Say what the picture shows"></picture>
 <header class="cp-top"><a class="cp-brand" href="#">${esc(name)}</a><nav class="cp-nav" id="nav"><a href="#" aria-current="page">One</a><a href="#">Two</a><a href="#">Three</a></nav><button class="cp-menu" aria-expanded="false" aria-controls="nav">Menu</button></header>
-<div class="cp-stage"><h1 class="cp-headline">${esc(parts.join(' '))}</h1><div class="words"><p class="cp-line">${esc(line)} <br><a class="cp-action cp-button" href="#">${esc(action)}</a></p></div></div>
+<div class="cp-stage"><h1 class="cp-headline">${esc(parts.join(' ').replace(/[[\]]/g, ''))}</h1><div class="words"><p class="cp-line">${esc(line)} <br><a class="cp-action cp-button" href="#">${esc(action)}</a></p></div></div>
 </main>
 <!-- A home page or landing page goes on here. See references/below-the-first-screen.md
 <section class="cp-scene" style="--cp-ground:${C.stops[2]}"><h2>One thought</h2><p>The answer to the customer's next question.</p></section>
@@ -70,6 +71,6 @@ const note = { name, layout, variant, headline, font, from, shape: o.shape, feel
 try { const m = await measure(b, first, note); for (const v of [variant, ...variantsOf(layout).filter((k) => k !== variant)]) { const p = plan(m, layout, v, headline, name); if (!p) continue; note.variant = v; await write(first, note, m, p, { starter: true }); done = p; break; } if (!done) others = rank(m, headline).slice(0, 4).map((r) => `${r.layout}/${r.variant}`); } finally { await b.close(); }
 if (!done) { for (const f of ['index.html', 'scene.js', 'art', 'fonts']) await rm(path.join(first, f), { recursive: true, force: true }); die(`"${layout}" cannot hold this headline in ${font} beside such an object. Shorten the headline, take a narrower font${others.length ? `, or choose a layout that can: ${others.join(', ')}` : ''}`); }
 const text = (await readFile(path.join(ROOT, 'assets/PLAN.md'), 'utf8')).replace('**Light.** Where it comes from and what time it feels like. Gradient. Display font and body font.', `**Light.** ${C.say}, from ${from === 'behind the object' ? from : `the ${from}`.replace('the straight', 'straight').replace('the low', 'low')}. ${C.stops.join(' ')}. Headline font ${font}, body font ${body}.${strays.length ? ` Not from the hand (${strays.join(', ')}): ${o.because}` : ''}`)
-  .replace('**Relation.** How the text and the object need each other. Wide: … Phone: …', `**Relation.** ${layout}/${note.variant}: ${L.say.toLowerCase()}; ${VARIANTS[layout][note.variant]}. Wide: … Phone: …`).replace('**Words.** Headline / sentence / action.', `**Words.** ${parts.join(' ')} / ${line} / ${action}`);
+  .replace('**Relation.** How the text and the object need each other. Wide: … Phone: …', `**Relation.** ${layout}/${note.variant}: ${L.say.toLowerCase()}; ${VARIANTS[layout][note.variant]}. Wide: … Phone: …`).replace('**Words.** Headline / sentence / action.', `**Words.** ${parts.join(' ').replace(/[[\]]/g, '')} / ${line} / ${action}`);
 await writeFile(path.join(first, 'PLAN.md'), text);
 console.log(`${first} is a working page with a placeholder object${note.variant !== variant ? ` (${layout}/${note.variant}, because ${variant} cannot hold these words)` : ''}. Look at it now:\n  node scripts/render.mjs ${first} --draft\nThen replace the object in scene.js, one part at a time. As soon as its outline is right:\n  node scripts/fit.mjs ${first}\nIt measures your object and composes the page around it. Until then the layout belongs to the placeholder.`);

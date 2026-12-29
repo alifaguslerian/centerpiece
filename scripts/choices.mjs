@@ -57,7 +57,7 @@ export const SHAPES = { tall: 'clearly higher than wide', round: 'about as wide 
 /** How the words and the object belong together. The positions come from compose.mjs, which measures the object first. Each has variants. */
 export const LAYOUTS = {
   splits: { say: 'The object stands between two parts of the headline', shapes: ['tall', 'round'], parts: 2 },
-  letter: { say: 'The object is a letter of the headline: put _ where it goes, as in "B_LD". For a word of up to seven letters', shapes: ['round', 'tall'], parts: 1 },
+  letter: { say: 'The object is a letter of the headline: put that letter in brackets, as in "B[O]LD". The object must have the shape of the letter, and a round one can only be O or 0. For a word of up to seven letters', shapes: ['round'], parts: 1 },
   giant: { say: 'The object is so big that it leaves the screen, and the words sit against its edge', shapes: ['round', 'wide', 'tall'], parts: 2 },
   stands: { say: 'The object stands on the letters of the headline. It needs something to stand on: a foot, a base, a flat side', shapes: ['tall', 'wide', 'round'], parts: 1 },
   face: { say: 'The object fills the screen and carries the headline on its calm middle', shapes: ['round', 'wide'], parts: 2 },

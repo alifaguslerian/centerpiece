@@ -5,9 +5,9 @@ import path from 'node:path';
 import { serve, browser, options, open, SCREENS, files, kb, localLinks, die, ROOT } from './lib.mjs';
 import { WORN } from './choices.mjs';
 import { follows } from './compose.mjs';
-import { BLOCK, placesIn } from './fit.mjs';
+import { BLOCK, letterOf, placesIn } from './fit.mjs';
 import { pictureNumbers, roomNumbers } from './picture.mjs';
-import { alone, drift, signature, silhouette } from './silhouette.mjs';
+import { alone, drift, misread, signature, silhouette } from './silhouette.mjs';
 
 const o = options(process.argv.slice(2)), dir = o._[0] || die('usage: check.mjs <page-dir>');
 const fails = [], warns = [], seen = new Set();
@@ -168,6 +168,7 @@ try {
     { // Is this composition made for this object, or still for the placeholder?
       if (note?.start && placesIn(scene) === note.start.places && html.match(BLOCK)?.[2] === note.start.css) fail('layout', 'the words and the object are still where new.mjs put them for the placeholder. Run fit.mjs: it measures your object and composes the page around it');
       else if (note) { const now = await silhouette(b, site.url, 'wide').catch((e) => { fail('object', e.message); }); if (now && drift(signature(now), note.outline) > 0.05) fail('layout', 'the outline of the object has changed since the page was composed around it. Run fit.mjs again'); }
+      if (note?.layout === 'letter') { const bad = await misread(b, site.url, note.font, letterOf(note.headline)).catch(() => null); if (bad) fail('letter', `${bad}. Take a word with a letter that fits, or another layout`); }
     }
     const rows = plan.split('\n').filter((l) => /^\|(?!\s*(Object|:?-))/.test(l) && l.split('|')[1]?.trim()).length, rounds = (plan.split(/^## Rounds/m)[1] || '').split(/^## /m)[0].split('\n').filter((l) => /^\s*(\d+[.)]|[-*]|#{3,})\s*\S/.test(l)).length;
     if (!plan) fail('plan', 'there is no PLAN.md'); else {
