@@ -175,6 +175,11 @@ try {
     const rows = plan.split('\n').filter((l) => /^\|(?!\s*(Object|:?-))/.test(l) && l.split('|')[1]?.trim()).length, rounds = (plan.split(/^## Rounds/m)[1] || '').split(/^## /m)[0].split('\n').filter((l) => /^\s*(\d+[.)]|[-*]|#{3,})\s*\S/.test(l)).length;
     if (!plan) fail('plan', 'there is no PLAN.md'); else {
       if (rows < 5) fail('plan', `PLAN.md has ${rows} candidates, step 2 asks for five`); if (/Three things it could be mistaken for, and why/.test(plan)) fail('plan', 'the lookalikes are not filled in: what else could this object be?');
+      if (!inGallery) { // What has just happened, or why nothing has.
+        const moment = plan.match(/\*\*Moment\.?\*\*\.?([\s\S]*?)(?=\n\s*\n|\n\*\*|\n#|$)/)?.[1].trim() || '', still = /^still\b/i.test(moment), acts = /engine\/effects\.js/.test(scene), most = Math.max(0, ...Object.values(loose || {}).map((l) => l.length));
+        if (moment.split(/\s+/).length < 5 || /^What has just happened, in one sentence/.test(moment)) fail('plan', 'the Moment is not filled in: what has just happened to the object, in one sentence? Or write "Still, because …"');
+        else if (still && acts) fail('plan', 'the Moment says that the page is still, but scene.js draws effects. Change one of them');
+        if (most > 8) warn('moment', `${most} loose pieces. Three to seven are a moment, more are confetti`); }
       if (rounds < 3) fail('plan', `PLAN.md has ${rounds} rounds, and the first render is never the best one. Look, name the ugliest part, fix it, render again; at least three times`); }
   }
 } finally { await b.close(); site.close(); }
