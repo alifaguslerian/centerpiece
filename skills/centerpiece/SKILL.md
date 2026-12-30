@@ -56,10 +56,10 @@ Read `references/choosing-the-object.md`. Write five candidates from five direct
 ### 3. Take your hand
 
 ```sh
-node "$CP/scripts/new.mjs" "Business name" --shape tall --feel calm --colour "#b5542e" --of ceramic
+node "$CP/scripts/new.mjs" "Business name" --shape tall --feel calm --colour "#b5542e" --of ceramic --lang en
 ```
 
-`--shape` is your object from the side you show: `tall`, `round` or `wide`. `--feel` is what a stranger should feel: `calm` (they hand over something they care about), `precise`, `warm`, `playful` or `loud`. `--colour` is the main colour of the object in life, and `--of` what it is made of. From these it mixes four lights for this business alone, and deals six headline fonts, a layout and a moment.
+`--shape` is your object from the side you show: `tall`, `round` or `wide`. `--feel` is what a stranger should feel: `calm` (they hand over something they care about), `precise`, `warm`, `playful` or `loud`. `--colour` is the main colour of the object in life, and `--of` what it is made of. `--lang` is the language of the page, so that the fonts have all its letters. From these it mixes four lights for this business alone, and deals six headline fonts, a layout and a moment.
 
 - **Layout: take the first one,** even if it is not the one you would choose. Every agent chooses the same two, and then all pages look alike. The second is for an object that cannot do the first: only things that hang can hang.
 - **Light:** the one that sets the object off best. Take another than the blue one, if there is one.

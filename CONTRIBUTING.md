@@ -21,6 +21,7 @@ The first rows are inside `skills/centerpiece/`.
 | `SKILL.md` | The only file an agent surely reads. Keep it short. Every rule has its reason beside it |
 | `references/` | Read one at a time, when a step asks for it |
 | `scripts/choices.mjs` | Fonts and layouts that `new.mjs` deals out. One layout is meant to be used, the second is a spare: with three to choose from, every agent took the same one. The business name is the seed, so the same name gets the same hand. Fonts are labelled by feeling, layouts by the shape of object they suit |
+| `scripts/languages.mjs` | Which letters a text needs, which fonts have them, and words in writing without spaces. If a font joins the hand, add it to `COVERS`: [api.fontsource.org](https://api.fontsource.org/v1/fonts/prata) lists its subsets. `fit.mjs` composes pages from right to left in a mirror |
 | `scripts/light.mjs` | Mixes gradient, ink and button from the object's colour and the business name. There is no list of palettes, because agents copied the same pale blue from it. Blue comes to one business in five |
 | `scripts/moments.mjs` | What may happen to an object, by its material, and the line of code that draws it |
 | `scripts/compose.mjs` | The eight layouts and their variants. Pure arithmetic: it gets an outline, letters and boxes, proposes placements and keeps the best |

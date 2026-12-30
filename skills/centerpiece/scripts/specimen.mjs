@@ -8,7 +8,7 @@ import path from 'node:path';
 import { browser, die, open, options, ROOT, serve } from './lib.mjs';
 const o = options(process.argv.slice(2)), [text, ...ids] = o._; if (!text || !ids.length) die('usage: specimen.mjs "headline" <font-id> [more font-ids] [--out file.png]');
 const dir = await mkdtemp(path.join(os.tmpdir(), 'specimen-')), faces = [], esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-for (const id of ids) try { faces.push([id, String(execFileSync(process.execPath, [path.join(ROOT, 'scripts/font.mjs'), dir, id], { stdio: ['ignore', 'pipe', 'pipe'] })).trim()]); } catch (e) { console.error(`x ${id}: ${String(e.stderr).trim()}`); }
+for (const id of ids) try { faces.push([id, String(execFileSync(process.execPath, [path.join(ROOT, 'scripts/font.mjs'), dir, id, `--text=${text}`], { stdio: ['ignore', 'pipe', 'pipe'] })).trim()]); } catch (e) { console.error(`x ${id}: ${String(e.stderr).trim()}`); }
 await writeFile(path.join(dir, 'index.html'), `<!doctype html><meta charset="utf-8"><style>${faces.map((f) => f[1]).join('\n')}body{margin:32px;background:#fff;color:#111;font:16px sans-serif}p{margin:24px 0 0}div{white-space:nowrap;line-height:1.15;width:max-content}</style>${faces.map(([id]) => `<p>${id}</p><div data-id="${id}" style="font-family:'${id}';font-size:120px">${esc(text)}</div>`).join('')}`);
 const site = await serve(dir), b = await browser();
 try {

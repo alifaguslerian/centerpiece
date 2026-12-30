@@ -8,7 +8,7 @@ import { follows } from './compose.mjs';
 import { BLOCK, letterOf, placesIn } from './fit.mjs';
 import { pictureNumbers, roomNumbers } from './picture.mjs';
 import { alone, drift, misread, signature, silhouette } from './silhouette.mjs';
-import { follow, pictures } from './site.mjs';
+import { covers, follow, lettersIn, pictures } from './site.mjs';
 
 const o = options(process.argv.slice(2)), dir = o._[0] || die('usage: check.mjs <page-dir>');
 const fails = [], warns = [], seen = new Set();
@@ -18,7 +18,7 @@ const fail = add(fails), warn = add(warns);
 // Runs in the page.
 const measure = () => {
   const q = (s) => [...document.querySelectorAll(s)], vis = (e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0 && r.width > 0 && r.height > 0; };
-  const words = (s) => s.trim().split(/\s+/).filter(Boolean).length, name = (e) => (e.getAttribute('aria-label') || e.innerText || '').replace(/\s+/g, ' ').trim();
+  const words = (s) => s.trim().split(/\s+/).filter(Boolean).flatMap((w) => (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u.test(w) ? [...new Intl.Segmenter(document.documentElement.lang || undefined, { granularity: 'word' }).segment(w)].filter((x) => x.isWordLike) : [w])).length, name = (e) => (e.getAttribute('aria-label') || e.innerText || '').replace(/\s+/g, ' ').trim();
   const kind = (e) => e?.getAttribute('class').split(' ').find((c) => /^cp-/.test(c)) || 'other';
   const out = { texts: [], problems: [], copy: {} };
   const pen = document.createElement('canvas').getContext('2d');
@@ -78,13 +78,30 @@ const covered = async ({ mask, front, texts }) => {
 const runsInto = async ({ mask, object, texts }) => { const read = async (src) => { const i = new Image(); i.src = src; await i.decode(); const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }).getContext('2d', { willReadFrequently: true }); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height); }, a = await read(mask), o = await read(object);
   return texts.filter((t) => { let hit = 0; for (const r of t.rects) for (let y = Math.max(0, Math.floor(r.y)); y < Math.min(a.height, o.height, r.y + r.h); y++) for (let x = Math.max(0, Math.floor(r.x)); x < Math.min(a.width, o.width, r.x + r.w); x++) if (a.data[(y * a.width + x) * 4] < 110 && o.data[(y * o.width + x) * 4 + 3] > 190) hit++; return hit > (a.width > 800 ? 20 : 2); }).map((t) => t.text); };
 
+/** Is every letter drawn in the font that the page asks for? A browser borrows missing ones elsewhere, and says nothing. */
+async function fonts(page) {
+  const LATIN = 'U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122', { faces, texts } = await page.evaluate(() => { const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), at = new Map(); let n;
+    while ((n = walk.nextNode())) { const e = n.parentElement; if (!n.data.trim() || e.closest('script,style,noscript,template') || getComputedStyle(e).display === 'none') continue; at.set(e, (at.get(e) || '') + n.data); }
+    return { faces: [...document.fonts].map((f) => ({ family: f.family.replace(/["']/g, ''), range: f.unicodeRange, status: f.status })), texts: [...at].map(([e, text], i) => { e.dataset.asked = i; const c = getComputedStyle(e); return { text: c.textTransform === 'uppercase' ? text.toLocaleUpperCase(document.documentElement.lang || undefined) : text, stack: c.fontFamily.split(',').map((f) => f.replace(/["']/g, '').trim()) }; }) }; });
+  const cdp = await page.context().newCDPSession(page); await cdp.send('DOM.enable'); await cdp.send('CSS.enable'); const { root } = await cdp.send('DOM.getDocument', { depth: 0 }), lost = new Map();
+  for (const [i, { text, stack: [family, ...others] }] of texts.entries()) {
+    const own = faces.filter((f) => f.family === family), has = (c) => own.some((f) => covers(/^U\+0-10FFFF$/i.test(f.range) ? LATIN : f.range, c)), letters = lettersIn(text), missing = letters.filter((c) => !has(c));
+    if (!own.length || (letters.some(has) && !own.some((f) => f.status === 'loaded'))) { fail('fonts', `"${family}" did not load, so a fallback is showing`); continue; }
+    if (!missing.length) continue;
+    const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: `[data-asked="${i}"]` }), used = (await cdp.send('CSS.getPlatformFontsForNode', { nodeId })).fonts.filter((f) => !f.isCustomFont && !others.some((o) => f.familyName.toLowerCase().startsWith(o.toLowerCase())));
+    if (used.length) lost.set(family, new Set([...(lost.get(family) || []), ...missing]));
+  }
+  for (const [family, set] of lost) { const l = [...set].join(''); fail('fonts', `${family} is shown without its own ${[...set].slice(0, 10).join(' ')}${set.size > 10 ? ' …' : ''}, so other fonts are mixed in. Run: node "${path.join(ROOT, 'scripts/font.mjs')}" ${dir} ${family} --add "${l.slice(0, 60)}"   If the font does not have them, take one that does: new.mjs "Business name" … --lang … lists some`); }
+  await cdp.detach();
+}
+
 if (!await stat(path.join(dir, 'index.html')).catch(() => null)) die(`${dir} has no index.html`);
 const REPO = path.join(ROOT, '../..'), inGallery = path.resolve(dir).startsWith(path.join(REPO, 'gallery') + path.sep) && !!await stat(path.join(REPO, 'evals')).catch(() => null), note = JSON.parse(await readFile(path.join(dir, 'layout.json'), 'utf8').catch(() => 'null')), loose = JSON.parse(await readFile(path.join(dir, 'pieces.json'), 'utf8').catch(() => 'null')), site = await serve(dir), b = await browser();
 try {
   for (const [name, size] of Object.entries(SCREENS)) {
     const { page, errors } = await open(b, `${site.url}/page/index.html`, size);
     for (const e of errors) fail(name, e);
-    const m = await page.evaluate(measure);
+    const m = await page.evaluate(measure), rtl = await page.evaluate(() => getComputedStyle(document.documentElement).direction === 'rtl');
     if (name === 'wide') {
       const k = m.copy;
       if (k.headlines !== 1) fail('copy', `needs exactly one .cp-headline, found ${k.headlines}`); if (!k.h1) fail('copy', 'the headline is not an <h1>');
@@ -97,8 +114,7 @@ try {
       for (const l of outside) warn('links', `${l} leads out of the page folder, so export.mjs will not copy it. Will it be there on the finished website?`);
       if (m.drawn) warn('drawn words', 'the headline is part of the picture, so nobody has measured it. Look at shots/wide.png and shots/phone.png: is every letter whole, clear and inside the screen, and does it say only what it should?');
       if (m.below) warn('below', 'there is content outside <main class="cp">, and this check does not measure it');
-      const loaded = new Set(m.fonts.filter((f) => f.status === 'loaded').map((f) => f.family));
-      for (const f of new Set(m.texts.map((t) => t.family))) if (!loaded.has(f)) fail('fonts', `"${f}" did not load, so a fallback is showing`);
+      await fonts(page);
     }
     for (const p of m.problems) fail(name, p);
     if (m.scroll > 1) fail(name, `the page scrolls sideways by ${m.scroll}px`);
@@ -123,11 +139,11 @@ try {
     if (loose) { const s = await page.evaluate(() => { const r = document.querySelector('.cp-stage').getBoundingClientRect(); return { x: r.left, y: r.top, u: r.width / (innerWidth > innerHeight ? 1600 : 390) }; });
       for (const [x, y, r] of loose[size[0] > size[1] ? 'wide' : 'tall'] || []) { const X = s.x + x * s.u, Y = s.y + y * s.u, R = r * s.u * 0.9; for (const t of m.texts) if (t.first && t.rects.some((k) => Math.hypot(Math.max(k.x - X, 0, X - k.x - k.w), Math.max(k.y - Y, 0, Y - k.y - k.h)) < R)) fail(name, `a loose piece lies on "${t.text}". The words have moved since the picture was drawn: run render.mjs again`); } }
     // Headline, sentence, button: in this order, and near each other. The gallery is older than this rule.
-    if (!inGallery && (name === 'wide' || name === 'phone')) { const of = (role) => m.texts.filter((t) => t.first && t.role === role).flatMap((t) => t.rects), head = of('cp-headline'), line = of('cp-line'), press = of('cp-action'), around = (l) => { const x = Math.min(...l.map((r) => r.x)), y = Math.min(...l.map((r) => r.y)); return { x, y, w: Math.max(...l.map((r) => r.x + r.w)) - x, h: Math.max(...l.map((r) => r.y + r.h)) - y }; };
-      if (head.length && line.length && press.length) { const block = around([...line, ...press]), curved = await page.locator('.cp-headline svg').count(), slack = curved ? Math.max(...head.map((r) => r.h)) : 0;
+    if (!inGallery && (name === 'wide' || name === 'phone')) { const of = (role) => m.texts.filter((t) => t.first && t.role === role).flatMap((t) => t.rects), head = of('cp-headline'), line = of('cp-line'), press = of('cp-action'), turn = (l) => (rtl ? l.map((r) => ({ ...r, x: -r.x - r.w })) : l), around = (l) => { const x = Math.min(...l.map((r) => r.x)), y = Math.min(...l.map((r) => r.y)); return { x, y, w: Math.max(...l.map((r) => r.x + r.w)) - x, h: Math.max(...l.map((r) => r.y + r.h)) - y }; };
+      if (head.length && line.length && press.length) { const block = around(turn([...line, ...press])), title = turn(head), curved = await page.locator('.cp-headline svg').count(), slack = curved ? Math.max(...head.map((r) => r.h)) : 0;
         if (around(press).y < around(line).y) fail(name, 'the button comes before the sentence. People read the headline, then the sentence, then the button');
-        if (!follows(head, block, 1e9, slack)) fail(name, 'the sentence and the button come before the headline, or beside its middle. Put them under its last line, or after its end');
-        else if (!follows(head, block, name === 'wide' ? 130 : 72, slack)) fail(name, 'the sentence is far from the headline, so the words fall apart into two groups. Move it up to the last line of the headline'); } }
+        if (!follows(title, block, 1e9, slack)) fail(name, 'the sentence and the button come before the headline, or beside its middle. Put them under its last line, or after its end');
+        else if (!follows(title, block, name === 'wide' ? 130 : 72, slack)) fail(name, 'the sentence is far from the headline, so the words fall apart into two groups. Move it up to the last line of the headline'); } }
     if (name === 'wide' && !await page.locator('.cp-scene').count()) warn('one screen', 'the page ends after the first screen. Right for a hero, a teaser or a login; for a home page or landing page, read references/below-the-first-screen.md');
     if (name === 'wide' && m.actionLooks === 'text') warn('action', 'the action is plain text. Will a stranger see within five seconds that it can be pressed?');
     m.texts.forEach((t, i) => { const need = t.size >= 24 || (t.size >= 18.66 && t.bold) ? 3 : 4.5; if (c.ratios[i] === null) return warn(name, `"${t.text}" could not be measured. Look at it yourself`); if (c.ratios[i] < need) fail(name, `"${t.text}" has contrast ${(Math.floor(c.ratios[i] * 100) / 100).toFixed(2)}:1 at its worst, it needs ${need}:1`); });

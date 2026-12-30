@@ -12,6 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { LAYOUTS } from './choices.mjs';
 import { compose, PAGE, variantsOf } from './compose.mjs';
 import { browser, die, open, options, SCREENS, serve } from './lib.mjs';
+import { between, DENSE_SOURCE, join, words } from './languages.mjs';
 import { misread, signature, silhouette } from './silhouette.mjs';
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), one = (n) => Math.round(n * 10) / 10, px = (n) => `calc(${one(n)}*var(--u))`;
@@ -22,8 +23,8 @@ const holed = (headline) => headline.replace(/\[.\]/u, '_'), plain = (headline) 
 export const letterOf = (headline) => headline.match(/\[(.)\]/u)?.[1];
 export function halves(layout, headline, variant) {
   const parts = holed(headline).split('|').map((s) => s.trim()).filter(Boolean); if (parts.length > 1) return parts;
-  if (layout === 'column') { const w = parts[0].split(/\s+/); while (w.length > 4 || w.some((q, i) => i && w.length > 2 && q.length + w[i - 1].length < 6)) { let k = 0; for (let i = 1; i < w.length - 1; i++) if (w[i].length + w[i + 1].length < w[k].length + w[k + 1].length) k = i; w.splice(k, 2, `${w[k]} ${w[k + 1]}`); } return w; }   // one word on each line, very short ones together
-  const t = parts[0], cuts = [...t].map((_, i) => i).filter((i) => (t.includes(' ') ? t[i] === ' ' : i > 0)); if (!cuts.length || (!t.includes(' ') && layout !== 'letter')) return [t];
+  if (layout === 'column') { const w = words(parts[0]); while (w.length > 4 || w.some((q, i) => i && w.length > 2 && q.length + w[i - 1].length < 6)) { let k = 0; for (let i = 1; i < w.length - 1; i++) if (w[i].length + w[i + 1].length < w[k].length + w[k + 1].length) k = i; w.splice(k, 2, join([w[k], w[k + 1]])); } return w; }   // one word on each line, very short ones together
+  const t = parts[0], list = t.includes(' ') ? [] : words(t), marks = list.map((_, i) => list.slice(0, i).join('').length).slice(1), cuts = marks.length ? marks : [...t].map((_, i) => i).filter((i) => (t.includes(' ') ? t[i] === ' ' : i > 0)); if (!cuts.length || (!t.includes(' ') && !marks.length && layout !== 'letter')) return [t];
   if (variant === 'storeys') return [t.slice(0, cuts[0]).trim(), t.slice(cuts[0]).trim()];   // a short first line, so there is room beside it
   const cut = cuts.sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0]; return [t.slice(0, cut).trim(), t.slice(cut).trim()];
 }
@@ -34,12 +35,12 @@ export const wrong = (layout, headline) => { const parts = headline.split('|').f
   if (layout === 'letter' && (headline.match(/\[.\]/gu) || []).length !== 1) return 'In "letter" one letter of the headline is the object. Put that letter in brackets, such as "GL[O]BE"'; };
 
 // ------------------------------------------------------------------------------------------------ measuring, in the browser
-const letters = ([family, list, whole, bits]) => { const c = document.createElement('canvas'), k = c.getContext('2d', { willReadFrequently: true }), Z = 200, wide = (t) => { k.font = `400 1000px "${family}"`; return k.measureText(t).width / 1000; };
+const letters = async ([family, list, whole, bits, rtl, dense]) => { await document.fonts.load(`400 100px "${family}"`, whole || 'a'); const near = (a, b) => (new RegExp(`${dense}$`, 'u').test(a) && new RegExp(`^${dense}`, 'u').test(b) ? '' : ' '), c = document.createElement('canvas'), k = c.getContext('2d', { willReadFrequently: true }), Z = 200, wide = (t) => { k.font = `400 1000px "${family}"`; return k.measureText(t).width / 1000; };
   const rows = list.map((t) => { k.font = `400 ${Z}px "${family}"`; const m = k.measureText(t.replace('_', '')); c.width = Math.ceil(m.width) + 8; c.height = Z * 3; k.font = `400 ${Z}px "${family}"`; k.fillText(t.replace('_', ''), 0, Z * 2); const d = k.getImageData(0, 0, c.width, c.height).data, tops = [];
     for (let q = 0; q < (m.width / Z) * 100; q++) { let y = 0; const x0 = Math.floor(q * Z / 100), x1 = Math.max(x0 + 1, Math.floor((q + 1) * Z / 100)); find: for (; y < c.height; y++) for (let x = x0; x < x1; x++) if (d[(y * c.width + x) * 4 + 3] > 120) break find; tops.push(y >= c.height ? 0 : (Z * 2 - y) / Z); }
     return { count: [...t].length, w: wide(t.replace('_', '')), before: t.includes('_') ? wide(t.slice(0, t.indexOf('_'))) : null, up: m.actualBoundingBoxAscent / Z, down: Math.max(0, m.actualBoundingBoxDescent / Z), asc: m.fontBoundingBoxAscent / Z, desc: m.fontBoundingBoxDescent / Z, tops }; });
   // Where each piece of the headline starts in its row, in parts of the font size.
-  let row = 0, done = ''; const at = bits.map((t) => { const q = { row, dx: done ? wide(`${done} ${t}`) - wide(t) : 0 }; done = done ? `${done} ${t}` : t; if (done === list[row]) { row++; done = ''; } return q; });
+  let row = 0, done = ''; const at = bits.map((t) => { const all = done ? done + near(done, t) + t : t, q = { row, dx: done ? wide(all) - wide(t) : 0 }; if (rtl) q.dx = wide(list[row]) - q.dx - wide(t); done = all; if (done === list[row]) { row++; done = ''; } return q; });
   return { at, rows, space: list.length > 1 ? Math.max(0, wide(whole.replace('_', '')) - sumOf(rows)) : 0 }; function sumOf(r) { return r.reduce((s, m) => s + m.w, 0); } };
 const surroundings = (widths) => { const s = document.querySelector('.cp-stage').getBoundingClientRect(), u = s.width / (innerWidth > innerHeight ? 1600 : 390), box = (e) => { const r = e.getBoundingClientRect(); return { x: (r.left - s.left) / u, y: (r.top - s.top) / u, w: r.width / u, h: r.height / u }; };
   const top = document.querySelector('.cp-top'), seen = () => ['.cp-brand', '.cp-nav', '.cp-menu'].map((q) => top.querySelector(q)).filter((e) => e && e.getBoundingClientRect().width).map(box), plain = seen(), w = document.querySelector('.words'), copy = w.cloneNode(true); top.style.flexDirection = 'row-reverse'; const flipped = seen(); top.removeAttribute('style');
@@ -49,9 +50,10 @@ const union = (sets) => sets[0].map((_, i) => { const l = sets.map((s) => s[i]).
 export async function measure(b, dir, L) {
   const site = await serve(dir), out = {}, parts = holed(L.headline).split('|').map((s) => s.trim()).filter(Boolean), split = { wide: halves(L.layout, L.headline, L.variant), tall: halves(L.layout, L.headline) }, SETS = { wide: ['wide', 'laptop', 'tablet-wide'], tall: ['phone', 'phone-short', 'tablet'] }, WIDE = { wide: [300, 360, 430, 520, 760], tall: [342, 270, 210] };
   try { for (const view of ['wide', 'tall']) { out[view] = { S: await silhouette(b, site.url, view) }; const got = [];
-    for (const n of SETS[view]) { const { page } = await open(b, `${site.url}/page/index.html`, SCREENS[n]); got.push(await page.evaluate(surroundings, WIDE[view])); if (n === SETS[view][0]) out[view].type = await page.evaluate(letters, [L.font, split[view], parts.join(' '), pieces(L.layout, L.headline, L.variant)]); await page.close(); }
+    for (const n of SETS[view]) { const { page } = await open(b, `${site.url}/page/index.html`, SCREENS[n]); got.push(await page.evaluate(surroundings, WIDE[view])); if (n === SETS[view][0]) out[view].type = await page.evaluate(letters, [L.font, split[view], join(parts), pieces(L.layout, L.headline, L.variant), !!L.rtl, DENSE_SOURCE]); await page.close(); }
     out[view].line = WIDE[view].map((width, i) => ({ width, w: Math.min(width, Math.max(...got.map((g) => g.line[i].w))), h: Math.max(...got.map((g) => g.line[i].h)) })); out[view].header = { plain: union(got.map((g) => g.plain)), flipped: union(got.map((g) => g.flipped)) }; }
     if (L.layout === 'letter') out.misread = await misread(b, site.url, L.font, letterOf(L.headline));
+    out.rtl = !!L.rtl;
   } finally { site.close(); }
   return out;
 }
@@ -61,17 +63,23 @@ const typed = (layout, variant, text, { rows, space }, S) => { if (layout !== 'l
   const i = text.findIndex((t) => t.includes('_')), up = Math.max(...rows.map((m) => m.up)), grow = variant === 'low' ? (S.shape === 'tall' ? 2.1 : 1.8) : variant === 'grown' ? 1.6 : S.shape === 'tall' ? 1.12 : 1.04, w = (S.w / S.h) * up * grow + up * 0.10;
   return { rows: rows.map((m, k) => (k === i ? { ...m, w: m.w + w } : m)), space, hole: { row: i, before: rows[i].before, w, grow, up, sink: variant === 'low' ? 0 : ((grow - 1) * up) / 2 } }; };
 const seed = (t) => { let h = 2166136261; for (const c of t.toLowerCase()) h = Math.imul(h ^ c.codePointAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ (h >>> 13)) >>> 0; };
+/** Arabic and Hebrew start on the right. So the page is composed in a mirror, with the outline and the letters turned around, and the answer is turned back. */
+function mirrored(q) {
+  const { W } = PAGE[q.view], { S, M } = q, flip = (b) => ({ ...b, x: W - b.x - b.w });
+  const there = compose({ ...q, S: { ...S, x0: -S.x1, x1: -S.x0, left: S.right.map((v) => -v), right: S.left.map((v) => -v), foot: [-S.foot[1], -S.foot[0]] }, M: { ...M, rows: M.rows.map((r) => ({ ...r, tops: [...r.tops].reverse() })) }, header: { plain: q.header.plain.map(flip), flipped: q.header.flipped.map(flip) } });
+  return there.map((c) => ({ ...c, o: { ...c.o, x: W - c.o.x }, rows: c.rows.map(flip), words: { ...c.words, x: W - c.words.x - c.words.width, align: c.words.align === 'left' ? 'right' : c.words.align } }));
+}
 /** One screen. `as` borrows the placement of another variant of the same layout. */
-export function half(m, layout, variant, headline, view, as = variant, name = null, take = 0) { const { S, type, line, header } = m[view], M = typed(layout, variant, view === 'wide' ? halves(layout, headline, variant) : halves(layout, headline), type, S), all = compose({ layout, variant: as, view, S, M, line, header }), n = take ? take - 1 : name ? seed(`${name} ${layout} ${view}`) : 0, c = all[n % Math.max(1, all.length)]; return c && { ...c, M, nth: (n % all.length) + 1, of: all.length }; }
+export function half(m, layout, variant, headline, view, as = variant, name = null, take = 0) { const { S, type, line, header } = m[view], M = typed(layout, variant, view === 'wide' ? halves(layout, headline, variant) : halves(layout, headline), type, S), all = m.rtl ? mirrored({ layout, variant: as, view, S, M, line, header }) : compose({ layout, variant: as, view, S, M, line, header }), n = take ? take - 1 : name ? seed(`${name} ${layout} ${view}`) : 0, c = all[n % Math.max(1, all.length)]; return c && { ...c, M, nth: (n % all.length) + 1, of: all.length }; }
 /** The business name chooses among the arrangements, `take` overrules it. Without either it is the best one. */
 export function plan(m, layout, variant, headline, name, take) { const wide = half(m, layout, variant, headline, 'wide', variant, name, take); if (!wide) return null; for (const as of [variant, ...variantsOf(layout).filter((k) => k !== variant)]) { const tall = half(m, layout, variant, headline, 'tall', as, name, take); if (tall) return { wide, tall }; } return null; }
 
 // ------------------------------------------------------------------------------------------------------------- writing it down
 function markup(L, p) {
-  const text = halves(L.layout, L.headline, L.variant), said = L.layout === 'letter' ? plain(L.headline) : text.join(' ');
-  if (L.layout === 'curves') { const svg = (view, cls) => { const { W, H } = PAGE[view]; return `<svg class="${cls}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${p[view].arcs.sort((a, b) => a.i - b.i).map((a, i) => `<path id="${cls}${i}" d="M${a.path.map((q) => q.map(one).join(' ')).join('L')}" fill="none"/><text font-size="${one(a.size)}"><textPath href="#${cls}${i}" startOffset="50%" text-anchor="middle">${esc(a.i < 0 ? text.join(' ') : text[a.i])}</textPath></text>`).join('')}</svg>`; }; return `<h1 class="at cp-headline" aria-label="${esc(said)}">${svg('wide', 'wide')}${svg('tall', 'tall')}</h1>`; }
+  const text = halves(L.layout, L.headline, L.variant), said = L.layout === 'letter' ? plain(L.headline) : join(text);
+  if (L.layout === 'curves') { const svg = (view, cls) => { const { W, H } = PAGE[view]; return `<svg class="${cls}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${p[view].arcs.sort((a, b) => a.i - b.i).map((a, i) => `<path id="${cls}${i}" d="M${a.path.map((q) => q.map(one).join(' ')).join('L')}" fill="none"/><text font-size="${one(a.size)}"><textPath href="#${cls}${i}" startOffset="50%" text-anchor="middle">${esc(a.i < 0 ? join(text) : text[a.i])}</textPath></text>`).join('')}</svg>`; }; return `<h1 class="at cp-headline" aria-label="${esc(said)}">${svg('wide', 'wide')}${svg('tall', 'tall')}</h1>`; }
   const show = (t) => esc(t).replace('_', '<span class="hole"><img src="art/letter.webp" alt=""></span>');
-  return `<h1 class="cp-headline"${L.layout === 'letter' ? ` aria-label="${esc(said)}"` : ''}>${pieces(L.layout, L.headline, L.variant).map((t, i) => `<span class="r r${i + 1}">${show(t)}</span>`).join(L.layout === 'letter' && !L.headline.includes(' ') ? '' : ' ')}</h1>`;
+  const cut = pieces(L.layout, L.headline, L.variant); return `<h1 class="cp-headline"${L.layout === 'letter' ? ` aria-label="${esc(said)}"` : ''}>${cut.map((t, i) => `<span class="r r${i + 1}">${show(t)}</span>`).reduce((a, b, i, all) => a + (!i || (L.layout === 'letter' && !L.headline.includes(' ')) ? '' : between(cut[i - 1], cut[i])) + b, '')}</h1>`;
 }
 function styles(L, p, m) {
   const rel = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
@@ -100,8 +108,8 @@ export async function write(dir, L, m, p, { starter = false } = {}) {
 }
 export const describe = (p) => `${Math.round(p.wide.seen.share * 100)}% of the wide screen and ${Math.round(p.tall.seen.share * 100)}% of the phone; largest empty area ${Math.round(p.wide.empty * 100)}% and ${Math.round(p.tall.empty * 100)}%`;
 /** The same words for each layout: some want two parts, some one. */
-export const forms = (headline) => { const flat = plain(headline).replace(/\s*\|\s*/g, ' '), two = headline.includes('|') ? plain(headline) : halves('stands', flat).join('|'); return Object.fromEntries(Object.entries(LAYOUTS).map(([k, v]) => [k, k === 'letter' ? headline : v.parts > 1 ? two : flat])); };
-export const rank = (m, headline, has = forms(headline)) => Object.keys(LAYOUTS).filter((k) => !wrong(k, has[k] ?? headline) && (k !== 'letter' || !m.misread)).flatMap((layout) => variantsOf(layout).map((variant) => ({ layout, variant, p: plan(m, layout, variant, has[layout] ?? headline) }))).filter((r) => r.p).sort((a, b) => LAYOUTS[b.layout].shapes.includes(m.wide.S.shape) - LAYOUTS[a.layout].shapes.includes(m.wide.S.shape) || b.p.wide.score + b.p.tall.score - a.p.wide.score - a.p.tall.score);
+export const forms = (headline) => { const flat = join(plain(headline).split('|').map((s) => s.trim()).filter(Boolean)), two = headline.includes('|') ? plain(headline) : halves('stands', flat).join('|'); return Object.fromEntries(Object.entries(LAYOUTS).map(([k, v]) => [k, k === 'letter' ? headline : v.parts > 1 ? two : flat])); };
+export const rank = (m, headline, has = forms(headline)) => Object.keys(LAYOUTS).filter((k) => !(m.rtl && /letter|curves/.test(k)) && !wrong(k, has[k] ?? headline) && (k !== 'letter' || !m.misread)).flatMap((layout) => variantsOf(layout).map((variant) => ({ layout, variant, p: plan(m, layout, variant, has[layout] ?? headline) }))).filter((r) => r.p).sort((a, b) => LAYOUTS[b.layout].shapes.includes(m.wide.S.shape) - LAYOUTS[a.layout].shapes.includes(m.wide.S.shape) || b.p.wide.score + b.p.tall.score - a.p.wide.score - a.p.tall.score);
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const o = options(process.argv.slice(2)), dir = o._[0] || die('usage: fit.mjs <page> [--all] [--layout stands/left] [--headline "…"]');

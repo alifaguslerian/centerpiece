@@ -55,3 +55,13 @@ export async function pictures(dir) {
   for (const n of Object.keys(list)) if (await isFile(path.join(dir, 'art', `${n}.webp`))) names.push(n);
   return { list, now, old: now ? names.filter((n) => list[n].scene !== now) : [], drafts: names.filter((n) => list[n].draft) };
 }
+
+// ----------------------------------------------------------------------------------------------------------- letters and fonts
+/** Letters and digits. Nobody minds an arrow from another font. */
+export const lettersIn = (text) => [...new Set(text.match(/[\p{L}\p{N}]/gu) || [])];
+const RANGES = new Map();
+/** Does this unicode-range hold this sign? */
+export function covers(range, sign) {
+  if (!range) return false; if (!RANGES.has(range)) RANGES.set(range, range.split(',').map((r) => { const [a, b] = r.trim().replace(/^U\+/i, '').split('-'); return a.includes('?') ? [parseInt(a.replaceAll('?', '0'), 16), parseInt(a.replaceAll('?', 'F'), 16)] : [parseInt(a, 16), parseInt(b || a, 16)]; }));
+  const n = sign.codePointAt(0); return RANGES.get(range).some(([a, b]) => n >= a && n <= b);
+}

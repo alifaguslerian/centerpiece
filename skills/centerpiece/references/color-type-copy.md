@@ -43,23 +43,23 @@ First ask how the business should feel, then what the object would look like as 
 | The object is | Look for | Try on Fontsource |
 | --- | --- | --- |
 | Round, soft, edible | Fat and rounded | `titan-one`, `lilita-one`, `modak`, `gluten`, `chicle` |
-| Tall, heavy, industrial | Condensed and heavy | `oswald`, `six-caps`, `big-shoulders-display`, `bowlby-one` |
+| Tall, heavy, industrial | Condensed and heavy | `six-caps`, `big-shoulders-display`, `bowlby-one` |
 | Precious, formal | High-contrast serif | `prata`, `oranienbaum`, `vidaloka`, `gravitas-one`, `limelight` |
 | Thin, quiet, far away | Hairline | `poiret-one`, `julius-sans-one`, `megrim`, `cormorant` |
 | Old, carved, printed | Slab, wood type or blackletter | `ultra`, `bevan`, `rye`, `sancreek`, `pirata-one`, `grenze-gotisch` |
 | Painted by hand | Brush | `yuji-boku`, `reggae-one`, `potta-one`, `carter-one` |
-| Electric, mechanical | Inline, stencil or pixel | `monoton`, `tourney`, `saira-stencil-one`, `silkscreen`, `pixelify-sans` |
-| Strange | Distorted | `climate-crisis`, `kablammo`, `dela-gothic-one` |
+| Electric, mechanical | Inline, stencil or pixel | `monoton`, `tourney`, `saira-stencil-one`, `pixelify-sans` |
+| Strange | Distorted | `climate-crisis`, `rampart-one`, `dela-gothic-one` |
 
 Quiet partners: `figtree`, `instrument-sans`, `onest`, `schibsted-grotesk`, `be-vietnam-pro`, `hanken-grotesk`.
 
-Used by the gallery as headline fonts, so choose something else: Yeseva One, Fredoka, DynaPuff, Italiana, Fraunces, Sofia Sans, Shippori Mincho, Anton, Righteous, Shrikhand, Sansita Swashed, Berkshire Swash, Elsie Swash Caps, Unbounded, Bagel Fat One, Syne, Caprasimo, Newsreader, Rokkitt, Gloock, Bodoni Moda, Rozha One, Tilt Neon, League Gothic, Chango, Chonburi, Caveat Brush. Worn out, because agents choose them for every business: Young Serif, Abril Fatface, Playfair Display, DM Serif Display, Instrument Serif, Space Grotesk, Inter, Poppins.
+Used by the gallery as headline fonts, so choose something else: Yeseva One, Fredoka, DynaPuff, Italiana, Fraunces, Sofia Sans and its condensed cuts, Shippori Mincho, Anton, Righteous, Shrikhand, Sansita Swashed, Berkshire Swash, Elsie Swash Caps, Unbounded, Bagel Fat One, Syne, Caprasimo, Newsreader, Rokkitt, Gloock, Bodoni Moda, Rozha One, Tilt Neon, League Gothic, Chango, Chonburi, Caveat Brush. Worn out, because agents choose them for every business: Young Serif, Abril Fatface, Playfair Display, DM Serif Display, Instrument Serif, Space Grotesk, Inter, Poppins.
 
 Before you settle:
 
 - Compare your actual headline in three or four of them: `node "$CP/scripts/specimen.mjs" "Your headline" ultra bevan rye --out specimen.png`. It also prints how tall the capitals are and how wide the headline runs, which you need for placing it. Many display fonts have a weak hyphen, comma or question mark, or no accented letters.
 - `font.mjs` takes `--weight=900` for a font without a variable version, `--italic`, and `--axes=full` for all the axes of a variable font.
-- `font.mjs` fetches the Latin file. For another script, pick a font that covers it and add the file and its licence by hand.
+- **Other letters than English.** Give `new.mjs` the language with `--lang`. Then it deals only fonts that have its letters, from Turkish and Vietnamese to Chinese, Arabic and Hindi, and turns the page around for writing from the right. When `check.mjs` says that a font is shown without some letters, they came later: `font.mjs <page> <font> --add "ğş"` fetches them. In Chinese, Japanese and Korean only the headline has its own font, because a complete one weighs megabytes.
 - In CSS, the family name is the Fontsource id, such as `"titan-one"`.
 - Set the headline as large as the relation allows. When in doubt, go larger.
 

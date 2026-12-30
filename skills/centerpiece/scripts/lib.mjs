@@ -33,7 +33,7 @@ export const browser = async () => await launch() || die(`This skill is not set 
 
 export function options(argv) {
   const o = { _: [] };
-  for (let i = 0; i < argv.length; i++) { const a = argv[i]; if (!a.startsWith('--')) o._.push(a); else { const [k, v] = a.slice(2).split('='); o[k] = v ?? (argv[i + 1] && !argv[i + 1].startsWith('--') && ['only', 'view', 'out', 'weight', 'axes', 'crop', 'name', 'scene', 'layout', 'light', 'from', 'font', 'body', 'headline', 'line', 'action', 'lang', 'because', 'shape', 'feel', 'take', 'colour', 'color', 'of', 'moment'].includes(k) ? argv[++i] : true); } }
+  for (let i = 0; i < argv.length; i++) { const a = argv[i]; if (!a.startsWith('--')) o._.push(a); else { const [k, v] = a.slice(2).split('='); o[k] = v ?? (argv[i + 1] && !argv[i + 1].startsWith('--') && ['only', 'view', 'out', 'weight', 'axes', 'crop', 'name', 'scene', 'layout', 'light', 'from', 'font', 'body', 'headline', 'line', 'action', 'lang', 'because', 'shape', 'feel', 'take', 'colour', 'color', 'of', 'moment', 'text', 'add'].includes(k) ? argv[++i] : true); } }
   if (o.color && !o.colour) o.colour = o.color;
   return o;
 }
