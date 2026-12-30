@@ -2,6 +2,7 @@
 // Fetch an open-licence font from Fontsource into <page>/fonts, with its licence, and print the @font-face.
 //   node scripts/font.mjs <page> fredoka [--italic] [--weight=700] [--axes=full]
 //   node scripts/font.mjs <page> fredoka --text "Işık"      with the letters of this text. Without --text, those of the words in <page>/index.html
+//                                                         and with --strict nothing is fetched if one letter is missing
 //   node scripts/font.mjs <page> fredoka --add "ğş"         add letters to a font that the page already has, and write them into its HTML
 import { execFileSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
@@ -29,6 +30,7 @@ for (const scope of o.weight ? ['@fontsource'] : ['@fontsource-variable', '@font
 
   const latin = [...parts.values()].find((p) => p.file.startsWith(`${id}-latin-${axis}-`)), take = new Set(latin && !o.add ? [latin] : []), lost = [];
   for (const c of new Set(text)) { if (/\s/.test(c) || [...take].some((p) => covers(p.range, c))) continue; const p = [...parts.values()].filter((q) => covers(q.range, c)).sort((a, b) => (b === latin) - (a === latin) || /-extra-/.test(a.file) - /-extra-/.test(b.file))[0]; if (p) take.add(p); else if (lettersIn(c).length) lost.push(c); }
+  if (o.strict && lost.length) { console.log(`lost ${lost.join('')}`); process.exit(2); }
   if (!take.size) die(`${id} has none of these letters: ${text.trim().slice(0, 20)}. Choose a font that was made for this writing: node scripts/new.mjs "Business name" … --lang …`);
   await mkdir(path.join(dir, 'fonts'), { recursive: true }); for (const p of take) await copyFile(path.join(pack, 'files', p.file), path.join(dir, 'fonts', p.file));
   await copyFile(path.join(pack, 'LICENSE'), path.join(dir, 'fonts', `${id}-LICENSE.txt`)).catch(() => {});

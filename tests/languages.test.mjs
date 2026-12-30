@@ -21,6 +21,12 @@ for (const [lang, ...text] of [['tr', 'Köpük', 'Işık ağır ağır', "Şişl
   assert.equal((await run('render', page, '--draft')).code, 0); assert.doesNotMatch((await run('check', page)).said, /^x fonts/m);
 });
 
+test('a font that lacks one letter gives way to the next, unless somebody chose it', async (t) => {
+  const dir = await folder(t), ask = (page, ...more) => run('new', page, '--name', 'Yumak', '--shape', 'round', '--feel', 'playful', '--colour', '#d8452f', '--of', 'cloth', '--lang', 'tr', '--headline', 'Kışa hazır mısın?', '--line', 'Kırk koyunun yünü.', '--action', 'Renk seç', ...more);
+  let r = await ask(path.join(dir, 'a')); assert.equal(r.code, 0, r.said); assert.doesNotMatch(await read(dir, 'a/index.html'), /--cp-display:"rye"/);
+  r = await ask(path.join(dir, 'b'), '--font', 'rye', '--because', 'a test'); assert.equal(r.code, 1); assert.match(r.said, /rye has no ş/); assert.equal(await read(dir, 'b/index.html'), null);
+});
+
 test('borrowed letters are found, and can be added', async (t) => {
   const page = await finished(await folder(t)); await change(path.join(page, 'index.html'), 'Book a visit', 'Işık ağır');
   let r = await run('check', page); assert.equal(r.code, 1); assert.match(r.said, /x fonts\s+schibsted-grotesk is shown without its own ş ğ/);

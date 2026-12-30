@@ -41,8 +41,8 @@ if (!o.headline) {
 
 const need = (k, list) => { const v = o[k]; if (!v || v === true) die(`--${k} is missing${list ? `. Choose from: ${list.join(', ')}` : ''}`); if (list && !list.includes(v)) die(`--${k} "${v}" does not exist. Choose from: ${list.join(', ')}`); return v; };
 const SCENE = { metal: 'metal', wood: 'metal', paper: 'graphic', cloth: 'strands', glass: 'metal', ceramic: 'metal', stone: 'soft', plant: 'soft', food: 'soft', drink: 'metal', plastic: 'soft', ice: 'soft' }, sets = needs([o.name, o.headline, o.line, o.action].join(' '), o.lang), rtl = rightToLeft(sets), first_ = hand(String(o.name), { ...o, sets });
-o.scene ||= SCENE[o.of]; o.layout ||= first_.layouts[0].startsWith('letter') && !String(o.headline).includes('[') ? first_.layouts[1] : first_.layouts[0]; o.light ||= first_.lights[0].id; o.from ||= first_.from[0]; o.font ||= first_.fonts[0].id;
-const name = need('name'), scene = need('scene', Object.keys(SCENES)), light = need('light'), from = need('from', Object.keys(FROM)), font = need('font'), said = need('headline'), line = need('line'), action = need('action');
+o.scene ||= SCENE[o.of]; o.layout ||= first_.layouts[0].startsWith('letter') && !String(o.headline).includes('[') ? first_.layouts[1] : first_.layouts[0]; o.light ||= first_.lights[0].id; o.from ||= first_.from[0]; const chosen = o.font; o.font ||= first_.fonts[0].id;
+let font = need('font'); const name = need('name'), scene = need('scene', Object.keys(SCENES)), light = need('light'), from = need('from', Object.keys(FROM)), said = need('headline'), line = need('line'), action = need('action');
 const h = hand(name, { ...o, sets }), event = o.moment || h.moments[0], [layout, asked] = need('layout').split('/'); if (!LAYOUTS[layout]) die(`--layout "${layout}" does not exist. Choose from: ${Object.keys(LAYOUTS).join(', ')}`); if (asked && !variantsOf(layout).includes(asked)) die(`"${layout}" has no "${asked}". Choose from: ${variantsOf(layout).join(', ')}`);
 const variant = asked || h.layouts.find((k) => k.startsWith(`${layout}/`))?.split('/')[1] || variantsOf(layout)[0], C = h.lights.find((l) => l.id === light) || own(light, o.colour) || die(`--light "${light}" was not dealt. Choose from: ${h.lights.map((l) => l.id).join(', ')}. Your own is a hue in degrees and a kind, such as 150-clay, with --because. Kinds: ${KIND_NAMES.join(', ')}`), L = LAYOUTS[layout];
 const dealt = { light: h.lights.map((l) => l.id), font: h.fonts.map((f) => f.id), layout: h.layouts.map((k) => k.split('/')[0]), from: h.from }, strays = Object.entries(dealt).filter(([k, list]) => !list.includes({ light, font, layout, from }[k])).map(([k]) => k);
@@ -61,8 +61,11 @@ if (rtl && /^(letter|curves)$/.test(layout)) die(`"${layout}" does not work with
 const body = o.body || h.body[0], { system } = quiet(sets, [body]), esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), parts = headline.split('|').map((s) => s.trim()).filter(Boolean);
 // Build it somewhere else. It only moves to its folder when it is whole, so a page that fails leaves nothing behind and touches nothing.
 const work = await mkdtemp(path.join(os.tmpdir(), 'page-')); process.on('exit', () => rmSync(work, { recursive: true, force: true }));
-const face = (id, text) => execFileSync(process.execPath, [path.join(ROOT, 'scripts/font.mjs'), work, id, `--text=${text}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
-const faces = [face(font, `${name} ${parts.join(' ')}`), face(body, system.length ? 'Menu' : `${line} ${action}`)];
+const face = (id, text, ...more) => execFileSync(process.execPath, [path.join(ROOT, 'scripts/font.mjs'), work, id, `--text=${text}`, ...more], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
+// A font may know a language and still lack one of its letters. Then the next one of the hand takes its place.
+let title, lack; for (const id of chosen ? [font] : h.fonts.map((f) => f.id)) try { title = face(id, `${name} ${parts.join(' ')}`, '--strict'); font = id; break; } catch (e) { if (e.status !== 2) process.exit(1); lack = `${id} has no ${[...String(e.stdout).trim().slice(5)].join(' ')}`; }
+if (!title) die(`${lack}, so a browser would mix in another font. ${chosen ? `Take another one: ${h.fonts.map((f) => f.id).filter((id) => id !== font).join(', ')}` : 'No font of this hand has all the letters. Choose one at fontsource.org, and say so with --font … --because "…"'}`);
+const faces = [title, face(body, system.length ? 'Menu' : `${line} ${action}`)];
 await writeFile(path.join(work, 'index.html'), `<!doctype html><html lang="${esc(o.lang === true || !o.lang ? 'en' : o.lang)}"${rtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)}</title>
 <link rel="icon" href="art/kit.webp"><link rel="stylesheet" href="../engine/page.css"><style>
 ${faces.join('\n')}
