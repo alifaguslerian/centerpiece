@@ -2,23 +2,21 @@
 
 **One page. One centerpiece. Drawn in code.**
 
-A skill that teaches AI coding agents to build a landing page around one big thing, with the words built into it. No cards, no boxes, no divider lines. Something may have just happened to it, such as a splash or a falling petal, and everything loose on the page comes from that one cause. All of it is drawn by code: no photos, no stock images, no image generator.
+A skill that teaches AI coding agents to build a landing page around one big thing, with the words built into it. No cards, no boxes, no divider lines. Something may have just happened to it, such as a splash or a falling petal, and everything loose on the page comes from that one cause. All of it is drawn by code: no photos and no stock images. If your agent has an image generator and an object is too hard to draw, it asks you first.
 
 ![Twenty-seven home pages, each built around one large object](skills/centerpiece/gallery/all.webp)
 
 ## Install
 
 ```sh
-npx skills add alifaguslerian/centerpiece
+npx skills add alifaguslerian/centerpiece -g
 ```
 
-This works with Claude Code, Codex, Cursor and the other agents that the [skills CLI](https://github.com/vercel-labs/skills) supports. To install by hand for Claude Code:
+This works with Claude Code, Codex, Cursor and the other agents that the [skills CLI](https://github.com/vercel-labs/skills) supports. `-g` installs it once for all your projects. Without it, the skill lands inside the project you are in, about 90 files and 1.3 MB that show up in git. That is useful when a team wants to share it.
 
-```sh
-git clone https://github.com/alifaguslerian/centerpiece ~/.claude/skills/centerpiece
-```
+By hand, copy the folder `skills/centerpiece` to where your agent looks for skills, such as `~/.claude/skills/`.
 
-You need Node 20 or newer. The first time it runs, your agent installs Playwright and its Chromium.
+You need Node 20 or newer. The first time, your agent runs one setup command, which installs Playwright (20 MB) and uses your Chrome or Edge. Only if you have neither does it download a browser of about 100 MB. New pages fetch their fonts from the npm registry.
 
 ## Use
 
@@ -30,9 +28,13 @@ Ask for a page in your own words.
 
 > Home page for a shop that sells second-hand cameras. In French, please.
 
-The agent writes down five candidate objects, picks one, and decides what has just happened to it, or why it should stay still. It decides how the words and the object need each other, then draws, looks at the result, fixes the worst part and measures the rest. A home page goes on below the first screen, with scenes that answer a customer's next questions. You get plain HTML, CSS and images. Visitors never run the drawing code.
+The agent writes down five candidate objects, picks one, and decides what has just happened to it, or why it should stay still. It decides how the words and the object need each other, then draws, looks at the result, fixes the worst part and measures the rest. A home page goes on below the first screen, with scenes that answer a customer's next questions. You get plain HTML, CSS and images, usually 100 to 350 KB for a visitor. Visitors never run the drawing code.
 
 Its choices are in a file called `PLAN.md`, so you can disagree before the drawing starts. Say so if you want to approve the plan first.
+
+**Any language.** The fonts are chosen by the letters your words need, from Turkish and Vietnamese to Chinese, Hindi and Arabic, and pages that read from the right are composed from the right.
+
+**Your files are safe.** A page gets a new folder of its own. The export never replaces or deletes a file that it did not write.
 
 ## Phones get their own composition
 
@@ -48,11 +50,17 @@ It also will not draw real people, characters someone owns or other companies' l
 
 ## Does it work?
 
-We gave seven page requests to agents that had never seen this project, with and without the skill. Four other agents picked the page they would take, without knowing which was which. In each pair below, the page on the right was made with the skill.
+It depends on the AI you give it to. The skill brings the layout, the light, the fonts, the words and the checks. The object is drawn by your agent, and a stronger model draws a better one. Here are three pages that other AIs made with version 0.6.0, in one run each: two by Gemini, and on the right one by the free GitHub Copilot, whose mountain is plain while everything around it fits.
+
+![Three pages made by Gemini and GitHub Copilot with the skill](docs/other-agents.webp)
+
+**The blind test, with version 0.3.** We gave seven page requests to agents that had never seen this project, with and without the skill. Four other agents picked the page they would take, without knowing which was which. In each pair below, the page on the right was made with the skill.
 
 ![Seven pairs of pages made from the same request](docs/blind-test.webp)
 
-They found the skill's page more memorable 23 times out of 28, and would take it 19 times. They also called the ordinary page clearer every single time. The one person who has voted so far, the project's owner, split 4 to 3. So expect pages that people remember, not pages that always win. The [full results](evals/RESULTS.md) include the losses and what we changed because of them.
+They found the skill's page more memorable 23 times out of 28, and would take it 19 times. They also called the ordinary page clearer every single time. The one person who voted, the project's owner, split 4 to 3. So expect pages that people remember, not pages that always win. This test has not been repeated with later versions. The [full results](evals/RESULTS.md) include the losses and what we changed because of them.
+
+**What it costs.** One page takes a while, because the agent draws, looks and draws again. In our tests that was 155,000 to 270,000 tokens. An agent that cannot open images can still build a page, but then you are the one who has to look.
 
 ## Gallery
 
@@ -92,40 +100,47 @@ The businesses are invented, and most of the words are Indonesian. Each folder h
 
 | Folder | What it does |
 | --- | --- |
-| `SKILL.md` | What the agent reads first: seven rules and eight steps |
-| `references/` | How to choose, compose, colour and draw, read one at a time |
-| `engine/` | Solids, clear liquids, materials, light, strand drawing and ready-made effects |
-| `scripts/` | Render, check, fetch a font, export |
-| `assets/scenes/` | Five working objects that every new page starts from |
-| `gallery/` | The 27 examples |
+| `skills/centerpiece/` | The skill, and all that gets installed |
+| `skills/centerpiece/SKILL.md` | What the agent reads first: seven rules and eight steps |
+| `skills/centerpiece/references/` | How to choose, compose, colour and draw, read one at a time |
+| `skills/centerpiece/engine/` | Solids, clear liquids, materials, light, strand drawing and ready-made effects |
+| `skills/centerpiece/scripts/` | Set up, build, compose, draw, check, fetch fonts, export |
+| `gallery/` | The 27 examples, complete |
 | `evals/` | The test requests and the results |
-| `CONTRIBUTING.md` | How to change the skill itself |
+| `tests/`, `tools/` | For people who change the skill. Start with `CONTRIBUTING.md` |
 
 ## It does not start from nothing
 
-Left alone, agents make the same page for every business: dark ground, cream serif, amber button, object on the right. So `scripts/new.mjs` mixes the light of each business from the colour of its object, deals it a layout, fonts and something that has just happened, and builds a page that already works. The agent then turns the placeholder object into the right one, and `scripts/fit.mjs` measures it and sets the words against its real edge. Five of these are the starting objects, untouched. The candle is what one of them became.
+Left alone, agents make the same page for every business: dark ground, cream serif, amber button, object on the right. So `scripts/new.mjs` mixes the light of each business from the colour of its object, deals it a layout, fonts and something that has just happened, and builds a page that already works. The agent then turns the placeholder object into the right one, and `scripts/fit.mjs` measures it and sets the words against its real edge. These six are untouched: nobody has drawn anything yet, and three of them are not in English.
 
-![Five starting pages and one finished page](docs/starters.webp)
+![Six starting pages, in English, Indonesian, Turkish and Chinese](docs/starters.webp)
 
 ## Without an agent
 
-Everything also works by hand. `references/layout-and-phone.md` explains the coordinates.
+Everything also works by hand. First see it work, with a page from the gallery:
 
 ```sh
-npm install && npx playwright install chromium
-node scripts/new.mjs "Sea Soap" --shape round --feel calm --colour "#e8dcc4" --of plastic    # mixes light, deals fonts, a layout and a moment
-node scripts/new.mjs my-page --name "Sea Soap" --shape round --feel calm --colour "#e8dcc4" --of plastic --scene soft \
-  --headline "Swim, then soap" --line "Soap that lathers in salt water." --action "See soaps"
-node scripts/fit.mjs my-page                 # after you change the object: measures it, composes the page around it
-node scripts/render.mjs my-page --draft      # draws, then photographs seven screen sizes
-node scripts/check.mjs my-page               # contrast, overlaps, fonts, file size, copy length
-node scripts/export.mjs my-page --out site   # plain files, ready to host
+git clone https://github.com/alifaguslerian/centerpiece && cd centerpiece
+npm run setup
+node skills/centerpiece/scripts/export.mjs gallery/hallam --out hallam-site
 ```
 
-A pass from `check.mjs` means nothing is broken. Whether the page is any good is still for your eyes.
+`hallam-site` is a finished website that you can put on any host. Now one of your own:
 
-If you change the engine or a drawing recipe, run `node scripts/recipes.mjs`. It draws every recipe straight from the documentation.
+```sh
+node skills/centerpiece/scripts/new.mjs my-page --name "Sea Soap" --shape round --feel calm --colour "#e8dcc4" --of plastic --headline "Swim, then soap" --line "Soap that lathers in salt water." --action "See soaps"
+node skills/centerpiece/scripts/render.mjs my-page --draft
+```
+
+Open `my-page/shots/wide.png`. The page works, with a pear where your soap should be. What is left is yours:
+
+1. Draw the object in `my-page/scene.js`, then run `fit.mjs my-page`, which composes the page around it, and `render.mjs my-page`.
+2. In `my-page/index.html`, replace the menu, the links and the description of the picture.
+3. Fill in `my-page/PLAN.md`: five objects you considered, what has just happened to yours, and at least three rounds of looking and improving.
+4. `check.mjs my-page` lists what is missing. When it is content, `export.mjs my-page --out site` writes the website.
+
+`check.mjs` measures contrast, overlaps, fonts, links, file sizes and the length of the words, on seven screens. It does not know whether the page is any good, and it is no full accessibility test. That is for your eyes. `skills/centerpiece/references/layout-and-phone.md` explains the coordinates.
 
 ## Licence
 
-Code and art: [MIT](LICENSE). Fonts keep their own open licences, stored beside each font file.
+The skill and the gallery art: [MIT](LICENSE). **The pages you make are yours,** for any use, without credit, including the small stylesheet that comes with them. Fonts keep their own open licences, stored beside each font file, so leave those files where they are.

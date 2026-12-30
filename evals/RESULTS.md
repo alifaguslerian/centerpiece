@@ -1,6 +1,6 @@
 # Test results
 
-28 and 29 December 2026, with Claude Opus 5.6 as the agent. Every request in this folder was given word for word to a new agent that knew nothing about the project, once with the skill installed and once without. Both sides had the same tools and could look at their own screenshots. We used the first result each time.
+28 and 29 December 2026, with version 0.3 and Claude Opus 5.6 as the agent. Every request in this folder was given word for word to a new agent that knew nothing about the project, once with the skill installed and once without. Both sides had the same tools and could look at their own screenshots. We used the first result each time.
 
 ## Does it trigger?
 
@@ -74,7 +74,28 @@ The owner compared new pages with the 0.3.1 pages from the same AI and the same 
 
 The first loss led to layouts that follow the real outline of the object. The second led to the recipe for real metal. The owner had already seen the old backup page before its second round, so that vote was not fully blind. With 0.5.0 the owner liked the fonts, the words and how they were set, and called the objects half-hearted. The numbers agree. The keys covered 7% of the screen, where the gallery's median is 29%. Every page this AI had made since 0.4.0 had a blue ground, three of the last four had the same layout, and neither page used the ready-made effects. The skill had offered all of it, and offering was not enough.
 
-Version 0.6.0 therefore moves these choices into the tools: the light is mixed instead of listed, one layout is dealt instead of three, and a moment is drawn from the start. Pages we built from the defaults alone differ clearly from each other. That proves little, because we built them. **No other AI has used 0.6.0 yet.**
+Version 0.6.0 therefore moves these choices into the tools: the light is mixed instead of listed, one layout is dealt instead of three, and a moment is drawn from the start. Pages we built from the defaults alone differ clearly from each other. That proves little, because we built them.
+
+## Version 0.6.0, with two other AIs
+
+The owner gave two requests to Gemini and to the free GitHub Copilot, one run each, and looked at the results without a second page to choose from. So this is an opinion, not a vote.
+
+| Request | AI | What happened |
+| --- | --- | --- |
+| Short film festival | Gemini | Liked. A large metal reel on a peach ground |
+| Slow hiking club | Gemini | Liked. A pile of stones over 45% of the screen, on green |
+| Short film festival | Copilot Free | **The skill was not used to the end.** An ordinary page |
+| Slow hiking club | Copilot Free | Liked for its colour, font and layout. The mountain itself is plain |
+
+![Three pages made with the skill: a film reel and a pile of stones by Gemini, a mountain by Copilot](../docs/other-agents.webp)
+
+No page was blue, and no two shared a layout or a font. None used an effect: each plan says why its page is still.
+
+The failure was ours. Copilot had read the instructions and tried twice to build the page, but the setup was still downloading a browser, which took 14 minutes, although the computer had Chrome. In the end it wrote a page by hand. It also turned out that its second page was delivered as a half-size draft, with older light than the scene described, and that no check had noticed.
+
+Two outside audits of 0.6.0, by Gemini and ChatGPT, then found that `new.mjs` and `export.mjs` could overwrite or delete a user's files. Version 0.7.0 repairs all of this, and `tests/` holds each case. **No other AI has used 0.7.0 yet.**
+
+Some of the owner's other skills were installed during the Copilot runs and were read as well, so those pages are not the work of this skill alone.
 
 ## What it still does badly
 
@@ -91,4 +112,4 @@ Version 0.6.0 therefore moves these choices into the tools: the light is mixed i
 
 ## Run it yourself
 
-Each folder here has a `prompt.md`. Start a new session for each one, paste the text under the settings block, and do not mention the skill. With Claude Code you can also run `claude plugin eval .` from the skill folder. These are real runs and use your quota: one page took an agent about 155,000 to 270,000 tokens.
+Each folder here has a `prompt.md`. Start a new session for each one, paste the text under the settings block, and do not mention the skill. These are real runs and use your quota: one page took an agent about 155,000 to 270,000 tokens.
