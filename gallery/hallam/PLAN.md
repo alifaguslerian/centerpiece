@@ -12,7 +12,9 @@
 | A glass of water on the lid, rings on the surface | 1 | 0 | 1 | 2 | 1 | 2 | out |
 | One key slightly lower than the rest | 2 | 1 | 1 | 2 | 1 | 2 | 9 |
 
-**Object.** A steel tuning fork, seen straight on, taller than the screen.
+**Object.** A steel tuning fork, seen straight on, taller than the screen. It could be mistaken for a barbecue fork, a slingshot or a magnet: two square prongs, a round stem and bright steel rule those out.
+
+**Moment.** Still, because it stands for one steady note, and people hand over an instrument they love.
 
 **Relation.** Becomes a letter: the fork is the U in "Tune", and its stem runs off the bottom. Wide: T U N E in one line as tall as the screen allows. Phone: T and the fork on top, N and E on either side of the stem.
 
