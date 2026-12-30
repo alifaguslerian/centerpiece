@@ -35,3 +35,5 @@ test('Windows line ends break neither the skill nor a page', async (t) => {
   const go = (name, ...a) => execFileSync(process.execPath, [path.join(copy, 'scripts', `${name}.mjs`), ...a], { encoding: 'utf8' });
   go('new', page, ...SOAP, '--headline', 'Swim, then soap'); assert.match(await read(page, 'scene.js'), /import \{ moment \}/); go('render', page, '--draft'); await windows(page); go('fit', page); go('render', page, '--draft');
 });
+
+test('what setup installs stays out of the git of whoever installs the skill', async () => { assert.match(await read(SKILL, '.gitignore'), /^node_modules\/$/m); });

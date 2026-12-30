@@ -11,7 +11,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { LAYOUTS } from './choices.mjs';
 import { compose, PAGE, variantsOf } from './compose.mjs';
-import { browser, die, open, options, SCREENS, serve, text as plainText } from './lib.mjs';
+import { browser, command, die, open, options, SCREENS, serve, text as plainText } from './lib.mjs';
 import { between, DENSE_SOURCE, join, words } from './languages.mjs';
 import { misread, signature, silhouette } from './silhouette.mjs';
 
@@ -133,6 +133,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
       // The layout of the placeholder may not suit the real object. Then its other variants, then the spare from the hand, then whatever fits best.
       if (!p && !o.layout) { const best = rank(m, L.headline, has).map((r) => [r.layout, r.variant]), was = `${L.layout}/${L.variant}`; for (const [k, v] of [...variantsOf(L.layout).map((v) => [L.layout, v]), ...(L.spare ? [L.spare.split('/')] : []), ...best]) { const M = k === L.layout ? m : await measure(b, dir, { ...L, layout: k, variant: v, headline: has[k] }), q = plan(M, k, v, has[k] ?? L.headline, L.name); if (!q) continue; Object.assign(L, { layout: k, variant: v, headline: has[k] ?? L.headline }); Object.assign(m, M); p = q; console.log(`${was} cannot hold this object and these words, so this is ${k}/${v}.`); break; } }
       if (!p) die(`${L.layout}/${L.variant} cannot hold this object and these words. Run with --all to see what can, or shorten the headline`);
-      await write(dir, L, m, p); console.log(`${L.layout}/${L.variant}: the object covers ${describe(p)}.\nArrangement ${p.wide.nth} of ${p.wide.of} on the wide screen, ${p.tall.nth} of ${p.tall.of} on the phone. See another with --take 1, --take 2, …\nNow: node scripts/render.mjs ${dir} --draft`); }
+      await write(dir, L, m, p); console.log(`${L.layout}/${L.variant}: the object covers ${describe(p)}.\nArrangement ${p.wide.nth} of ${p.wide.of} on the wide screen, ${p.tall.nth} of ${p.tall.of} on the phone. See another with --take 1, --take 2, …\nNow: ${command('render', dir, '--draft')}`); }
   } finally { await b.close(); }
 }

@@ -2,7 +2,7 @@
 // Compare headline fonts by setting your real words in each. Nothing is saved in the page.
 //   node scripts/specimen.mjs "Back in one piece" bevan ultra caprasimo [--out specimen.png]
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { browser, die, open, options, ROOT, serve } from './lib.mjs';
@@ -15,5 +15,5 @@ try {
   const { page } = await open(b, `${site.url}/page/index.html`, [1600, 900]);
   const rows = await page.evaluate(() => [...document.querySelectorAll('div')].map((d) => { const c = document.createElement('canvas').getContext('2d'); c.font = `100px "${d.dataset.id}"`; const h = (t) => c.measureText(t).actualBoundingBoxAscent / 100, w = d.getBoundingClientRect().width / 120; if (w > 12.6) d.style.fontSize = 1520 / w + 'px'; return { id: d.dataset.id, capitals: h('H'), small: h('x'), width: w }; }));
   for (const r of rows) console.log(`${r.id.padEnd(24)} capitals ${Math.round(r.capitals * 100)}% of the font size, x-height ${Math.round(r.small * 100)}%, headline is ${r.width.toFixed(2)} x the font size wide`);
-  const out = path.resolve(o.out || 'specimen.png'); await page.screenshot({ path: out, fullPage: true }); console.log(out);
+  let out = path.resolve(typeof o.out === 'string' ? o.out : 'specimen.png'); if (!o.out) for (let i = 2; await access(out).then(() => true, () => false); i++) out = path.resolve(`specimen-${i}.png`); await page.screenshot({ path: out, fullPage: true }); console.log(out);
 } finally { await b.close(); site.close(); await rm(dir, { recursive: true, force: true }); }

@@ -29,7 +29,7 @@ export async function launch() {
   if (chromium) for (const t of [process.env.CHROME_PATH && { executablePath: process.env.CHROME_PATH }, {}, { channel: 'chrome' }, { channel: 'msedge' }, { channel: 'chromium' }].filter(Boolean)) try { return await chromium.launch({ args, ...t }); } catch { /* the next one */ }
   return null;
 }
-export const browser = async () => await launch() || die(`This skill is not set up yet, so nothing can be drawn. Run this and wait until it says "Ready". It works from any folder:\n  node "${path.join(ROOT, 'scripts', 'setup.mjs')}"\nIf it is still downloading in another terminal, wait for that one. Do not build the page in another way meanwhile`);
+export const browser = async () => await launch() || die(`This skill is not set up yet, so nothing can be drawn. Run this and wait until it says "Ready". It works from any folder:\n  ${command('setup')}\nIf it is still downloading in another terminal, wait for that one. Do not build the page in another way meanwhile`);
 
 export function options(argv) {
   const o = { _: [] };
@@ -41,6 +41,8 @@ export function options(argv) {
 export const text = async (f) => (await readFile(f, 'utf8')).replace(/\r\n/g, '\n');
 export async function files(dir) { const out = []; for (const e of await readdir(dir, { withFileTypes: true }).catch(() => [])) { const p = path.join(dir, e.name); if (e.isDirectory()) out.push(...await files(p)); else out.push(p); } return out; }
 export const kb = async (f) => Math.round((await stat(f)).size / 1024);
+/** A command that works wherever it is pasted: people and agents copy what a script prints. */
+export const command = (name, ...args) => `node "${path.join(ROOT, 'scripts', `${name}.mjs`)}"${args.map((a) => ` ${/^[\w./:\\#-]+$/.test(a) ? a : `"${a}"`}`).join('')}`;
 export const die = (m) => { console.error(m); process.exit(1); };
 
 export async function open(b, url, [width, height], scale = 1) {

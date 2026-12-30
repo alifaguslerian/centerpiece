@@ -12,7 +12,7 @@ import path from 'node:path';
 import { FEELS, FONTS, FROM, hand, LAYOUTS, SHAPES, WORN } from './choices.mjs';
 import { VARIANTS, variantsOf } from './compose.mjs';
 import { forms, letterOf, measure, plan, rank, write, wrong } from './fit.mjs';
-import { browser, die, options, ROOT, text as plainText } from './lib.mjs';
+import { browser, command, die, options, ROOT, text as plainText } from './lib.mjs';
 import { KIND_NAMES, own } from './light.mjs';
 import { able, extra, join, needs, quiet, rightToLeft } from './languages.mjs';
 import { MADE, momentCode, MOMENTS } from './moments.mjs';
@@ -31,11 +31,11 @@ if (!o.headline) {
   console.log(`Your hand for "${first}", ${o.feel}, with an object that is ${SHAPES[o.shape]}. It was mixed for this name and this colour: nobody else gets it. Pick one from each list.\n`);
   console.log('light'); for (const l of h.lights) console.log(`  ${pad(l.id)}${pad(l.say, 58)}${l.stops.join(' ')}`);
   console.log('from (where the light comes from)'); for (const k of h.from) console.log(`  ${k}`);
-  console.log('font'); for (const f of h.fonts) console.log(`  ${pad(f.id)}${f.kind}`); console.log(`  See your headline in all of them: node scripts/specimen.mjs "Your headline" ${h.fonts.map((f) => f.id).join(' ')}`);
+  console.log('font'); for (const f of h.fonts) console.log(`  ${pad(f.id)}${f.kind}`); console.log(`  See your headline in all of them: ${command('specimen', 'Your headline', ...h.fonts.map((f) => f.id))}`);
   console.log('layout (take the first; the second is only for an object that cannot do the first)'); for (const k of h.layouts) { const [a, b] = k.split('/'); console.log(`  ${pad(k)}${LAYOUTS[a].say}. Here: ${VARIANTS[a][b]}`); }
   console.log('moment (what has just happened to it; the page starts with the first one drawn)'); for (const k of h.moments) console.log(`  ${pad(k)}${MOMENTS[k][0]}. The object must show it: ${MOMENTS[k][1]}`); console.log(`  ${pad('still')}nothing. For a thing that people should find calm or precious`);
   console.log('scene (choose by the object, not from a hand)'); for (const [k, v] of Object.entries(SCENES)) console.log(`  ${pad(k)}${v}`);
-  console.log(`\nThen: node scripts/new.mjs <page-dir> --name "${first}" --shape ${o.shape} --feel ${o.feel} --colour "${o.colour}" --of ${o.of} --font … --light … --headline "…" --line "…" --action "…" --lang ${o.lang && o.lang !== true ? o.lang : '…'}\nWhatever you leave out (--layout, --light, --from, --font, --moment, --scene) is the first of its list.`);
+  console.log(`\nThen: ${command('new')} <page-dir> --name "${first}" --shape ${o.shape} --feel ${o.feel} --colour "${o.colour}" --of ${o.of} --font … --light … --headline "…" --line "…" --action "…" --lang ${o.lang && o.lang !== true ? o.lang : '…'}\nWhatever you leave out (--layout, --light, --from, --font, --moment, --scene) is the first of its list.`);
   process.exit(0);
 }
 
@@ -102,4 +102,4 @@ const text = (await plainText(path.join(ROOT, 'assets/PLAN.md'))).replace('**Lig
   .replace(/\*\*Moment\.\*\*[^\n]*/, event === 'still' ? '**Moment.** Still, because …' : layout === 'letter' ? '**Moment.** Still, because the object is a letter here, and a letter has to stand.' : `**Moment.** ${MOMENTS[event][0][0].toUpperCase()}${MOMENTS[event][0].slice(1)} (${event}). On the object you see: …`);
 await writeFile(path.join(work, 'PLAN.md'), text); await writeFile(path.join(work, '.gitignore'), '# Photographs and reports for whoever makes the page. render.mjs and check.mjs write them again.\nshots/\nreport.json\n');
 await mkdir(first, { recursive: true }); await cp(work, first, { recursive: true });
-console.log(`${first} is a working page with a placeholder object${event !== 'still' && layout !== 'letter' ? ` and a moment: ${MOMENTS[event][0]}` : ''}${note.variant !== variant || note.layout !== layout ? ` (${note.layout}/${note.variant}, because ${layout}/${variant} cannot hold these words)` : ''}. Look at it now:\n  node scripts/render.mjs ${first} --draft\nThen replace the object in scene.js, one part at a time. As soon as its outline is right:\n  node scripts/fit.mjs ${first}\nIt measures your object and composes the page around it. Until then the layout belongs to the placeholder.\nThis folder is the workshop. export.mjs makes the website from it.`);
+console.log(`${first} is a working page with a placeholder object${event !== 'still' && layout !== 'letter' ? ` and a moment: ${MOMENTS[event][0]}` : ''}${note.variant !== variant || note.layout !== layout ? ` (${note.layout}/${note.variant}, because ${layout}/${variant} cannot hold these words)` : ''}. Look at it now:\n  ${command('render', first, '--draft')}\nThen replace the object in scene.js, one part at a time. As soon as its outline is right:\n  ${command('fit', first)}\nIt measures your object and composes the page around it. Until then the layout belongs to the placeholder.\nThis folder is the workshop. export.mjs makes the website from it.`);
