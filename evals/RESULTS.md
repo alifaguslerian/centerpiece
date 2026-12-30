@@ -101,7 +101,9 @@ The film festival request went to Copilot Free once more. The setup took five se
 
 **The picture is still bad.** It was meant to be a film reel and looks like a lunch tray: its circles were typed by hand as curves and came out dented. The headline broke after one word, a quarter of the screen was empty, and the button led back to the same page.
 
-Part of that is the model, which looked at its picture and was content. Part of it was the skill, whose flat starting object taught it to type curves. Version 0.7.1 therefore has exact circles, bands, slices, teeth and holes, breaks lopsided headlines anew, and reports an action that leads nowhere. We drew the same parts with the new shapes ourselves and got a reel, which shows that the tool works, not that another AI will use it. **No other AI has used 0.7.1 yet.**
+Part of that is the model, which looked at its picture and was content. Part of it was the skill, whose flat starting object taught it to type curves. Version 0.7.1 therefore has exact circles, bands, slices, teeth and holes, breaks lopsided headlines anew, and reports an action that leads nowhere. We drew the same parts with the new shapes ourselves and got a reel, which shows that the tool works, not that another AI will use it. No other AI has used the new shapes yet.
+
+A second round of the two audits found two narrow ways in which an export could still delete a file, and several smaller faults. Version 0.7.2 repairs them, each with a test. **No other AI has made a page with 0.7.2 yet.**
 
 Some of the owner's other skills were installed during the first Copilot runs and were read as well, so those pages are not the work of this skill alone.
 

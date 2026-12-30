@@ -9,7 +9,7 @@ Everything in `skills/centerpiece/` lands on people's computers, and nothing els
 ```sh
 npm run setup
 node skills/centerpiece/scripts/check.mjs gallery/tungku      # should end with "Nothing is broken"
-npm test                                                      # about two minutes
+npm test                                                      # about four minutes
 ```
 
 ## How it fits together
@@ -82,3 +82,4 @@ Always open the pictures. Every serious mistake in this project passed the check
 1. Raise `version` in `skills/centerpiece/package.json` and commit.
 2. `npm run pack` writes `centerpiece.skill` from the last commit. Uncommitted changes are not in it. It is `skills/centerpiece/` and nothing else. Claude accepts at most 200 files.
 3. Unzip it somewhere else and build one page with it.
+4. Write what changed into `CHANGELOG.md`, push, and make a release on GitHub with `centerpiece.skill` attached.

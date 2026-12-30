@@ -16,7 +16,7 @@ This works with Claude Code, Codex, Cursor and the other agents that the [skills
 
 By hand, copy the folder `skills/centerpiece` to where your agent looks for skills, such as `~/.claude/skills/`.
 
-You need Node 20 or newer. The first time, your agent runs one setup command, which installs Playwright (20 MB) and uses your Chrome or Edge. Only if you have neither does it download a browser of about 100 MB. New pages fetch their fonts from the npm registry.
+You need Node 20 or newer. The first time, your agent runs one setup command, which installs Playwright (20 MB) and uses your Chrome or Edge. Only if you have neither does it download a browser, about 140 MB on Windows. New pages fetch their fonts from the npm registry.
 
 ## Use
 
@@ -28,7 +28,7 @@ Ask for a page in your own words.
 
 > Home page for a shop that sells second-hand cameras. In French, please.
 
-The agent writes down five candidate objects, picks one, and decides what has just happened to it, or why it should stay still. It decides how the words and the object need each other, then draws, looks at the result, fixes the worst part and measures the rest. A home page goes on below the first screen, with scenes that answer a customer's next questions. You get plain HTML, CSS and images, less than 350 KB for a visitor in every page of the gallery. Visitors never run the drawing code.
+The agent writes down five candidate objects, picks one, and decides what has just happened to it, or why it should stay still. It decides how the words and the object need each other, then draws, looks at the result, fixes the worst part and measures the rest. A home page goes on below the first screen, with scenes that answer a customer's next questions. You get plain HTML, CSS and images, about 180 KB for a visitor on a wide screen and 140 KB on a phone. That is the median of the gallery, and its heaviest page is 500 KB. Visitors never run the drawing code.
 
 Its choices are in a file called `PLAN.md`, so you can disagree before the drawing starts. Say so if you want to approve the plan first.
 
@@ -64,7 +64,7 @@ They found the skill's page more memorable 23 times out of 28, and would take it
 
 ## Gallery
 
-The businesses are invented, and most of the words are Indonesian. Each folder has a preview, the plan, the drawing code and the finished art.
+The businesses are invented, and most of the words are Indonesian. These pages show the look: most of their buttons lead nowhere, and many plans are older than today's rules, so the checker is gentler with them than with yours. Each folder has a preview, the plan, the drawing code and the finished art.
 
 | Page | Object | How it is drawn |
 | --- | --- | --- |
