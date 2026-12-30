@@ -8,10 +8,9 @@
 // It rewrites the headline, the positions in index.html between the two "layout" comments, and `object: [x, y, r]` in scene.js. Nothing else.
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { LAYOUTS } from './choices.mjs';
 import { compose, PAGE, variantsOf } from './compose.mjs';
-import { browser, command, die, open, options, SCREENS, serve, text as plainText } from './lib.mjs';
+import { browser, command, die, open, options, SCREENS, serve, started, text as plainText } from './lib.mjs';
 import { between, DENSE_SOURCE, join, words } from './languages.mjs';
 import { misread, signature, silhouette } from './silhouette.mjs';
 
@@ -117,7 +116,7 @@ export function even(headline) {
 export const forms = (headline) => { const flat = join(plain(headline).split('|').map((s) => s.trim()).filter(Boolean)), two = headline.includes('|') ? even(plain(headline)) : halves('stands', flat).join('|'); return Object.fromEntries(Object.entries(LAYOUTS).map(([k, v]) => [k, k === 'letter' ? headline : v.parts > 1 ? two : flat])); };
 export const rank = (m, headline, has = forms(headline)) => Object.keys(LAYOUTS).filter((k) => !(m.rtl && /letter|curves/.test(k)) && !wrong(k, has[k] ?? headline) && (k !== 'letter' || !m.misread)).flatMap((layout) => variantsOf(layout).map((variant) => ({ layout, variant, p: plan(m, layout, variant, has[layout] ?? headline) }))).filter((r) => r.p).sort((a, b) => LAYOUTS[b.layout].shapes.includes(m.wide.S.shape) - LAYOUTS[a.layout].shapes.includes(m.wide.S.shape) || b.p.wide.score + b.p.tall.score - a.p.wide.score - a.p.tall.score);
 
-if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+if (started(import.meta.url)) {
   const o = options(process.argv.slice(2)), dir = o._[0] || die('usage: fit.mjs <page> [--all] [--layout stands/left] [--headline "…"]');
   const L = JSON.parse(await readFile(path.join(dir, 'layout.json'), 'utf8').catch(() => die(`${dir} has no layout.json. Pages made by new.mjs have one`)));
   if (typeof o.headline === 'string') L.headline = o.headline; if (o.take) L.take = Number(o.take) || die('--take needs a number, such as 2');

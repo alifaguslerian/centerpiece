@@ -1,9 +1,14 @@
+import { realpathSync } from 'node:fs';
 import http from 'node:http';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** Where a path really leads. Installers often link the skill into the folder of each agent, and Node reports the place behind the link. */
+export const real = (p) => { const f = path.resolve(p), up = path.dirname(f); try { return realpathSync(f); } catch { return up === f ? f : path.join(real(up), path.basename(f)); } };
+/** Is this the script that was started, and not one that another script imports? */
+export const started = (url) => !!process.argv[1] && real(process.argv[1]) === real(fileURLToPath(url));
 export const SCREENS = {
   wide: [1600, 900], phone: [390, 844], laptop: [1366, 680], 'phone-short': [375, 600], tablet: [820, 1180], 'tablet-wide': [1180, 820], ultrawide: [2100, 900],
 };

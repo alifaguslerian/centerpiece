@@ -12,7 +12,7 @@ import path from 'node:path';
 import { FEELS, FONTS, FROM, hand, LAYOUTS, SHAPES, WORN } from './choices.mjs';
 import { VARIANTS, variantsOf } from './compose.mjs';
 import { forms, letterOf, measure, plan, rank, write, wrong } from './fit.mjs';
-import { browser, command, die, options, ROOT, text as plainText } from './lib.mjs';
+import { browser, command, die, options, real, ROOT, text as plainText } from './lib.mjs';
 import { KIND_NAMES, own } from './light.mjs';
 import { able, extra, join, needs, quiet, rightToLeft } from './languages.mjs';
 import { MADE, momentCode, MOMENTS } from './moments.mjs';
@@ -53,7 +53,7 @@ const feels = Object.values(FONTS).find((g) => g[font])?.[font]; if (feels && !s
 const bad = wrong(layout, headline); if (bad) die(bad);
 if (event !== 'still' && !MOMENTS[event]) die(`--moment "${event}" does not exist. Choose from: ${h.moments.join(', ')}, still. Others: ${Object.keys(MOMENTS).filter((k) => !h.moments.includes(k)).join(', ')}`);
 if (layout === 'letter' && o.shape === 'round' && !/[oO0]/.test(letterOf(headline))) die(`People will read "O" where the "${letterOf(headline)}" should be: a round object can only be an O or a 0. Take a word that has one, or another layout from the hand: ${h.layouts.filter((k) => !k.startsWith('letter')).join(', ')}`);
-if (`${path.resolve(first)}${path.sep}`.startsWith(ROOT + path.sep)) die(`${path.resolve(first)} is inside the skill itself, and would be lost with the next update. Make the page in the user's project`);
+if (`${real(first)}${path.sep}`.startsWith(real(ROOT) + path.sep)) die(`${path.resolve(first)} is inside the skill itself, and would be lost with the next update. Make the page in the user's project`);
 const there = (await readdir(first).catch((e) => (e.code === 'ENOENT' ? [] : die(`${first} cannot be used as a folder: ${e.message}`)))).filter((f) => !/^(\.DS_Store|Thumbs\.db|\.gitkeep)$/.test(f));
 if (there.length) die(`${first} is not empty: it has ${there.slice(0, 5).join(', ')}${there.length > 5 ? ` and ${there.length - 5} more` : ''}. Nothing was changed. Give the page a new folder of its own, such as ${path.join(first, 'landing')}`);
 
