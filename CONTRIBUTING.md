@@ -75,7 +75,7 @@ Always open the pictures. Every serious mistake in this project passed the check
 - GLSL cannot choose a struct with `? :`. Use `if (…) return …;`.
 - A picture that covers everything grows fast in size. Limits are 300 KB wide and 250 KB tall. Lower `quality` before `scale`.
 - `check.mjs` cannot read letters drawn into a picture.
-- `README.md` is written by hand now. If a gallery page is added, add its row to the table, place it in `tools/gallery.mjs`, then run `npm run examples` and `npm run gallery`.
+- `README.md` is written by hand now. If a gallery page is added, add its picture to the table in README.md, place it in `tools/gallery.mjs`, then run `npm run examples` and `npm run gallery`.
 
 ## Release
 
