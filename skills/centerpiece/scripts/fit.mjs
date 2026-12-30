@@ -107,8 +107,14 @@ export async function write(dir, L, m, p, { starter = false } = {}) {
   const note = { ...L, outline: signature(m.wide.S) }; if (starter) note.start = { places: placesIn(js), css }; await writeFile(file('layout.json'), JSON.stringify(note, null, 1));
 }
 export const describe = (p) => `${Math.round(p.wide.seen.share * 100)}% of the wide screen and ${Math.round(p.tall.seen.share * 100)}% of the phone; largest empty area ${Math.round(p.wide.empty * 100)}% and ${Math.round(p.tall.empty * 100)}%`;
+/** "Two|words here, and more" leaves one word alone on a line, and the other line sets the size of both. Break such a headline where the halves are alike, best after a comma. */
+export function even(headline) {
+  const parts = headline.split('|').map((s) => s.trim()).filter(Boolean); if (parts.length !== 2) return headline;
+  const all = words(parts.join(' ')), long = ([a, b]) => Math.max(a.length, b.length) / Math.min(a.length, b.length), off = ([a, b]) => Math.abs(a.length - b.length); if (all.length < 4 || long(parts) < 2.2) return headline;
+  const best = all.slice(1).map((_, i) => [join(all.slice(0, i + 1)), join(all.slice(i + 1))]).sort((p, q) => { const cost = (c) => off(c) - (/[,.;:!?،。，、！？]$/.test(c[0]) ? 6 : 0); return cost(p) - cost(q); })[0]; return off(best) < off(parts) * 0.6 ? best.join('|') : headline;
+}
 /** The same words for each layout: some want two parts, some one. */
-export const forms = (headline) => { const flat = join(plain(headline).split('|').map((s) => s.trim()).filter(Boolean)), two = headline.includes('|') ? plain(headline) : halves('stands', flat).join('|'); return Object.fromEntries(Object.entries(LAYOUTS).map(([k, v]) => [k, k === 'letter' ? headline : v.parts > 1 ? two : flat])); };
+export const forms = (headline) => { const flat = join(plain(headline).split('|').map((s) => s.trim()).filter(Boolean)), two = headline.includes('|') ? even(plain(headline)) : halves('stands', flat).join('|'); return Object.fromEntries(Object.entries(LAYOUTS).map(([k, v]) => [k, k === 'letter' ? headline : v.parts > 1 ? two : flat])); };
 export const rank = (m, headline, has = forms(headline)) => Object.keys(LAYOUTS).filter((k) => !(m.rtl && /letter|curves/.test(k)) && !wrong(k, has[k] ?? headline) && (k !== 'letter' || !m.misread)).flatMap((layout) => variantsOf(layout).map((variant) => ({ layout, variant, p: plan(m, layout, variant, has[layout] ?? headline) }))).filter((r) => r.p).sort((a, b) => LAYOUTS[b.layout].shapes.includes(m.wide.S.shape) - LAYOUTS[a.layout].shapes.includes(m.wide.S.shape) || b.p.wide.score + b.p.tall.score - a.p.wide.score - a.p.tall.score);
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
@@ -116,7 +122,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const L = JSON.parse(await readFile(path.join(dir, 'layout.json'), 'utf8').catch(() => die(`${dir} has no layout.json. Pages made by new.mjs have one`)));
   if (typeof o.headline === 'string') L.headline = o.headline; if (o.take) L.take = Number(o.take) || die('--take needs a number, such as 2');
   if (typeof o.layout === 'string') { const [a, b] = o.layout.split('/'); if (!LAYOUTS[a]) die(`--layout "${a}" does not exist. Choose from: ${Object.keys(LAYOUTS).join(', ')}`); if (b && !variantsOf(a).includes(b)) die(`"${a}" has no "${b}". Choose from: ${variantsOf(a).join(', ')}`); L.layout = a; L.variant = b || variantsOf(a)[0]; if (!o.take) delete L.take; }
-  const has = forms(L.headline); if (typeof o.headline !== 'string') L.headline = has[L.layout];   // moving to another layout may only need the | taken out or put in
+  const has = forms(L.headline), asked = L.headline; if (typeof o.headline !== 'string' || LAYOUTS[L.layout].parts === 2) L.headline = has[L.layout]; if (asked.includes('|') && L.headline.includes('|') && asked.split('|')[0].trim() !== L.headline.split('|')[0]) console.log(`"${asked}" leaves a short line above a long one, so the headline now breaks as "${L.headline}".`);   // moving to another layout may only need the | taken out or put in
   const bad = wrong(L.layout, L.headline); if (bad) die(bad);
   const b = await browser();
   try { const m = await measure(b, dir, L), S = m.wide.S; console.log(`The object is ${S.shape}: ${S.w.toFixed(2)} wide and ${S.h.toFixed(2)} high in units of its radius, ${S.flat > 0.45 ? 'with a flat foot' : 'with a narrow foot'}.`);
