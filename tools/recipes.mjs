@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // For people changing this skill: draw every recipe in references/drawing-*.md, straight from the text, into one sheet per file.
+//   node tools/recipes.mjs            write the sheets again
+//   node tools/recipes.mjs --check    only see whether every recipe still draws
 // A recipe that does not compile stops here, so the documentation cannot drift away from the engine.
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';
@@ -27,6 +29,6 @@ try {
       const r = await page.evaluate(() => window.result); await page.close(); if (r.error) throw new Error(`${kind}, "${blocks[i].name}":\n${r.error}`); pictures.push(r.data); console.log(`${kind.padEnd(8)} ${blocks[i].name}  ${r.ms} ms`);
     }
     const page = await b.newPage(), sheet = await page.evaluate(async (list) => { const n = { 5: 5, 6: 3, 9: 3, 17: 6, 18: 6 }[list.length] || 4, c = Object.assign(document.createElement('canvas'), { width: n * 384, height: Math.ceil(list.length / n) * 384 }), x = c.getContext('2d'); x.fillStyle = '#ece7de'; x.fillRect(0, 0, c.width, c.height); for (let i = 0; i < list.length; i++) { const m = new Image(); m.src = list[i]; await m.decode(); x.drawImage(m, (i % n) * 384, Math.floor(i / n) * 384); } return c.toDataURL('image/webp', 0.85); }, pictures);
-    await page.close(); await writeFile(path.join(ROOT, `references/recipes-${kind}.webp`), Buffer.from(sheet.split(',')[1], 'base64')); s.close(); await rm(dir, { recursive: true, force: true });
+    await page.close(); if (!process.argv.includes('--check')) await writeFile(path.join(ROOT, `references/recipes-${kind}.webp`), Buffer.from(sheet.split(',')[1], 'base64')); s.close(); await rm(dir, { recursive: true, force: true });
   }
 } finally { await b.close(); }

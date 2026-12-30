@@ -43,7 +43,7 @@ The rest stays in the repository.
 | `gallery/` | 27 finished pages. The drawings are committed, the screenshots are not |
 | `evals/` | Eight test requests and the results |
 | `tests/` | What must never happen again: lost files, broken exports, an incomplete skill |
-| `tools/` | `examples`, `gallery` and `recipes` write pictures and copies again; `sheet` compares many pages |
+| `tools/` | `examples`, `gallery`, `starters` and `recipes` write pictures and copies again (`npm run recipes -- --check` only looks); `sheet` compares many pages |
 
 ## After a change
 

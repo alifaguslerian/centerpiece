@@ -10,6 +10,7 @@
     "examples": "node tools/examples.mjs",
     "gallery": "node tools/gallery.mjs",
     "recipes": "node tools/recipes.mjs",
+    "starters": "node tools/starters.mjs",
     "sheet": "node tools/sheet.mjs",
     "pack": "git archive --format=zip --prefix=centerpiece/ -o centerpiece.skill HEAD:skills/centerpiece"
   },
