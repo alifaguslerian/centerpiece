@@ -93,9 +93,17 @@ No page was blue, and no two shared a layout or a font. None used an effect: eac
 
 The failure was ours. Copilot had read the instructions and tried twice to build the page, but the setup was still downloading a browser, which took 14 minutes, although the computer had Chrome. In the end it wrote a page by hand. It also turned out that its second page was delivered as a half-size draft, with older light than the scene described, and that no check had noticed.
 
-Two outside audits of 0.6.0, by Gemini and ChatGPT, then found that `new.mjs` and `export.mjs` could overwrite or delete a user's files. Version 0.7.0 repairs all of this, and `tests/` holds each case. **No other AI has used 0.7.0 yet.**
+Two outside audits of 0.6.0, by Gemini and ChatGPT, then found that `new.mjs` and `export.mjs` could overwrite or delete a user's files. Version 0.7.0 repairs all of this, and `tests/` holds each case.
 
-Some of the owner's other skills were installed during the Copilot runs and were read as well, so those pages are not the work of this skill alone.
+## The failed run again, with version 0.7.0
+
+The film festival request went to Copilot Free once more. The setup took five seconds, and this time it followed the skill to the exported website in about 15 minutes. The checker stopped overlapping words, a pale button and one that the keyboard could not reach.
+
+**The picture is still bad.** It was meant to be a film reel and looks like a lunch tray: its circles were typed by hand as curves and came out dented. The headline broke after one word, a quarter of the screen was empty, and the button led back to the same page.
+
+Part of that is the model, which looked at its picture and was content. Part of it was the skill, whose flat starting object taught it to type curves. Version 0.7.1 therefore has exact circles, bands, slices, teeth and holes, breaks lopsided headlines anew, and reports an action that leads nowhere. We drew the same parts with the new shapes ourselves and got a reel, which shows that the tool works, not that another AI will use it. **No other AI has used 0.7.1 yet.**
+
+Some of the owner's other skills were installed during the first Copilot runs and were read as well, so those pages are not the work of this skill alone.
 
 ## What it still does badly
 
