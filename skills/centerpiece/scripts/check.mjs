@@ -49,7 +49,9 @@ const measure = () => {
   if (!document.documentElement.lang) out.problems.push('<html> has no lang');
   if (!document.querySelector('meta[name=viewport]')) out.problems.push('no viewport meta tag');
   out.below = [...document.body.children].filter((e) => !e.matches('.cp,.cp-scene,script,style,template') && vis(e) && e.textContent.trim()).length; out.drawn = q('.cp-drawn').length;
-  out.links = q('a').map((a) => ({ text: name(a), href: a.getAttribute('href') || '' }));
+  // A link inside the page has to lead to something, and the action to something else than the screen it is on.
+  const nowhere = (a) => { const h = a.getAttribute('href') || ''; if (h === '' || h === '#') return true; if (h[0] !== '#') return false; const to = document.getElementById(decodeURIComponent(h.slice(1))); return !to ? h !== '#top' || a.matches('.cp-action') : a.matches('.cp-action') && to.contains(a); };
+  out.links = q('a').map((a) => ({ text: name(a), href: a.getAttribute('href') || '', nowhere: nowhere(a), action: a.matches('.cp-action') }));
   { const a = action[0], s = a && getComputedStyle(a); out.actionLooks = !a || s.textDecorationLine.includes('underline') || !/rgba\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor) ? 'fine' : 'text'; }
   out.fonts = [...document.fonts].map((f) => ({ family: f.family.replace(/["']/g, ''), status: f.status }));
   out.scroll = document.documentElement.scrollWidth - innerWidth;
@@ -108,7 +110,8 @@ try {
       if (k.headline > 5) fail('copy', `headline has ${k.headline} words, the limit is 5`); if (k.lines !== 1) fail('copy', `needs exactly one .cp-line, found ${k.lines}`);
       if (k.line > 12) fail('copy', `the sentence has ${k.line} words, the limit is 12`); if (k.actions !== 1) fail('copy', `needs exactly one .cp-action, found ${k.actions}`);
       if (k.action > 3) fail('copy', `the action has ${k.action} words, the limit is 3`); if (k.nav > 3) fail('copy', `nav has ${k.nav} links, the limit is 3`);
-      const dead = m.links.filter((l) => l.href === '' || l.href === '#').map((l) => `"${l.text}"`); if (dead.length) warn('links', `${dead.join(', ')} go nowhere yet. Tell the user`);
+      const dead = m.links.filter((l) => l.nowhere && !l.action).map((l) => `"${l.text}"`), stuck = m.links.find((l) => l.nowhere && l.action); if (dead.length) warn('links', `${dead.join(', ')} go${dead.length > 1 ? '' : 'es'} nowhere yet. Tell the user`);
+      if (stuck) warn('action', `"${stuck.text}" does nothing when it is pressed, and it is the one thing to press. Lead it to a scene below, a form, a mail address, or a calendar file (.ics) for a date to come. If you do not know where, tell the user that it is missing`);
       for (const l of m.links) if (/example\.(com|org|net)|\.example\b|\b0{6,}/.test(l.href)) warn('links', `"${l.text}" points to a placeholder: ${l.href}`);
       const { missing, outside } = await follow(dir); for (const l of missing) fail('links', `${l} does not exist`);
       for (const l of outside) warn('links', `${l} leads out of the page folder, so export.mjs will not copy it. Will it be there on the finished website?`);

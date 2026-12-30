@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "setup": "node skills/centerpiece/scripts/setup.mjs",
-    "test": "node --test tests/files.test.mjs tests/export.test.mjs tests/skill.test.mjs tests/languages.test.mjs",
+    "test": "node --test tests/files.test.mjs tests/export.test.mjs tests/skill.test.mjs tests/languages.test.mjs tests/shapes.test.mjs",
     "examples": "node tools/examples.mjs",
     "gallery": "node tools/gallery.mjs",
     "recipes": "node tools/recipes.mjs",
