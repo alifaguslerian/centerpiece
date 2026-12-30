@@ -12,7 +12,7 @@ if (+process.versions.node.split('.')[0] < 20) die(`This needs Node 20 or newer,
 const here = createRequire(path.join(ROOT, 'package.json')), cli = () => path.join(path.dirname(here.resolve('playwright/package.json')), 'cli.js');
 try { cli(); } catch {
   console.log('Installing Playwright, which drives the browser …');
-  try { npm(['install', '--no-audit', '--no-fund', '--loglevel=error'], { cwd: ROOT, stdio: 'inherit' }); cli(); } catch { die(`npm install failed in ${ROOT}.\nIf that folder is read-only, copy engine, scripts, assets and package.json to a folder you may write in, and use that one from now on`); }
+  try { npm(['install', '--no-audit', '--no-fund', '--loglevel=error'], { cwd: ROOT, stdio: 'inherit' }); cli(); } catch { die(`npm install failed in ${ROOT}. The reason is above.\nIf that folder is read-only, copy engine, scripts, assets and package.json to a folder you may write in, and use that one from now on`); }
 }
 let b = await launch();
 if (!b) {
