@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'node:test';
 import { change, finished, folder, put, read, run } from './help.mjs';
-import { linksIn } from '../scripts/site.mjs';
+import { linksIn } from '../skills/centerpiece/scripts/site.mjs';
 
 test('a page that links to itself and to a second page keeps its layout', async (t) => {
   const dir = await folder(t), page = await finished(dir), html = await read(page, 'index.html'); assert.match(html, /href="index\.html"/);

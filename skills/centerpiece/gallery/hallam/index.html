@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hallam, piano tuning at home</title>
+<link rel="icon" href="art/kit.webp"><link rel="stylesheet" href="../engine/page.css"><style>
+@font-face{font-family:"league-gothic";src:url(fonts/league-gothic-latin-wdth-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"schibsted-grotesk";src:url(fonts/schibsted-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
+:root{--cp-display:"league-gothic",sans-serif;--cp-body:"schibsted-grotesk",sans-serif;--cp-ground:#f08a63;--cp-ink:#330714;--cp-accent:#330714;--cp-on-accent:#ffe9dc}
+.cp-headline{left:0;top:0;width:100%;height:100%;pointer-events:none;text-transform:uppercase}
+.cp-headline span{position:absolute;top:calc(46*var(--u));font-size:calc(790*var(--u));line-height:1;white-space:nowrap}
+.cp-headline .a{right:calc(1110*var(--u))}.cp-headline .b{left:calc(806*var(--u))}
+.cp-headline i{font-style:normal}
+.cp-line{--x:64;--y:786;width:22em}.cp-line>.cp-action{position:absolute;left:calc(746*var(--u));top:0;margin:0;white-space:nowrap}
+@media (max-aspect-ratio:1/1){.cp-headline span{font-size:calc(360*var(--u))}.cp-headline .a{top:calc(41*var(--u));right:calc(219*var(--u))}
+.cp-headline .b{left:0;top:calc(323*var(--u));width:100%;height:1em}.b i{position:absolute}.b i:first-child{right:calc(157*var(--u))}.b i:last-child{left:calc(252*var(--u))}
+.cp-line{--x:24;--y:660;width:11em}.cp-line>.cp-action{position:static;margin-top:.7em}}
+.cp-scene{padding-block:clamp(4.5rem,10vw,9rem)}.cp-scene h2{font-size:clamp(6rem,16.5vw,19rem);line-height:.86}.cp-scene h2+p{margin-top:2.4em}
+.drift{--cp-ground:linear-gradient(var(--edge-colour),#c8402c 62%,#b23224);--edge-colour:#f7976f;--cp-ink:#2c0510;padding-bottom:0}
+
+.drift p{color:#2c0510;max-width:25em}
+.hear{display:flex;flex-wrap:wrap;gap:.9rem 1.2rem;margin-top:2.2rem}
+.hear button{font:800 clamp(1.0625rem,1.55vw,1.5rem)/1.2 var(--cp-body);padding:.75em 1.3em;border:0;border-radius:.2em;background:#2c0510;color:#ffe9dc;cursor:pointer}
+.strings{display:block;width:max(100%,60rem);margin:clamp(1rem,3vw,3rem) 0 0 calc(var(--edge)*-1);width:max(100vw,60rem);max-width:none;height:auto}
+.visit{--cp-ground:#b23224;--cp-ink:#fff0e6;padding-top:clamp(2rem,4vw,4rem)}.visit h2{margin-left:auto;width:max-content;max-width:100%;text-align:right}.visit p{margin-left:auto;max-width:27em}
+.come{--cp-ground:linear-gradient(#b23224,#5d1019 55%);--cp-ink:#ffe3d2;--cp-accent:#ffb48c;--cp-on-accent:#2c0510}
+.cp-button{--cp-round:.2em}
+@media (max-aspect-ratio:1/1){.drift{--edge-colour:#e06344;--cp-ground:linear-gradient(#e06344,#dd5d3f 58%,#b23224)}.visit h2{text-align:left;margin:0}.visit p{margin-left:0}}
+</style></head><body><main class="cp">
+<picture><source media="(max-aspect-ratio:1/1)" srcset="art/art-tall.webp"><img class="cp-art" src="art/art-wide.webp" alt="A tall steel tuning fork standing in for the letter U"></picture>
+<header class="cp-top"><a class="cp-brand" href="index.html">Hallam</a><nav class="cp-nav" id="nav"><a href="#tuning" aria-current="page">Tuning</a><a href="#visit">A visit</a><a href="mailto:hello@hallam.example">Write to us</a></nav><button class="cp-menu" aria-expanded="false" aria-controls="nav">Menu</button></header>
+<div class="cp-stage"><h1 class="at cp-headline" aria-label="Tune"><span class="a">T</span><span class="b"><i>n</i><i>e</i></span></h1><p class="at cp-line">We tune pianos at home, wherever they stand. <a class="cp-action cp-button" href="mailto:hello@hallam.example?subject=A%20visit">Book a visit</a></p></div>
+</main>
+<section class="cp-scene drift" id="tuning"><h2>Every piano drifts</h2>
+<p>It has more than two hundred strings, and each one loosens a little as the weather changes. You stop hearing it, because it happens so slowly.</p>
+<div class="hear"><button type="button" data-cents="0">Play an A in tune</button><button type="button" data-cents="9">The same A, years later</button></div>
+<img class="strings" src="art/strings.webp" width="1600" height="560" alt="Tuning pins with steel strings running away from them, three to a note" loading="lazy"></section>
+<section class="cp-scene visit" id="visit"><h2>String by string</h2>
+<p>We listen to every note, turn its pins until the three strings agree, and move on to the next. Before we leave we play you something.</p></section>
+<section class="cp-scene come"><h2>Find us a quiet hour</h2>
+<p>Clear the lid, and turn off the dishwasher. That is all you need to do.</p><a class="cp-button" href="mailto:hello@hallam.example?subject=A%20visit">Book a visit</a></section>
+<script>
+// Three strings share one note. In tune they agree; out of tune they beat against each other.
+let audio;for(const b of document.querySelectorAll('.hear button'))b.onclick=()=>{audio??=new AudioContext();audio.resume();const t=audio.currentTime,c=+b.dataset.cents;
+  for(const cents of[-c,0,c*1.3])for(const[n,g]of[[1,.16],[2,.07],[3,.035],[4,.015]]){const o=audio.createOscillator(),v=audio.createGain();o.frequency.value=440*n*2**(cents/1200);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g/3*2,t+.006);v.gain.exponentialRampToValueAtTime(.0001,t+3.4/n**.5);o.connect(v).connect(audio.destination);o.start(t);o.stop(t+3.6)}};
+</script><script>const t=document.querySelector(".cp-top"),b=t.querySelector(".cp-menu");b.onclick=()=>b.setAttribute("aria-expanded",t.classList.toggle("open"))</script></body></html>

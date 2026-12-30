@@ -1,18 +1,20 @@
 # Working on Centerpiece
 
-This is for people and agents who change the skill itself. If you only want to make a page, read `SKILL.md`.
+This is for people and agents who change the skill itself. If you only want to make a page, read `skills/centerpiece/SKILL.md`.
 
-There is no `CLAUDE.md` here on purpose. When the skill is installed inside a project, an agent would load that file along with the skill, and notes for maintainers would leak into somebody's landing page.
+Everything in `skills/centerpiece/` lands on people's computers, and nothing else does. Notes for maintainers, test requests and finished artwork stay outside it, or they leak into somebody's landing page. That is also why there is no `CLAUDE.md` here.
 
 ## Set up
 
 ```sh
-npm install
-npx playwright install chromium
-node scripts/check.mjs gallery/tungku      # should end with "Nothing is broken"
+npm run setup
+node skills/centerpiece/scripts/check.mjs gallery/tungku      # should end with "Nothing is broken"
+npm test                                                      # about two minutes
 ```
 
 ## How it fits together
+
+The first rows are inside `skills/centerpiece/`.
 
 | Part | What to know |
 | --- | --- |
@@ -23,22 +25,35 @@ node scripts/check.mjs gallery/tungku      # should end with "Nothing is broken"
 | `scripts/moments.mjs` | What may happen to an object, by its material, and the line of code that draws it |
 | `scripts/compose.mjs` | The eight layouts and their variants. Pure arithmetic: it gets an outline, letters and boxes, proposes placements and keeps the best |
 | `scripts/fit.mjs` | Measures the object (`silhouette.mjs`), the letters and the nav in the browser, asks `compose.mjs`, and writes the answer into the page. `new.mjs` uses it too |
-| `scripts/new.mjs` | Prints a hand, or builds a working page from the choices |
+| `scripts/new.mjs` | Prints a hand, or builds a working page from the choices. It builds in a temporary folder and never writes into one that is in use |
+| `scripts/setup.mjs` | Installs Playwright and finds a browser. `launch()` in `lib.mjs` decides which |
+| `scripts/site.mjs` | Follows the links of a page, and knows whether its pictures are drafts or older than `scene.js` |
+| `scripts/export.mjs` | Builds the website elsewhere, opens it on its own, and only then copies it. It replaces nothing that it did not write |
 | `scripts/words.mjs` | Boxes around every letter and button on the first screen, for all screen sizes. `render.mjs` gives them to scenes that use `scatter`, and writes where the pieces landed to `pieces.json` |
 | `assets/scenes/` | The five starting objects. `/*VIEWS*/`, `/*GROUND*/` and `/*SHADE*/` are filled in by `new.mjs` |
 | `engine/` | Runs in the browser while drawing. Visitors never download it, except `page.css` |
 | `scripts/check.mjs` | What can be measured. `picture.mjs` holds the numbers about light, colour, size and empty space |
+| `gallery/` in the skill | Copies of each `scene.js`, two whole pages and one overview, for agents to learn from. Never edit them: `npm run examples` writes them |
+
+The rest stays in the repository.
+
+| Part | What to know |
+| --- | --- |
 | `gallery/` | 27 finished pages. The drawings are committed, the screenshots are not |
 | `evals/` | Eight test requests and the results |
+| `tests/` | What must never happen again: lost files, broken exports, an incomplete skill |
+| `tools/` | `examples`, `gallery` and `recipes` write pictures and copies again; `sheet` compares many pages |
 
 ## After a change
 
 | You changed | Run |
 | --- | --- |
+| Anything | `npm test` |
 | `engine/`, or code in `references/drawing-*.md` | `npm run recipes`, then look at `references/recipes-*.webp` |
 | `engine/` | Copy a gallery page that uses it, render the copy, and compare it with the original |
+| A page in `gallery/` | `npm run examples`, and `npm run gallery` for the overview |
 | `scripts/check.mjs` or `page.css` | `check.mjs` on all 27 gallery pages. None may show an `x` |
-| `choices.mjs`, `compose.mjs`, `fit.mjs`, `new.mjs` or a starting object | Build each layout with a narrow font and a wide one, a short headline and a long one. Then `node scripts/sheet.mjs <folder>` puts them in one picture |
+| `choices.mjs`, `compose.mjs`, `fit.mjs`, `new.mjs` or a starting object | Build each layout with a narrow font and a wide one, a short headline and a long one. Then `npm run sheet -- <folder>` puts them in one picture |
 
 Always open the pictures. Every serious mistake in this project passed the checks.
 
@@ -58,10 +73,10 @@ Always open the pictures. Every serious mistake in this project passed the check
 - GLSL cannot choose a struct with `? :`. Use `if (…) return …;`.
 - A picture that covers everything grows fast in size. Limits are 300 KB wide and 250 KB tall. Lower `quality` before `scale`.
 - `check.mjs` cannot read letters drawn into a picture.
-- `README.md` is written by hand now. If a gallery page is added, add its row to the table, place it in `scripts/gallery.mjs`, and run that to redraw `docs/gallery.webp`.
+- `README.md` is written by hand now. If a gallery page is added, add its row to the table, place it in `tools/gallery.mjs`, then run `npm run examples` and `npm run gallery`.
 
 ## Release
 
-1. Raise `version` in `package.json` and commit.
-2. `npm run pack` writes `centerpiece.skill` from the last commit. Uncommitted changes are not in it. It leaves out the gallery's artwork and the tests, because Claude accepts at most 200 files.
+1. Raise `version` in `skills/centerpiece/package.json` and commit.
+2. `npm run pack` writes `centerpiece.skill` from the last commit. Uncommitted changes are not in it. It is `skills/centerpiece/` and nothing else. Claude accepts at most 200 files.
 3. Unzip it somewhere else and build one page with it.

@@ -4,7 +4,7 @@
 
 A skill that teaches AI coding agents to build a landing page around one big thing, with the words built into it. No cards, no boxes, no divider lines. Something may have just happened to it, such as a splash or a falling petal, and everything loose on the page comes from that one cause. All of it is drawn by code: no photos, no stock images, no image generator.
 
-![Twenty-seven home pages, each built around one large object](docs/gallery.webp)
+![Twenty-seven home pages, each built around one large object](skills/centerpiece/gallery/all.webp)
 
 ## Install
 

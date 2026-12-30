@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SKILL = REPO;
+export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SKILL = path.join(REPO, 'skills/centerpiece');
 
 /** Run a script of the skill. Returns its exit code and everything it said. */
 export const run = (name, ...args) => new Promise((done) => execFile(process.execPath, [path.join(SKILL, 'scripts', `${name}.mjs`), ...args], { maxBuffer: 1e8 }, (e, out, err) => done({ code: e ? e.code : 0, said: out + err })));
