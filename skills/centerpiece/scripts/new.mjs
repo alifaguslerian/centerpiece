@@ -6,13 +6,13 @@
 //        [--body figtree] [--lang en] [--because "why not from the hand"]
 import { execFileSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
-import { cp, mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { FEELS, FONTS, FROM, hand, LAYOUTS, SHAPES, WORN } from './choices.mjs';
 import { VARIANTS, variantsOf } from './compose.mjs';
 import { forms, letterOf, measure, plan, rank, write, wrong } from './fit.mjs';
-import { browser, die, options, ROOT } from './lib.mjs';
+import { browser, die, options, ROOT, text as plainText } from './lib.mjs';
 import { KIND_NAMES, own } from './light.mjs';
 import { able, extra, join, needs, quiet, rightToLeft } from './languages.mjs';
 import { MADE, momentCode, MOMENTS } from './moments.mjs';
@@ -85,7 +85,7 @@ ${faces.join('\n')}
 `);
 
 // The scene, with the object anywhere for now, in shadows of the ink's hue.
-const js = (await readFile(path.join(ROOT, 'assets/scenes', `${scene}.js`), 'utf8')).replace('/*VIEWS*/', '{ wide: { object: [800, 450, 250] }, tall: { object: [195, 420, 130] } }').replace('/*GROUND*/', `{ stops: [${C.stops.map((c) => `'${c}'`).join(', ')}], from: [${(FROM[from] || [0.5, 0.45]).join(', ')}] }`).replaceAll('/*SHADE*/', parseInt(C.ink.slice(3, 5), 16) > 128 ? '#0a0208' : C.ink);
+const js = (await plainText(path.join(ROOT, 'assets/scenes', `${scene}.js`))).replace('/*VIEWS*/', '{ wide: { object: [800, 450, 250] }, tall: { object: [195, 420, 130] } }').replace('/*GROUND*/', `{ stops: [${C.stops.map((c) => `'${c}'`).join(', ')}], from: [${(FROM[from] || [0.5, 0.45]).join(', ')}] }`).replaceAll('/*SHADE*/', parseInt(C.ink.slice(3, 5), 16) > 128 ? '#0a0208' : C.ink);
 const alone = "const thing = stage.blank(); object(thing, o); stage.put(thing);   // on its own stage first, so that the moment can find its edge", spare = event === 'parts' ? "\n// One loose part of the object, for the moment. Replace it with a real part: a link, a tooth, a card.\nconst part = (stage, { at, size, blur, shadow }) => stage.piece((s) => object(s, [...at, size]), { blur, shadow });\n" : '';
 const acted = (event === 'still' ? js : js.replace(/if \(o\) object\(stage, o\);/, 'if (!o) return;\n      object(stage, o);').replace(/const ball = stage\.blank\(\); object\(ball, o\); stage\.put\(ball\);[^\n]*|(?<=\n      )object\(stage, o\);/, `${alone}\n      // The moment: ${MOMENTS[event][0]}. Add \`at: 2\` to move it to two o'clock, or \`size: 1.3\`. The object must show the cause: ${MOMENTS[event][1]}.\n      ${momentCode(event, { of: o.of, object: o.colour, seed: h.seed })}`)
   .replace(/(from '\/engine\/canvas\.js';\n)/, "$1import { moment } from '/engine/effects.js';\n").replace('\nexport const layers', `${spare}\nexport const layers`))
@@ -97,7 +97,7 @@ const note = { name, ...(rtl && { rtl }), ...(o.lang && o.lang !== true && { lan
 const spare_ = h.layouts.map((k) => k.split('/')).filter(([k]) => k !== layout && k !== 'letter'), tries = [[layout, variant], ...spare_];
 try { let m; for (const [k, v0] of tries) { note.layout = k; note.headline = forms(said)[k] ?? said; m = await measure(b, work, note); for (const v of [v0, ...variantsOf(k).filter((q) => q !== v0)]) { const p = plan(m, k, v, note.headline, name); if (!p) continue; note.variant = v; await write(work, note, m, p, { starter: true }); done = p; break; } if (done) break; } if (!done) others = rank(m, headline).slice(0, 4).map((r) => `${r.layout}/${r.variant}`); } finally { await b.close(); }
 if (!done) die(`"${layout}" cannot hold this headline in ${font} beside such an object. Shorten the headline, take a narrower font${others.length ? `, or choose a layout that can: ${others.join(', ')}` : ''}`);
-const text = (await readFile(path.join(ROOT, 'assets/PLAN.md'), 'utf8')).replace('**Light.** Where it comes from and what time it feels like. Gradient. Display font and body font.', `**Light.** ${C.say}, from ${from === 'behind the object' ? from : `the ${from}`.replace('the straight', 'straight').replace('the low', 'low')}. ${C.stops.join(' ')}. Headline font ${font}, body font ${body}.${strays.length ? ` Not from the hand (${strays.join(', ')}): ${o.because}` : ''}`)
+const text = (await plainText(path.join(ROOT, 'assets/PLAN.md'))).replace('**Light.** Where it comes from and what time it feels like. Gradient. Display font and body font.', `**Light.** ${C.say}, from ${from === 'behind the object' ? from : `the ${from}`.replace('the straight', 'straight').replace('the low', 'low')}. ${C.stops.join(' ')}. Headline font ${font}, body font ${body}.${strays.length ? ` Not from the hand (${strays.join(', ')}): ${o.because}` : ''}`)
   .replace('**Relation.** How the text and the object need each other. Wide: … Phone: …', `**Relation.** ${note.layout}/${note.variant}: ${LAYOUTS[note.layout].say.toLowerCase()}; ${VARIANTS[note.layout][note.variant]}. Wide: … Phone: …`).replace('**Words.** Headline / sentence / action.', `**Words.** ${join(parts).replace(/[[\]]/g, '')} / ${line} / ${action}`)
   .replace(/\*\*Moment\.\*\*[^\n]*/, event === 'still' ? '**Moment.** Still, because …' : layout === 'letter' ? '**Moment.** Still, because the object is a letter here, and a letter has to stand.' : `**Moment.** ${MOMENTS[event][0][0].toUpperCase()}${MOMENTS[event][0].slice(1)} (${event}). On the object you see: …`);
 await writeFile(path.join(work, 'PLAN.md'), text); await writeFile(path.join(work, '.gitignore'), '# Photographs and reports for whoever makes the page. render.mjs and check.mjs write them again.\nshots/\nreport.json\n');

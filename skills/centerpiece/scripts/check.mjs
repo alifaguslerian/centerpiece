@@ -2,7 +2,7 @@
 // Everything about a page that can be measured. Passing means nothing is broken; it does not mean the page is good.
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { serve, browser, options, open, SCREENS, files, kb, die, ROOT } from './lib.mjs';
+import { serve, browser, options, open, SCREENS, files, kb, die, ROOT, text } from './lib.mjs';
 import { WORN } from './choices.mjs';
 import { follows } from './compose.mjs';
 import { BLOCK, letterOf, placesIn } from './fit.mjs';
@@ -185,7 +185,7 @@ try {
     if (WORN.includes(look.family)) warn('house look', `${look.family} is in the gallery or on every second generated page. Take a font from the hand: node scripts/new.mjs "Business name" --shape … --feel …`);
     await page.close();
     // Work that was skipped shows in the picture, so it is a fault.
-    const html = await readFile(path.join(dir, 'index.html'), 'utf8'), scene = await readFile(path.join(dir, 'scene.js'), 'utf8').catch(() => ''), plan = await readFile(path.join(dir, 'PLAN.md'), 'utf8').catch(() => '');
+    const html = await text(path.join(dir, 'index.html')), scene = await text(path.join(dir, 'scene.js')).catch(() => ''), plan = await text(path.join(dir, 'PLAN.md')).catch(() => '');
     if (/STARTER OBJECT/.test(scene)) fail('object', 'scene.js still says STARTER OBJECT. Draw the object this business needs, then describe it in that comment');
     if (/alt="(Say )?what the picture shows"/i.test(html)) fail('copy', 'the alt text is still the placeholder'); if (/>One<\/a><a[^>]*>Two</.test(html)) fail('copy', 'the nav still says One, Two, Three');
     { // Is this composition made for this object, or still for the placeholder?

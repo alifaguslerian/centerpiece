@@ -1,10 +1,11 @@
 // The skill folder is what people install. It has to be complete, and free of what only this repository needs.
 import assert from 'node:assert/strict';
-import { access, readdir } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { access, cp, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
 import { carried } from '../tools/examples.mjs';
-import { read, run, SKILL, SOAP } from './help.mjs';
+import { folder, read, REPO, run, SKILL, SOAP } from './help.mjs';
 
 const all = async (dir) => (await readdir(dir, { withFileTypes: true, recursive: true })).filter((e) => e.isFile()).map((e) => path.relative(SKILL, path.join(e.parentPath ?? e.path, e.name)).split(path.sep).join('/')).filter((f) => !f.startsWith('node_modules/'));
 
@@ -22,3 +23,15 @@ test('every file that the instructions name exists', async () => {
 });
 
 test('no page is made inside the skill', async () => { const r = await run('new', path.join(SKILL, 'my-page'), ...SOAP, '--headline', 'Swim, then soap'); assert.equal(r.code, 1); assert.match(r.said, /inside the skill/); });
+
+const windows = async (dir) => { for (const e of await readdir(dir, { withFileTypes: true, recursive: true })) { const f = path.join(e.parentPath ?? e.path, e.name); if (e.isFile() && /\.(m?js|md|html|css|json)$/.test(f) && !f.includes('node_modules')) await writeFile(f, (await readFile(f, 'utf8')).replace(/\r?\n/g, '\r\n')); } };
+
+test('the package has plain line ends', async () => {
+  const [, ...args] = JSON.parse(await read(REPO, 'package.json')).scripts.pack.split(' '), i = args.indexOf('-o'); args.splice(i, 2); const tar = execFileSync('git', args.map((a) => a.replace('=zip', '=tar')), { cwd: REPO, maxBuffer: 1e8 }); assert.ok(tar.includes('# Centerpiece\n')); assert.ok(!tar.includes('# Centerpiece\r\n'));
+});
+
+test('Windows line ends break neither the skill nor a page', async (t) => {
+  const dir = await folder(t), copy = path.join(dir, 'skill'), page = path.join(dir, 'page'); await cp(SKILL, copy, { recursive: true }); await windows(copy);
+  const go = (name, ...a) => execFileSync(process.execPath, [path.join(copy, 'scripts', `${name}.mjs`), ...a], { encoding: 'utf8' });
+  go('new', page, ...SOAP, '--headline', 'Swim, then soap'); assert.match(await read(page, 'scene.js'), /import \{ moment \}/); go('render', page, '--draft'); await windows(page); go('fit', page); go('render', page, '--draft');
+});

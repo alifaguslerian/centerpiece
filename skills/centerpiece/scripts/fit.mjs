@@ -11,7 +11,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { LAYOUTS } from './choices.mjs';
 import { compose, PAGE, variantsOf } from './compose.mjs';
-import { browser, die, open, options, SCREENS, serve } from './lib.mjs';
+import { browser, die, open, options, SCREENS, serve, text as plainText } from './lib.mjs';
 import { between, DENSE_SOURCE, join, words } from './languages.mjs';
 import { misread, signature, silhouette } from './silhouette.mjs';
 
@@ -96,7 +96,7 @@ const spot = (o) => `[${[o.x, o.y].map(Math.round).join(', ')}, ${one(o.r)}]`;
 export const placesIn = (js) => { const v = js.match(/views:\s*\{[\s\S]*?object:\s*(\[[^\]]*\])[\s\S]*?object:\s*(\[[^\]]*\])/); return v ? v[1] + v[2] : ''; };
 
 export async function write(dir, L, m, p, { starter = false } = {}) {
-  const file = (n) => path.join(dir, n), html = await readFile(file('index.html'), 'utf8'); let js = await readFile(file('scene.js'), 'utf8');
+  const file = (n) => path.join(dir, n), html = await plainText(file('index.html')); let js = await plainText(file('scene.js'));
   if (!BLOCK.test(html)) die('index.html has lost its "/* layout: … */" and "/* end of layout */" comments, so there is nowhere to write the positions');
   const css = styles(L, p, m); await writeFile(file('index.html'), html.replace(BLOCK, (_, a, __, c) => a + css + c).replace(/<h1 class="[^"]*cp-headline[\s\S]*?<\/h1>/, () => markup(L, p)));
   const set = (view, value) => { const re = new RegExp(`(views:[\\s\\S]*?\\b${view}:\\s*\\{[^{}]*?object:\\s*)(\\[[^\\]]*\\]|null)(, onLetters: true)?`); if (!re.test(js)) die(`scene.js has no "views: { ${view}: { object: [x, y, radius] } }", so the object cannot be placed`); js = js.replace(re, `$1${value}`); };

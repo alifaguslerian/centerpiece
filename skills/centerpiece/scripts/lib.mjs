@@ -37,6 +37,8 @@ export function options(argv) {
   if (o.color && !o.colour) o.colour = o.color;
   return o;
 }
+/** A text file with plain line ends, whatever git or an editor on Windows made of them. */
+export const text = async (f) => (await readFile(f, 'utf8')).replace(/\r\n/g, '\n');
 export async function files(dir) { const out = []; for (const e of await readdir(dir, { withFileTypes: true }).catch(() => [])) { const p = path.join(dir, e.name); if (e.isDirectory()) out.push(...await files(p)); else out.push(p); } return out; }
 export const kb = async (f) => Math.round((await stat(f)).size / 1024);
 export const die = (m) => { console.error(m); process.exit(1); };
