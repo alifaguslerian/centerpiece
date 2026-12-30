@@ -2,7 +2,6 @@ import http from 'node:http';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SCREENS = {
@@ -24,14 +23,13 @@ export async function serve(pageDir, { alone = false } = {}) {
   return { url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() };
 }
 
-/** Playwright's own Chromium, then CHROME_PATH, then an installed Chrome. */
-export async function browser() {
-  const args = ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
-  const tries = [process.env.CHROME_PATH && { executablePath: process.env.CHROME_PATH }, {}, { channel: 'chrome' }, { channel: 'chromium' }].filter(Boolean);
-  let last;
-  for (const t of tries) { try { return await chromium.launch({ args, ...t }); } catch (e) { last = e; } }
-  throw new Error('No browser found. Run "npx playwright install chromium", or set CHROME_PATH.\n' + String(last?.message || last).split('\n')[0]);
+/** Playwright's own Chromium, then an installed Chrome or Edge. CHROME_PATH goes before all of them. Null when there is none. */
+export async function launch() {
+  const { chromium } = await import('playwright').catch(() => ({})), args = ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+  if (chromium) for (const t of [process.env.CHROME_PATH && { executablePath: process.env.CHROME_PATH }, {}, { channel: 'chrome' }, { channel: 'msedge' }, { channel: 'chromium' }].filter(Boolean)) try { return await chromium.launch({ args, ...t }); } catch { /* the next one */ }
+  return null;
 }
+export const browser = async () => await launch() || die(`This skill is not set up yet, so nothing can be drawn. Run this and wait until it says "Ready". It works from any folder:\n  node "${path.join(ROOT, 'scripts', 'setup.mjs')}"\nIf it is still downloading in another terminal, wait for that one. Do not build the page in another way meanwhile`);
 
 export function options(argv) {
   const o = { _: [] };

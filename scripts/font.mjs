@@ -7,13 +7,14 @@ import { mkdtemp, mkdir, copyFile, readFile, rm, access } from 'node:fs/promises
 import os from 'node:os';
 import path from 'node:path';
 import { options, die, files } from './lib.mjs';
+import { npm } from './npm.mjs';
 const o = options(process.argv.slice(2)), [dir, id] = o._; if (!dir || !id) die('usage: font.mjs <page-dir> <font-id> [--italic] [--weight=400]');
 if (!/^[a-z0-9-]+$/.test(id)) die(`"${id}" is not a Fontsource id. Ids look like "bodoni-moda"`);
 const tmp = await mkdtemp(path.join(os.tmpdir(), 'font-')), style = o.italic ? 'italic' : 'normal', weight = o.weight || '400';
 process.on('exit', () => rmSync(tmp, { recursive: true, force: true }));
-let done = false; const notes = []; const win = process.platform === 'win32';
+let done = false; const notes = [];
 for (const scope of o.weight ? ['@fontsource'] : ['@fontsource-variable', '@fontsource']) {
-  try { const tgz = execFileSync(win ? 'npm.cmd' : 'npm', ['pack', `${scope}/${id}`, '--silent'], { cwd: tmp, shell: win, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split('\n').pop(); execFileSync('tar', ['xzf', tgz], { cwd: tmp }); } catch { continue; }
+  try { const tgz = npm(['pack', `${scope}/${id}`, '--silent'], { cwd: tmp, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split('\n').pop(); execFileSync('tar', ['xzf', tgz], { cwd: tmp }); } catch { continue; }
   const list = (await files(path.join(tmp, 'package/files'))).map((f) => path.basename(f)), variable = scope.endsWith('variable');
   const pick = variable ? (o.axes ? [o.axes] : ['full', 'opsz', 'wdth', 'wght']).map((a) => `${id}-latin-${a}-${style}.woff2`).filter((f) => list.includes(f)).at(-1) : list.find((f) => f === `${id}-latin-${weight}-${style}.woff2`);
   if (!pick) { notes.push(`no latin ${style} file${variable ? '' : ` at weight ${weight}`} in ${scope}/${id}. Available: ${list.filter((f) => /-latin-/.test(f) && f.endsWith('woff2')).slice(0, 12).join(', ')}`); await rm(path.join(tmp, 'package'), { recursive: true, force: true }); continue; }

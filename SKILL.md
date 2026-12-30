@@ -2,7 +2,7 @@
 name: centerpiece
 description: Design and build a landing page or home page around one large centerpiece, drawn in code, that fuses with the headline, with at most one moment around it, such as a splash, steam or falling petals. Each page gets its own object, light, gradient, typeface and copy, with a separate phone composition. Use whenever the user asks for a landing page, home page, hero section, launch page, coming-soon page, brand page, title screen or 404 page, or says a site looks generic, templated, boring or AI-made, or wants something distinctive without stock photos or interactive 3D, even if they never name this skill. Draws with shaders and canvas, renders to static images, then checks the result by measuring it and looking at it. Not for dashboards, admin screens, data tables, long forms, documentation or checkout flows.
 license: MIT
-compatibility: Needs Node 20+, npm, and Chromium through Playwright. Judging the result needs an agent that can open images.
+compatibility: Needs Node 20+, npm, and Chrome, Edge or Chromium. Judging the result needs an agent that can open images.
 ---
 
 # Centerpiece
@@ -34,10 +34,10 @@ Each has a reason, so you can judge cases nobody wrote down.
 ## Set up once
 
 ```sh
-cd "$CP" && npm install && npx playwright install chromium
+node "$CP/scripts/setup.mjs"
 ```
 
-If the browser download is blocked, go on anyway: the scripts look for a Chrome that is already installed. If that folder is read-only, copy `engine`, `scripts`, `assets` and `package.json` to a writable folder and use that as `$CP`.
+It works from any folder and uses the Chrome or Edge that is already there. Only without one does it download a browser, and that can take many minutes. **Wait until it says "Ready".** Every script below needs it, and a page made by hand in the meantime is not what the user asked this skill for.
 
 ## The eight steps
 
@@ -73,12 +73,11 @@ You may leave the hand with `--because`. "It looks elegant" is no reason.
 Read the part about words in `references/color-type-copy.md`. Then build:
 
 ```sh
-node "$CP/scripts/new.mjs" <page> --name "…" --shape tall --feel warm --colour "#…" --of plant --scene soft \
-  --light … --font … --headline "…" --line "…" --action "…" --lang en      # what you leave out is the first of its list
+node "$CP/scripts/new.mjs" <page> --name "…" --shape tall --feel warm --colour "#…" --of plant --scene soft --light … --font … --headline "…" --line "…" --action "…" --lang en
 node "$CP/scripts/render.mjs" <page> --draft
 ```
 
-`--headline` may have `|` where it splits. For the layout `letter`, put the letter the object replaces in brackets, as in `B[O]LD`; a round object can only be an O or a 0. The command fetches the fonts and writes `PLAN.md`, `index.html` and `scene.js`.
+`--headline` may have `|` where it splits. For the layout `letter`, put the letter the object replaces in brackets, as in `B[O]LD`; a round object can only be an O or a 0. What you leave out is the first of its list. The command fetches the fonts and writes `PLAN.md`, `index.html` and `scene.js`.
 
 `--scene` is the technique, and decides the object you start from:
 
