@@ -14,6 +14,7 @@
     "recipes": "node scripts/recipes.mjs",
     "specimen": "node scripts/specimen.mjs",
     "sheet": "node scripts/sheet.mjs",
+    "test": "node --test tests/files.test.mjs tests/export.test.mjs",
     "pack": "git archive --format=zip --prefix=centerpiece/ -o centerpiece.skill HEAD . \":(exclude,glob)gallery/*/art/**\" \":(exclude,glob)gallery/*/fonts/**\" \":(exclude,glob)gallery/*/README.md\" \":(exclude,glob)docs/phone.webp\" \":(exclude,glob)docs/blind-test.webp\" \":(exclude,glob)docs/starters.webp\" \":(exclude,glob)README.md\" \":(exclude,glob)CONTRIBUTING.md\" \":(exclude,glob)evals/**\" \":(exclude,glob)scripts/sheet.mjs\" \":(exclude,glob)scripts/gallery.mjs\""
   },
   "dependencies": {
