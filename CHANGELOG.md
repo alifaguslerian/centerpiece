@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.3
+
+- **`fit.mjs` works when the skill is installed as a link,** as `npx skills add` may do. Before, it did nothing and did not say so, and the words were never set against the new object.
+- A page cannot be made inside the skill through such a link either.
+
 ## 0.7.2
 
 The first public release.
