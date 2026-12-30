@@ -5,7 +5,9 @@
 //        --from "upper right" --font marcellus --headline "Two|parts" --line "What this is, in twelve words." --action "Do it" \
 //        [--body figtree] [--lang en] [--because "why not from the hand"]
 import { execFileSync } from 'node:child_process';
-import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { rmSync } from 'node:fs';
+import { cp, mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { FEELS, FONTS, FROM, hand, LAYOUTS, SHAPES, WORN } from './choices.mjs';
 import { VARIANTS, variantsOf } from './compose.mjs';
@@ -49,13 +51,15 @@ const feels = Object.values(FONTS).find((g) => g[font])?.[font]; if (feels && !f
 const bad = wrong(layout, headline); if (bad) die(bad);
 if (event !== 'still' && !MOMENTS[event]) die(`--moment "${event}" does not exist. Choose from: ${h.moments.join(', ')}, still. Others: ${Object.keys(MOMENTS).filter((k) => !h.moments.includes(k)).join(', ')}`);
 if (layout === 'letter' && o.shape === 'round' && !/[oO0]/.test(letterOf(headline))) die(`People will read "O" where the "${letterOf(headline)}" should be: a round object can only be an O or a 0. Take a word that has one, or another layout from the hand: ${h.layouts.filter((k) => !k.startsWith('letter')).join(', ')}`);
-if (await access(path.join(first, 'scene.js')).then(() => true, () => false)) die(`${first} already has a page. Choose another folder`);
+const there = (await readdir(first).catch((e) => (e.code === 'ENOENT' ? [] : die(`${first} cannot be used as a folder: ${e.message}`)))).filter((f) => !/^(\.DS_Store|Thumbs\.db|\.gitkeep)$/.test(f));
+if (there.length) die(`${first} is not empty: it has ${there.slice(0, 5).join(', ')}${there.length > 5 ? ` and ${there.length - 5} more` : ''}. Nothing was changed. Give the page a new folder of its own, such as ${path.join(first, 'landing')}`);
 
 const body = o.body || h.body[0], esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), parts = headline.split('|').map((s) => s.trim()).filter(Boolean);
-await mkdir(first, { recursive: true });
-const face = (id) => execFileSync(process.execPath, [path.join(ROOT, 'scripts/font.mjs'), first, id], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
+// Build it somewhere else. It only moves to its folder when it is whole, so a page that fails leaves nothing behind and touches nothing.
+const work = await mkdtemp(path.join(os.tmpdir(), 'page-')); process.on('exit', () => rmSync(work, { recursive: true, force: true }));
+const face = (id) => execFileSync(process.execPath, [path.join(ROOT, 'scripts/font.mjs'), work, id], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
 const faces = [face(font), face(body)];
-await writeFile(path.join(first, 'index.html'), `<!doctype html><html lang="${esc(o.lang === true || !o.lang ? 'en' : o.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)}</title>
+await writeFile(path.join(work, 'index.html'), `<!doctype html><html lang="${esc(o.lang === true || !o.lang ? 'en' : o.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)}</title>
 <link rel="icon" href="art/kit.webp"><link rel="stylesheet" href="../engine/page.css"><style>
 ${faces.join('\n')}
 :root{--cp-display:"${font}",serif;--cp-body:"${body}",sans-serif;--cp-ground:${C.stops[1]};--cp-ink:${C.ink};--cp-accent:${C.accent};--cp-on-accent:${C.on};--cp-round:.4em}
@@ -79,15 +83,16 @@ const alone = "const thing = stage.blank(); object(thing, o); stage.put(thing); 
 const acted = (event === 'still' ? js : js.replace(/if \(o\) object\(stage, o\);/, 'if (!o) return;\n      object(stage, o);').replace(/const ball = stage\.blank\(\); object\(ball, o\); stage\.put\(ball\);[^\n]*|(?<=\n      )object\(stage, o\);/, `${alone}\n      // The moment: ${MOMENTS[event][0]}. Add \`at: 2\` to move it to two o'clock, or \`size: 1.3\`. The object must show the cause: ${MOMENTS[event][1]}.\n      ${momentCode(event, { of: o.of, object: o.colour, seed: h.seed })}`)
   .replace(/(from '\/engine\/canvas\.js';\n)/, "$1import { moment } from '/engine/effects.js';\n").replace('\nexport const layers', `${spare}\nexport const layers`))
   .replace(/stage\.solid\(\{ shape, material,/, o.of === 'metal' && o.feel !== 'playful' ? "stage.solid({ real: true, /* real metal; leave this out for a softer, drawn look */ shape, material," : '$&');
-await writeFile(path.join(first, 'scene.js'), acted.replace(/views: (\{.*\}),\n/, 'views: $1, // [x, y, radius] in page pixels, written by fit.mjs\n'));
+await writeFile(path.join(work, 'scene.js'), acted.replace(/views: (\{.*\}),\n/, 'views: $1, // [x, y, radius] in page pixels, written by fit.mjs\n'));
 // Compose around the placeholder, so that the page works from the start. fit.mjs does it again with the real object.
 const note = { name, layout, variant, headline, font, from, shape: o.shape, feel: o.feel, ink: C.ink, lightest: C.dark ? C.stops.at(-1) : C.stops[0], spare: h.layouts.find((k) => !k.startsWith(`${layout}/`) && !k.startsWith('letter')) }, b = await browser(); let done = null, others = [];
 // If the layout cannot hold these words, take the other one from the hand, instead of sending the agent back.
 const spare_ = h.layouts.map((k) => k.split('/')).filter(([k]) => k !== layout && k !== 'letter'), tries = [[layout, variant], ...spare_];
-try { let m; for (const [k, v0] of tries) { note.layout = k; note.headline = forms(said)[k] ?? said; m = await measure(b, first, note); for (const v of [v0, ...variantsOf(k).filter((q) => q !== v0)]) { const p = plan(m, k, v, note.headline, name); if (!p) continue; note.variant = v; await write(first, note, m, p, { starter: true }); done = p; break; } if (done) break; } if (!done) others = rank(m, headline).slice(0, 4).map((r) => `${r.layout}/${r.variant}`); } finally { await b.close(); }
-if (!done) { for (const f of ['index.html', 'scene.js', 'art', 'fonts']) await rm(path.join(first, f), { recursive: true, force: true }); die(`"${layout}" cannot hold this headline in ${font} beside such an object. Shorten the headline, take a narrower font${others.length ? `, or choose a layout that can: ${others.join(', ')}` : ''}`); }
+try { let m; for (const [k, v0] of tries) { note.layout = k; note.headline = forms(said)[k] ?? said; m = await measure(b, work, note); for (const v of [v0, ...variantsOf(k).filter((q) => q !== v0)]) { const p = plan(m, k, v, note.headline, name); if (!p) continue; note.variant = v; await write(work, note, m, p, { starter: true }); done = p; break; } if (done) break; } if (!done) others = rank(m, headline).slice(0, 4).map((r) => `${r.layout}/${r.variant}`); } finally { await b.close(); }
+if (!done) die(`"${layout}" cannot hold this headline in ${font} beside such an object. Shorten the headline, take a narrower font${others.length ? `, or choose a layout that can: ${others.join(', ')}` : ''}`);
 const text = (await readFile(path.join(ROOT, 'assets/PLAN.md'), 'utf8')).replace('**Light.** Where it comes from and what time it feels like. Gradient. Display font and body font.', `**Light.** ${C.say}, from ${from === 'behind the object' ? from : `the ${from}`.replace('the straight', 'straight').replace('the low', 'low')}. ${C.stops.join(' ')}. Headline font ${font}, body font ${body}.${strays.length ? ` Not from the hand (${strays.join(', ')}): ${o.because}` : ''}`)
   .replace('**Relation.** How the text and the object need each other. Wide: … Phone: …', `**Relation.** ${note.layout}/${note.variant}: ${LAYOUTS[note.layout].say.toLowerCase()}; ${VARIANTS[note.layout][note.variant]}. Wide: … Phone: …`).replace('**Words.** Headline / sentence / action.', `**Words.** ${parts.join(' ').replace(/[[\]]/g, '')} / ${line} / ${action}`)
   .replace(/\*\*Moment\.\*\*[^\n]*/, event === 'still' ? '**Moment.** Still, because …' : layout === 'letter' ? '**Moment.** Still, because the object is a letter here, and a letter has to stand.' : `**Moment.** ${MOMENTS[event][0][0].toUpperCase()}${MOMENTS[event][0].slice(1)} (${event}). On the object you see: …`);
-await writeFile(path.join(first, 'PLAN.md'), text);
-console.log(`${first} is a working page with a placeholder object${event !== 'still' && layout !== 'letter' ? ` and a moment: ${MOMENTS[event][0]}` : ''}${note.variant !== variant || note.layout !== layout ? ` (${note.layout}/${note.variant}, because ${layout}/${variant} cannot hold these words)` : ''}. Look at it now:\n  node scripts/render.mjs ${first} --draft\nThen replace the object in scene.js, one part at a time. As soon as its outline is right:\n  node scripts/fit.mjs ${first}\nIt measures your object and composes the page around it. Until then the layout belongs to the placeholder.`);
+await writeFile(path.join(work, 'PLAN.md'), text); await writeFile(path.join(work, '.gitignore'), '# Photographs and reports for whoever makes the page. render.mjs and check.mjs write them again.\nshots/\nreport.json\n');
+await mkdir(first, { recursive: true }); await cp(work, first, { recursive: true });
+console.log(`${first} is a working page with a placeholder object${event !== 'still' && layout !== 'letter' ? ` and a moment: ${MOMENTS[event][0]}` : ''}${note.variant !== variant || note.layout !== layout ? ` (${note.layout}/${note.variant}, because ${layout}/${variant} cannot hold these words)` : ''}. Look at it now:\n  node scripts/render.mjs ${first} --draft\nThen replace the object in scene.js, one part at a time. As soon as its outline is right:\n  node scripts/fit.mjs ${first}\nIt measures your object and composes the page around it. Until then the layout belongs to the placeholder.\nThis folder is the workshop. export.mjs makes the website from it.`);
