@@ -17,6 +17,24 @@ stage.draw((c) => { c.translate(...at); c.scale(k, k); /* draw around (0,0) */ }
 | `linear`, `radial` | Gradients from `[[0, '#…'], [1, '#…']]` |
 | `glow(c, x, y, r, color, strength)` | Light added on top |
 
+**Made things need exact parts.** A wheel, a lid or a row of holes drawn from hand-typed curves looks dented, and then nobody recognises it. `shapes.js` returns path strings around (0, 0) that you join with `+` and give to `new Path2D(…)`:
+
+```js
+import { disc, oval, box, poly, wedge, star, gear, ring, cut, around, row } from '/engine/shapes.js';
+```
+
+| Part | What it is |
+| --- | --- |
+| `disc(x, y, r)`, `oval(x, y, rx, ry, turn)`, `ring(x, y, R, r)` | Circles, ellipses and bands |
+| `box(x, y, w, h, round, turn)` | A rectangle by its middle, with round corners. With `round` at half its height it is a pill |
+| `poly([[x, y], …], round)` | Any shape with straight sides, corners rounded alike |
+| `wedge(x, y, R, r, from, to)` | A slice of a ring, in degrees from the top, clockwise |
+| `star(x, y, R, r, n)`, `gear(x, y, R, r, n, round)` | Points and teeth |
+| `cut.disc(…)`, `cut.box(…)`, `cut.wedge(…)`, … | The same part as a hole |
+| `around(n, radius, (x, y, deg) => …)`, `row(n, [x, y], [x, y], (x, y) => …)` | Copies around a circle or along a line |
+
+Curves by hand are for what grew or was drawn: leaves, cloth, letters.
+
 ## What makes strands look real
 
 1. **Draw one part very well, then repeat it.** If a single petal is dull, four hundred are dull.
@@ -57,6 +75,14 @@ stage.draw((c) => { const path = new Path2D('M128 138C128 118 158 120 158 144C15
   c.save(); c.translate(7, 12); c.filter = 'blur(5px)'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 11; c.stroke(path); c.restore();
   c.globalCompositeOperation = 'lighter'; for (const [blur, width, color] of [[34, 26, 'rgba(255,70,40,.75)'], [10, 14, 'rgba(255,90,50,.8)']]) { c.save(); c.filter = `blur(${blur}px)`; c.strokeStyle = color; c.lineWidth = width; c.stroke(path); c.restore(); }
   c.globalCompositeOperation = 'source-over'; for (const [width, color] of [[11, '#ff5a30'], [7, '#ffa070'], [3.6, '#fff6ea']]) { c.strokeStyle = color; c.lineWidth = width; c.stroke(path); } });
+```
+
+**A made thing from exact parts** (wheels, lids, dials, tools). Few colours, a shadow under every layer, and holes that show what lies below.
+
+```js
+const layer = (color, path, lift) => { const s = stage.blank(); s.draw((c) => { const p = new Path2D(path); c.translate(128, 128); c.scale(112, 112); c.fillStyle = color; c.fill(p); c.clip(p); c.lineWidth = 0.02; c.strokeStyle = 'rgba(255,255,255,.4)'; c.translate(0.008, 0.01); c.stroke(p); }); stage.shadow(s, { dx: lift * 0.5, dy: lift, blur: lift, color: 'rgba(50,20,10,.4)' }).put(s); };
+layer('#5a2a1c', disc(0, 0, 0.8), 2); layer('#e2a03a', gear(0, 0, 1, 0.84, 16, 0.03) + around(5, 0.52, (x, y, deg) => cut.wedge(0, 0, 0.68, 0.36, deg - 24, deg + 24)), 5);
+layer('#c4452e', ring(0, 0, 0.3, 0.12), 4); layer('#fff3dc', around(6, 0.21, (x, y) => disc(x, y, 0.028)), 1);
 ```
 
 **Flat shapes with a horizon** (posters, stamps, paper cuts, skylines). Few colours, and each layer lighter as it gets further away.

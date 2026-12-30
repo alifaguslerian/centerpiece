@@ -33,6 +33,7 @@ The first rows are inside `skills/centerpiece/`.
 | `scripts/words.mjs` | Boxes around every letter and button on the first screen, for all screen sizes. `render.mjs` gives them to scenes that use `scatter`, and writes where the pieces landed to `pieces.json` |
 | `assets/scenes/` | The five starting objects. `/*VIEWS*/`, `/*GROUND*/` and `/*SHADE*/` are filled in by `new.mjs` |
 | `engine/` | Runs in the browser while drawing. Visitors never download it, except `page.css` |
+| `engine/shapes.js` | Exact parts for flat drawings, as path strings. The starting object `graphic.js` shows them, because agents copy what is there |
 | `scripts/check.mjs` | What can be measured. `picture.mjs` holds the numbers about light, colour, size and empty space |
 | `gallery/` in the skill | Copies of each `scene.js`, two whole pages and one overview, for agents to learn from. Never edit them: `npm run examples` writes them |
 

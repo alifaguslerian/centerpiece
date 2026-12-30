@@ -22,7 +22,7 @@ try {
     const text = await readFile(path.join(ROOT, `references/drawing-${kind}.md`), 'utf8'), recipes = text.split(/^## Recipes$/m)[1].split(/^## /m)[0];
     const blocks = [...recipes.matchAll(/\*\*(.+?)\*\*[\s\S]*?```(?:glsl|js)\n([\s\S]*?)```/g)].map((m) => ({ name: m[1], code: m[2] }));
     const dir = await mkdtemp(path.join(os.tmpdir(), 'recipes-'));
-    await writeFile(path.join(dir, 'scene.js'), `import { random, noise, fbm, through, seeds, shuffle, linear, radial, glow } from '/engine/canvas.js';\nimport { FINE_METAL } from '/engine/finemetal.js';\nimport * as fx from '/engine/effects.js';\nexport const layers = {${blocks.map((x, i) => `r${i}:{${wrap(x.code, i)}}`).join(',\n')}};`);
+    await writeFile(path.join(dir, 'scene.js'), `import { random, noise, fbm, through, seeds, shuffle, linear, radial, glow } from '/engine/canvas.js';\nimport { FINE_METAL } from '/engine/finemetal.js';\nimport { around, box, cut, disc, gear, oval, poly, ring, row, star, wedge } from '/engine/shapes.js';\nimport * as fx from '/engine/effects.js';\nexport const layers = {${blocks.map((x, i) => `r${i}:{${wrap(x.code, i)}}`).join(',\n')}};`);
     const s = await serve(dir), pictures = [];
     for (let i = 0; i < blocks.length; i++) {
       const page = await b.newPage(); await page.goto(`${s.url}/engine/stage.html?scene=/page/scene.js&layer=r${i}&view=&draft=0.75`); await page.waitForFunction(() => window.result, null, { timeout: 300000 });
