@@ -28,11 +28,11 @@ Ask for a page in your own words.
 
 > Home page for a shop that sells second-hand cameras. In French, please.
 
-The agent writes down five candidate objects, picks one, and decides what has just happened to it, or why it should stay still. It decides how the words and the object need each other, then draws, looks at the result, fixes the worst part and measures the rest. A home page goes on below the first screen, with scenes that answer a customer's next questions. You get plain HTML, CSS and images, usually 100 to 350 KB for a visitor. Visitors never run the drawing code.
+The agent writes down five candidate objects, picks one, and decides what has just happened to it, or why it should stay still. It decides how the words and the object need each other, then draws, looks at the result, fixes the worst part and measures the rest. A home page goes on below the first screen, with scenes that answer a customer's next questions. You get plain HTML, CSS and images, less than 350 KB for a visitor in every page of the gallery. Visitors never run the drawing code.
 
 Its choices are in a file called `PLAN.md`, so you can disagree before the drawing starts. Say so if you want to approve the plan first.
 
-**Any language.** The fonts are chosen by the letters your words need, from Turkish and Vietnamese to Chinese, Hindi and Arabic, and pages that read from the right are composed from the right.
+**Not only English.** The fonts are chosen by the letters your words need, from Turkish and Vietnamese to Chinese, Hindi and Arabic, and pages that read from the right are composed from the right.
 
 **Your files are safe.** A page gets a new folder of its own. The export never replaces or deletes a file that it did not write.
 
