@@ -6,7 +6,9 @@
 
 A skill that teaches AI coding agents to build a landing page around one big thing, with the words built into it. No cards, no boxes, no divider lines, no stock photos. The object is drawn by code and saved as a picture, so visitors get a fast, ordinary website.
 
-![Twenty-seven home pages, each built around one large object](skills/centerpiece/gallery/all.webp)
+[![Twenty-seven home pages, each built around one large object](skills/centerpiece/gallery/all.webp)](https://alifaguslerian.github.io/centerpiece/)
+
+**[Open all 27 pages](https://alifaguslerian.github.io/centerpiece/)** in your browser, on a computer or a phone.
 
 [Start](#start) · [What you get](#what-you-get) · [How it works](#how-it-works) · [Your own project](#in-a-project-you-already-have) · [Does it work?](#does-it-work) · [Gallery](#gallery) · [Questions](#questions)
 
@@ -140,7 +142,7 @@ The [skills CLI](https://github.com/vercel-labs/skills) supports Claude Code, Co
 
 ## Gallery
 
-Click a picture for the plan, the drawing code and the finished art. The businesses are invented, and most of the words are Indonesian. These pages show the look: most of their buttons lead nowhere, and many plans are older than today's rules, so the checker is gentler with them than with yours.
+[Open them as a visitor would](https://alifaguslerian.github.io/centerpiece/), or click a picture here for the plan, the drawing code and the finished art. The businesses are invented, and most of the words are Indonesian. These pages show the look: most of their buttons lead nowhere, and many plans are older than today's rules, so the checker is gentler with them than with yours.
 
 <table>
 <tr>
@@ -250,6 +252,7 @@ Open `my-page/shots/wide.png`. The page works, with a pear where your soap shoul
 | [`skills/centerpiece/scripts/`](skills/centerpiece/scripts) | Set up, build, compose, draw, check, fetch fonts, export |
 | [`gallery/`](gallery) | The 27 examples, complete |
 | [`evals/`](evals) | The test requests and the results |
+| [`website/`](website) | The front page of the [online gallery](https://alifaguslerian.github.io/centerpiece/) |
 | [`tests/`](tests), [`tools/`](tools) | For people who change the skill |
 
 </details>
