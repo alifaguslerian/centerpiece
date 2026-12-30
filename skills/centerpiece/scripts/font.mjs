@@ -9,7 +9,7 @@ import { rmSync } from 'node:fs';
 import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { die, files, options } from './lib.mjs';
+import { command, die, files, options } from './lib.mjs';
 import { npm } from './npm.mjs';
 import { covers, follow, lettersIn } from './site.mjs';
 
@@ -31,9 +31,10 @@ for (const scope of o.weight ? ['@fontsource'] : ['@fontsource-variable', '@font
   const latin = [...parts.values()].find((p) => p.file.startsWith(`${id}-latin-${axis}-`)), take = new Set(latin && !o.add ? [latin] : []), lost = [];
   for (const c of new Set(text)) { if (/\s/.test(c) || [...take].some((p) => covers(p.range, c))) continue; const p = [...parts.values()].filter((q) => covers(q.range, c)).sort((a, b) => (b === latin) - (a === latin) || /-extra-/.test(a.file) - /-extra-/.test(b.file))[0]; if (p) take.add(p); else if (lettersIn(c).length) lost.push(c); }
   if (o.strict && lost.length) { console.log(`lost ${lost.join('')}`); process.exit(2); }
-  if (!take.size) die(`${id} has none of these letters: ${text.trim().slice(0, 20)}. Choose a font that was made for this writing: node scripts/new.mjs "Business name" … --lang …`);
+  if (!take.size) die(`${id} has none of these letters: ${text.trim().slice(0, 20)}. Choose a font that was made for this writing: ${command('new', 'Business name')} … --lang …`);
+  const licence = await readFile(path.join(pack, 'LICENSE')).catch(() => die(`${id} comes without its licence text, and a font may not be passed on without it. Choose another one`));
   await mkdir(path.join(dir, 'fonts'), { recursive: true }); for (const p of take) await copyFile(path.join(pack, 'files', p.file), path.join(dir, 'fonts', p.file));
-  await copyFile(path.join(pack, 'LICENSE'), path.join(dir, 'fonts', `${id}-LICENSE.txt`)).catch(() => {});
+  await writeFile(path.join(dir, 'fonts', `${id}-LICENSE.txt`), licence);
   // The first file answers for everything, the later ones for their own letters.
   const out = [...take].map((p, i) => `@font-face{font-family:"${id}";src:url(fonts/${p.file}) format("woff2");font-weight:${variable ? p.weight || '400' : weight};font-style:${style};${p.stretch && /-(wdth|full)-/.test(p.file) ? `font-stretch:${p.stretch};` : ''}font-display:swap${p.range && (i || o.add || p !== latin) ? `;unicode-range:${p.range.replace(/\s+/g, '')}` : ''}}`);
   if (lost.length) console.error(`! ${id} has no ${lost.slice(0, 12).join(' ')}. A browser will show ${lost.length > 1 ? 'them' : 'it'} in another font`);

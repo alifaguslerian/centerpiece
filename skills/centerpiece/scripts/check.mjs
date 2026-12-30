@@ -2,7 +2,7 @@
 // Everything about a page that can be measured. Passing means nothing is broken; it does not mean the page is good.
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { serve, browser, options, open, SCREENS, files, kb, die, ROOT, text } from './lib.mjs';
+import { serve, browser, options, open, SCREENS, files, kb, command, die, ROOT, text } from './lib.mjs';
 import { WORN } from './choices.mjs';
 import { follows } from './compose.mjs';
 import { BLOCK, letterOf, placesIn } from './fit.mjs';
@@ -93,11 +93,12 @@ async function fonts(page) {
     const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: `[data-asked="${i}"]` }), used = (await cdp.send('CSS.getPlatformFontsForNode', { nodeId })).fonts.filter((f) => !f.isCustomFont && !others.some((o) => f.familyName.toLowerCase().startsWith(o.toLowerCase())));
     if (used.length) lost.set(family, new Set([...(lost.get(family) || []), ...missing]));
   }
-  for (const [family, set] of lost) { const l = [...set].join(''); fail('fonts', `${family} is shown without its own ${[...set].slice(0, 10).join(' ')}${set.size > 10 ? ' …' : ''}, so other fonts are mixed in. Run: node "${path.join(ROOT, 'scripts/font.mjs')}" ${dir} ${family} --add "${l.slice(0, 60)}"   If the font does not have them, take one that does: new.mjs "Business name" … --lang … lists some`); }
+  for (const [family, set] of lost) { const l = [...set].join(''); fail('fonts', `${family} is shown without its own ${[...set].slice(0, 10).join(' ')}${set.size > 10 ? ' …' : ''}, so other fonts are mixed in. Run: ${command('font', dir, family, '--add', l.slice(0, 60))}   If the font does not have them, take one that does: new.mjs "Business name" … --lang … lists some`); }
   await cdp.detach();
 }
 
 if (!await stat(path.join(dir, 'index.html')).catch(() => null)) die(`${dir} has no index.html`);
+if (!/class\s*=\s*["'][^"']*\bcp-headline\b/.test(await text(path.join(dir, 'index.html')))) die(`${dir} is not a page made by new.mjs, so there is nothing to compare it with. Nothing was changed`);
 const REPO = path.join(ROOT, '../..'), inGallery = path.resolve(dir).startsWith(path.join(REPO, 'gallery') + path.sep) && !!await stat(path.join(REPO, 'evals')).catch(() => null), note = JSON.parse(await readFile(path.join(dir, 'layout.json'), 'utf8').catch(() => 'null')), loose = JSON.parse(await readFile(path.join(dir, 'pieces.json'), 'utf8').catch(() => 'null')), site = await serve(dir), b = await browser();
 try {
   for (const [name, size] of Object.entries(SCREENS)) {
@@ -166,7 +167,9 @@ try {
     await p.close();
   }
   for (const f of await files(path.join(dir, 'art'))) { const size = await kb(f), limit = /-tall/.test(f) ? 250 : 300; if (size > limit) fail('size', `${path.basename(f)} is ${size} KB, the limit is ${limit}`); }
-  if (!(await files(path.join(dir, 'fonts'))).some((f) => /LICENSE/i.test(f))) fail('fonts', 'no license file next to the fonts');
+  { // Every font that a page uses travels with its own licence.
+    const { files: used } = await follow(dir), beside = (await files(path.join(dir, 'fonts'))).map((f) => path.basename(f).match(/^(.+)-LICEN[SC]E/i)?.[1]).filter(Boolean);
+    for (const n of used) if (/\.(woff2?|ttf|otf)$/i.test(n) && !beside.some((id) => path.basename(n).startsWith(`${id}-`) || path.parse(n).name === id)) fail('fonts', `${n} has no licence beside it. font.mjs fetches both. For a font of your own, put its terms into fonts/${path.parse(n).name}-LICENSE.txt`); }
   { // Is this the drawing that scene.js describes, at full size?
     const { old, drafts } = await pictures(dir), are = (l) => `${l.join(', ')} ${l.length > 1 ? 'are' : 'is'}`;
     if (old.length) fail('picture', `${are(old)} older than scene.js, so the page does not show your last changes. Run render.mjs again`); else if (drafts.length) fail('picture', `${are(drafts)} still a half-size draft. Run render.mjs without --draft, and look at it once more`); }
@@ -185,7 +188,7 @@ try {
       if (r.empty > hole) warn(screen, `a rectangle of ${Math.round(r.empty * 100)}% of the screen holds neither picture nor words, and nearly every gallery page leaves less. Is it calm on purpose, or left over? Move or enlarge the object`);
     }
     if (n.light < 0.4 && n.colour < 0.4 && look.ink.l > 0.8 && look.button && look.button.s > 0.3 && look.button.h > 20 && look.button.h < 58) warn('house look', 'dark ground, cream words and an amber button: that is what most agents make for any business. Change at least two of the three');
-    if (WORN.includes(look.family)) warn('house look', `${look.family} is in the gallery or on every second generated page. Take a font from the hand: node scripts/new.mjs "Business name" --shape … --feel …`);
+    if (WORN.includes(look.family)) warn('house look', `${look.family} is in the gallery or on every second generated page. Take a font from the hand: ${command('new', 'Business name')} --shape … --feel …`);
     await page.close();
     // Work that was skipped shows in the picture, so it is a fault.
     const html = await text(path.join(dir, 'index.html')), scene = await text(path.join(dir, 'scene.js')).catch(() => ''), plan = await text(path.join(dir, 'PLAN.md')).catch(() => '');
@@ -208,7 +211,9 @@ try {
   }
 } finally { await b.close(); site.close(); }
 
-await writeFile(path.join(dir, 'report.json'), JSON.stringify({ passed: !fails.length, fails, warnings: warns }, null, 2));
+{ // Somebody else's report.json is not ours to replace.
+  const f = path.join(dir, 'report.json'), there = await readFile(f, 'utf8').catch(() => null), ours = there === null || (() => { try { const r = JSON.parse(there); return Array.isArray(r.fails) && Array.isArray(r.warnings); } catch { return false; } })();
+  if (ours) await writeFile(f, JSON.stringify({ passed: !fails.length, fails, warnings: warns }, null, 2)); else console.log('! report.json here belongs to something else, so it was left alone'); }
 for (const f of fails) console.log(`x ${f.screen.padEnd(13)} ${f.msg}`); for (const w of warns) console.log(`! ${w.screen.padEnd(13)} ${w.msg}`);
 console.log(fails.length ? `\n${fails.length} to fix` : '\nNothing is broken. Now open shots/wide.png and shots/phone.png and judge the picture.');
 process.exit(fails.length ? 1 : 0);
