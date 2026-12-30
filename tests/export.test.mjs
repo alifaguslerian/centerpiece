@@ -38,3 +38,10 @@ test('drafts and pictures of an older drawing do not pass', async (t) => {
   await change(path.join(page, 'scene.js'), "'#ffdcc0'", "'#ffd0b0'"); r = await run('check', page); assert.equal(r.code, 1); assert.match(r.said, /older than scene\.js/);
   const shots = await run('render', page, '--shots'); assert.match(shots.said, /drawing again first/); r = await run('check', page); assert.equal(r.code, 0, r.said);
 });
+
+test('an agent that cannot see says so, and can still hand the page over', async (t) => {
+  const dir = await folder(t), page = await finished(dir), plan = await read(page, 'PLAN.md'), head = plan.split('## Rounds')[0];
+  await put(page, { 'PLAN.md': `${head}## Rounds\n\n1. Looked fine.\n` }); assert.match((await run('check', page)).said, /x plan\s+PLAN\.md has 1 rounds/);
+  await put(page, { 'PLAN.md': `${head}## Rounds\n\nNot seen: I cannot open images.\n` });
+  const r = await run('export', page, '--out', path.join(dir, 'site')); assert.equal(r.code, 0, r.said); assert.match(r.said, /! unseen\s+.*nobody has looked/);
+});

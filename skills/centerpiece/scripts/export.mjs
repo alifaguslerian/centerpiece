@@ -35,6 +35,7 @@ await put('kit/README.md', `# Using this world on inner pages
 - \`object.webp\` is the object on a transparent background. Use it small: loading, empty states, 404, the favicon.
 - Do not repeat the big picture. A catalogue, a table or a checkout is there to be finished quickly, so keep it plain.
 - Photos of things for sale stay real photos.
+- This website is yours, for any use. \`page.css\` comes from Centerpiece and needs no credit. The fonts keep their own licences, which lie beside them.
 - \`files.json\` lists what the export wrote, so that the next export replaces its own files and no others.
 `);
 

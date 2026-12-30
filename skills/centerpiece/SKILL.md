@@ -133,9 +133,10 @@ Open `shots/wide.png` and `shots/phone.png`, then a close-up of the object and o
 
 If you can start a second agent, give it only the two screenshots and these questions. You will like your own drawing more than a stranger does. `references/mistakes.md` lists what usually goes wrong and why.
 
-When the picture is good, measure it:
+When the picture is good, draw it at full size and measure it:
 
 ```sh
+node "$CP/scripts/render.mjs" <page>
 node "$CP/scripts/check.mjs" <page>
 ```
 
@@ -149,7 +150,7 @@ Fix everything marked `x`. That includes an unfinished plan and fewer than three
 node "$CP/scripts/export.mjs" <page> --out <folder>
 ```
 
-The folder holds the finished website, plus `kit/`: colours, type and a cut-out of the object for inner pages. In a React, Vue or similar project, move the markup into a component, load `page.css` with it, and put `art/` and `fonts/` with the other static files. Keep the class names and the `--u` unit, because the words are placed with them.
+It opens the result on its own and stops if anything is missing. It never replaces files that it did not write, so give it a new folder, or the one from last time. The folder holds the finished website, plus `kit/`: colours, type and a cut-out of the object for inner pages. In a React, Vue or similar project, move the markup into a component, load `page.css` with it, and put `art/` and `fonts/` with the other static files. Keep the class names and the `--u` unit, because the words are placed with them.
 
 Tell the user:
 
@@ -164,7 +165,7 @@ If the user says it is ugly, it is ugly, even when every check passes. Ask what 
 
 ## When something is missing
 
-- **You cannot open images.** Do not say the page is finished. Give the user the screenshots and say nobody has looked at them yet.
+- **You cannot open images.** You can still build the page, because the scripts measure it. Stay close to the starting object and change it in small steps. Under Rounds in `PLAN.md` write `Not seen: I cannot open images`, instead of rounds you did not do. Then check and export work. Do not say the page is finished: give the user `shots/all.png` and `shots/glance.png`, say that nobody has looked at them yet, and ask what they see.
 - **There is no browser,** and `CHROME_PATH` does not help either. Say so. Do not deliver a page that has never been drawn.
-- **You have an image generator and the object is hard to draw in code.** Code comes first. The end of `references/drawing-strands.md` shows how to place a generated object. Tell the user which part was generated, because it can cost money.
+- **You have an image generator and the object is hard to draw in code.** Code comes first. The end of `references/drawing-strands.md` shows how to place a generated object. Ask the user before you use it, because it can cost money, and say afterwards which part was generated.
 - **The user wants movement.** Nothing moves by default. If they ask, move one thing slowly with CSS and switch it off under `prefers-reduced-motion`.
