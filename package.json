@@ -6,12 +6,13 @@
   "license": "MIT",
   "scripts": {
     "setup": "node skills/centerpiece/scripts/setup.mjs",
-    "test": "node --test --test-concurrency=2 tests/files.test.mjs tests/export.test.mjs tests/skill.test.mjs tests/languages.test.mjs tests/shapes.test.mjs",
+    "test": "node --test --test-concurrency=2 tests/files.test.mjs tests/export.test.mjs tests/skill.test.mjs tests/languages.test.mjs tests/shapes.test.mjs tests/website.test.mjs",
     "examples": "node tools/examples.mjs",
     "gallery": "node tools/gallery.mjs",
     "recipes": "node tools/recipes.mjs",
     "starters": "node tools/starters.mjs",
     "sheet": "node tools/sheet.mjs",
+    "website": "node tools/website.mjs",
     "pack": "git -c core.autocrlf=false -c core.eol=lf archive --format=zip --prefix=centerpiece/ -o centerpiece.skill HEAD:skills/centerpiece"
   },
   "engines": {

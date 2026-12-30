@@ -44,6 +44,7 @@ The rest stays in the repository.
 | `gallery/` | 27 finished pages. The drawings are committed, the screenshots are not |
 | `evals/` | Eight test requests and the results |
 | `tests/` | What must never happen again: lost files, broken exports, an incomplete skill |
+| `website/` | The front page of the [online gallery](https://alifaguslerian.github.io/centerpiece/) and a photo of every page. `tools/website.mjs` joins them with `gallery/`, and GitHub publishes the result after each push to main |
 | `tools/` | `examples`, `gallery`, `starters` and `recipes` write pictures and copies again (`npm run recipes -- --check` only looks); `sheet` compares many pages |
 
 ## After a change
@@ -53,7 +54,8 @@ The rest stays in the repository.
 | Anything | `npm test` |
 | `engine/`, or code in `references/drawing-*.md` | `npm run recipes`, then look at `references/recipes-*.webp` |
 | `engine/` | Copy a gallery page that uses it, render the copy, and compare it with the original |
-| A page in `gallery/` | `npm run examples`, and `npm run gallery` for the overview |
+| A page in `gallery/` | `npm run examples`, `npm run gallery` for the overview, and `npm run website -- --photos <page>` for the online gallery |
+| `website/` | `npm run website -- --look`, then open it wide and as a phone |
 | `scripts/check.mjs` or `page.css` | `check.mjs` on all 27 gallery pages. None may show an `x` |
 | `choices.mjs`, `compose.mjs`, `fit.mjs`, `new.mjs` or a starting object | Build each layout with a narrow font and a wide one, a short headline and a long one. Then `npm run sheet -- <folder>` puts them in one picture |
 
@@ -75,7 +77,7 @@ Always open the pictures. Every serious mistake in this project passed the check
 - GLSL cannot choose a struct with `? :`. Use `if (…) return …;`.
 - A picture that covers everything grows fast in size. Limits are 300 KB wide and 250 KB tall. Lower `quality` before `scale`.
 - `check.mjs` cannot read letters drawn into a picture.
-- `README.md` is written by hand now. If a gallery page is added, add its picture to the table in README.md, place it in `tools/gallery.mjs`, then run `npm run examples` and `npm run gallery`.
+- `README.md` is written by hand now. If a gallery page is added, add its picture to the table in README.md, place it in `tools/gallery.mjs` and `tools/website.mjs`, then run `npm run examples`, `npm run gallery` and `npm run website -- --photos <page>`.
 
 ## Release
 
