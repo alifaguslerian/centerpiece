@@ -1,3 +1,6 @@
+// From the gallery, and older than your page. Learn from it how the parts are built. Your own scene.js keeps the frame that new.mjs gave it, with
+// `export const object = (stage, [x, y, r]) => …`, because fit.mjs measures that.
+
 const chocolate = /* glsl */ `
 float height(vec2 p){
   vec2 d=p-vec2(.34,.10);float r=length(d),a=atan(d.y,d.x);

@@ -1,3 +1,6 @@
+// From the gallery, and older than your page. Learn from it how the parts are built. Your own scene.js keeps the frame that new.mjs gave it, with
+// `export const object = (stage, [x, y, r]) => …`, because fit.mjs measures that.
+
 const sky = /* glsl */ `
 vec4 paint(vec2 at){
   vec2 u=at/u_page;u.y=1.-u.y;vec3 c=mix(hex(0xffb184),hex(0xffe3c0),smoothstep(0.,.34,u.y));c=mix(c,hex(0xbfe2f2),smoothstep(.28,.62,u.y));c=mix(c,hex(0x63b0e6),smoothstep(.55,1.08,u.y));

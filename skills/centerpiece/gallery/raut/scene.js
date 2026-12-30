@@ -1,3 +1,6 @@
+// From the gallery, and older than your page. Learn from it how the parts are built. Your own scene.js keeps the frame that new.mjs gave it, with
+// `export const object = (stage, [x, y, r]) => …`, because fit.mjs measures that.
+
 import { backdrop, noise, fbm, random } from '/engine/canvas.js';
 
 // A freshly sharpened pencil has just drawn the line under the headline. The shavings and the graphite dust are what is left of the sharpening.

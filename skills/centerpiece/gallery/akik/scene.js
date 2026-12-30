@@ -1,3 +1,6 @@
+// From the gallery, and older than your page. Learn from it how the parts are built. Your own scene.js keeps the frame that new.mjs gave it, with
+// `export const object = (stage, [x, y, r]) => …`, because fit.mjs measures that.
+
 const agate = /* glsl */ `
 vec3 band(float v){vec3 c=mix(hex(0x04211b),hex(0x0a5a47),smoothstep(.12,.36,v));c=mix(c,hex(0x17a07c),smoothstep(.36,.5,v));c=mix(c,hex(0x7fdcb8),smoothstep(.5,.63,v));return mix(c,hex(0xe9fbef),smoothstep(.63,.8,v));}
 vec4 paint(vec2 at){

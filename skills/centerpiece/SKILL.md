@@ -11,7 +11,7 @@ One page. One centerpiece. Drawn in code.
 
 You are making the front door of a product: one big thing, a few words that need it, and nothing without a reason. Code draws it once and saves an image, so visitors download a picture, not a program.
 
-`$CP` below means the full path of the folder this file is in. Before you start, look at `$CP/gallery/all.webp`: 27 example pages that set the bar.
+`$CP` below means the full path of the folder this file is in. Before you start, look at `$CP/gallery/all.webp`: 27 example pages that set the bar. If you cannot open images, first read **When something is missing** at the end.
 
 ## When not to use it
 

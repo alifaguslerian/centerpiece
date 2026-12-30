@@ -1,3 +1,6 @@
+// From the gallery, and older than your page. Learn from it how the parts are built. Your own scene.js keeps the frame that new.mjs gave it, with
+// `export const object = (stage, [x, y, r]) => …`, because fit.mjs measures that.
+
 import { random, noise, fbm, linear } from '/engine/canvas.js';
 
 const aurora = /* glsl */ `

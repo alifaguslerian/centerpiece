@@ -1,3 +1,6 @@
+// From the gallery, and older than your page. Learn from it how the parts are built. Your own scene.js keeps the frame that new.mjs gave it, with
+// `export const object = (stage, [x, y, r]) => …`, because fit.mjs measures that.
+
 const moon = /* glsl */ `
 // Craters of one size: a bowl, a raised rim, and a small central peak in the big ones.
 float craters(vec3 p,float density){

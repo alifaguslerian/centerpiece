@@ -1,3 +1,6 @@
+// From the gallery, and older than your page. Learn from it how the parts are built. Your own scene.js keeps the frame that new.mjs gave it, with
+// `export const object = (stage, [x, y, r]) => …`, because fit.mjs measures that.
+
 const sea = /* glsl */ `
 float surface(float x){return u_water+2.2*sin(x*.021)+1.6*sin(x*.047+1.);}
 vec3 deep(float d){return mix(mix(hex(0x13799a),hex(0x0d5a88),smoothstep(0.,.35,d)),hex(0x062347),smoothstep(.25,1.,d));}

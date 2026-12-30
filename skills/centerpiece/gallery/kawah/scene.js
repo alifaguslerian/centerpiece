@@ -1,3 +1,6 @@
+// From the gallery, and older than your page. Learn from it how the parts are built. Your own scene.js keeps the frame that new.mjs gave it, with
+// `export const object = (stage, [x, y, r]) => …`, because fit.mjs measures that.
+
 // X runs right and Y runs down from the summit, in units of u_k page pixels.
 const volcano = /* glsl */ `
 float slope(float X){return 372.*(1.-exp(-pow(abs(X)/250.,1.28)))+52.*exp(-pow(X/27.,2.));}

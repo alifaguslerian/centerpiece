@@ -1,3 +1,6 @@
+// From the gallery, and older than your page. Learn from it how the parts are built. Your own scene.js keeps the frame that new.mjs gave it, with
+// `export const object = (stage, [x, y, r]) => …`, because fit.mjs measures that.
+
 import { backdrop, random } from '/engine/canvas.js';
 
 // A full garden flower turned towards you. A breeze from the right lifts a few petals and carries them past the words.

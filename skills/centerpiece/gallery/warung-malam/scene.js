@@ -1,3 +1,6 @@
+// From the gallery, and older than your page. Learn from it how the parts are built. Your own scene.js keeps the frame that new.mjs gave it, with
+// `export const object = (stage, [x, y, r]) => …`, because fit.mjs measures that.
+
 const wall = /* glsl */ `
 float height(vec2 v){return fbm2(v*1.3)*1.1+.40*fbm2(v*5.)-.5*smoothstep(.56,.62,fbm2(v*.7+9.));}
 vec3 lit(vec3 n,vec2 at,vec4 lamp,vec3 c){vec3 d=vec3(lamp.xy-at,90.);float r=length(d);return c*max(dot(n,d/r),0.)*lamp.w/(1.+pow(r/lamp.z,2.2));}

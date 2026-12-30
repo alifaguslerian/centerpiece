@@ -1,3 +1,6 @@
+// From the gallery, and older than your page. Learn from it how the parts are built. Your own scene.js keeps the frame that new.mjs gave it, with
+// `export const object = (stage, [x, y, r]) => …`, because fit.mjs measures that.
+
 const desert = /* glsl */ `
 float dune(vec2 p){vec2 w=p+vec2(5.5*noise2(p*.075+1.),4.*noise2(p*.09+8.));float t=fract(w.x*.060+.22*w.y*.060+1.9*noise2(w*vec2(.03,.085)+1.)),a=t<.7?t/.7:(1.-t)/.3;return t<.7?a*a*(1.9-.9*a):a*a*(1.6-.6*a);}
 float height(vec2 p){return 3.6*(.35+1.25*noise2(p*.055+3.))*dune(p)+.9*noise2(p*.11+20.);}

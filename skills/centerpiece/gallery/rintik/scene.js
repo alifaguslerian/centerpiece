@@ -1,3 +1,6 @@
+// From the gallery, and older than your page. Learn from it how the parts are built. Your own scene.js keeps the frame that new.mjs gave it, with
+// `export const object = (stage, [x, y, r]) => …`, because fit.mjs measures that.
+
 import { random, linear, radial } from '/engine/canvas.js';
 
 const LAMPS = ['255,170,70', '255,120,50', '255,70,60', '90,200,210', '255,215,150', '120,150,255', '255,190,90'];

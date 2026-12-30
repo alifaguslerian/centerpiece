@@ -1,3 +1,6 @@
+// From the gallery, and older than your page. Learn from it how the parts are built. Your own scene.js keeps the frame that new.mjs gave it, with
+// `export const object = (stage, [x, y, r]) => …`, because fit.mjs measures that.
+
 const latte = /* glsl */ `
 float line2(vec2 p,vec2 a,vec2 b){vec2 k=p-a,h=b-a;return length(k-h*clamp(dot(k,h)/dot(h,h),0.,1.));}
 float heart(vec2 p){p.x=abs(p.x);if(p.x+p.y>1.)return length(p-vec2(.25,.75))-.35355;vec2 a=p-vec2(0,1),b=p-.5*max(p.x+p.y,0.);return sqrt(min(dot(a,a),dot(b,b)))*sign(p.x-p.y);}

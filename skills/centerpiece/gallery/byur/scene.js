@@ -1,3 +1,6 @@
+// From the gallery, and older than your page. Learn from it how the parts are built. Your own scene.js keeps the frame that new.mjs gave it, with
+// `export const object = (stage, [x, y, r]) => …`, because fit.mjs measures that.
+
 import { backdrop, radial, random } from '/engine/canvas.js';
 
 // A wedge of watermelon has just dropped into a glass of juice. Everything else on the page is flung out by that.

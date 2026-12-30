@@ -1,3 +1,6 @@
+// From the gallery, and older than your page. Learn from it how the parts are built. Your own scene.js keeps the frame that new.mjs gave it, with
+// `export const object = (stage, [x, y, r]) => …`, because fit.mjs measures that.
+
 // Everything about a fish is measured along its spine: s runs 0 at the nose to 1 at the tail, t is sideways in pixels.
 const pond = /* glsl */ `
 const float R=338.,LEN=455.,WIDE=62.;
