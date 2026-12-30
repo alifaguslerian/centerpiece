@@ -2,12 +2,13 @@
 // Everything about a page that can be measured. Passing means nothing is broken; it does not mean the page is good.
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { serve, browser, options, open, SCREENS, files, kb, localLinks, die, ROOT } from './lib.mjs';
+import { serve, browser, options, open, SCREENS, files, kb, die, ROOT } from './lib.mjs';
 import { WORN } from './choices.mjs';
 import { follows } from './compose.mjs';
 import { BLOCK, letterOf, placesIn } from './fit.mjs';
 import { pictureNumbers, roomNumbers } from './picture.mjs';
 import { alone, drift, misread, signature, silhouette } from './silhouette.mjs';
+import { follow, pictures } from './site.mjs';
 
 const o = options(process.argv.slice(2)), dir = o._[0] || die('usage: check.mjs <page-dir>');
 const fails = [], warns = [], seen = new Set();
@@ -92,7 +93,8 @@ try {
       if (k.action > 3) fail('copy', `the action has ${k.action} words, the limit is 3`); if (k.nav > 3) fail('copy', `nav has ${k.nav} links, the limit is 3`);
       const dead = m.links.filter((l) => l.href === '' || l.href === '#').map((l) => `"${l.text}"`); if (dead.length) warn('links', `${dead.join(', ')} go nowhere yet. Tell the user`);
       for (const l of m.links) if (/example\.(com|org|net)|\.example\b|\b0{6,}/.test(l.href)) warn('links', `"${l.text}" points to a placeholder: ${l.href}`);
-      for (const l of localLinks(await readFile(path.join(dir, 'index.html'), 'utf8'))) if (!l.includes('engine/page.css') && !await stat(path.join(dir, l)).catch(() => null)) fail('links', `${l} does not exist`);
+      const { missing, outside } = await follow(dir); for (const l of missing) fail('links', `${l} does not exist`);
+      for (const l of outside) warn('links', `${l} leads out of the page folder, so export.mjs will not copy it. Will it be there on the finished website?`);
       if (m.drawn) warn('drawn words', 'the headline is part of the picture, so nobody has measured it. Look at shots/wide.png and shots/phone.png: is every letter whole, clear and inside the screen, and does it say only what it should?');
       if (m.below) warn('below', 'there is content outside <main class="cp">, and this check does not measure it');
       const loaded = new Set(m.fonts.filter((f) => f.status === 'loaded').map((f) => f.family));
@@ -146,6 +148,9 @@ try {
   }
   for (const f of await files(path.join(dir, 'art'))) { const size = await kb(f), limit = /-tall/.test(f) ? 250 : 300; if (size > limit) fail('size', `${path.basename(f)} is ${size} KB, the limit is ${limit}`); }
   if (!(await files(path.join(dir, 'fonts'))).some((f) => /LICENSE/i.test(f))) fail('fonts', 'no license file next to the fonts');
+  { // Is this the drawing that scene.js describes, at full size?
+    const { old, drafts } = await pictures(dir), are = (l) => `${l.join(', ')} ${l.length > 1 ? 'are' : 'is'}`;
+    if (old.length) fail('picture', `${are(old)} older than scene.js, so the page does not show your last changes. Run render.mjs again`); else if (drafts.length) fail('picture', `${are(drafts)} still a half-size draft. Run render.mjs without --draft, and look at it once more`); }
   // The picture in numbers, against the gallery. These are questions, not faults: a night sky may be dark.
   const n = await pictureNumbers(b, site.url);
   if (!inGallery) {

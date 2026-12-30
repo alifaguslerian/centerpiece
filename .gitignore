@@ -3,6 +3,7 @@ dist/
 site/
 gallery/*/shots/
 gallery/*/report.json
+gallery/*/drawn.json
 centerpiece.skill
 CLAUDE.local.md
 .claude/settings.local.json

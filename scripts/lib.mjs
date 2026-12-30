@@ -10,9 +10,9 @@ export const SCREENS = {
 };
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
 
-/** Serve the engine at /engine and the page at /page. Modules and fonts do not load from file://. */
-export async function serve(pageDir) {
-  const mounts = { engine: path.join(ROOT, 'engine'), page: path.resolve(pageDir) };
+/** Serve the engine at /engine and the page at /page. Modules and fonts do not load from file://. With `alone`, only this folder exists, as on a real host. */
+export async function serve(pageDir, { alone = false } = {}) {
+  const mounts = { ...(!alone && { engine: path.join(ROOT, 'engine') }), page: path.resolve(pageDir) };
   const server = http.createServer(async (req, res) => {
     const [, mount, ...rest] = decodeURIComponent(new URL(req.url, 'http://x').pathname).split('/');
     const base = mounts[mount], file = base && path.join(base, rest.join('/') || 'index.html');
@@ -40,8 +40,6 @@ export function options(argv) {
   return o;
 }
 export async function files(dir) { const out = []; for (const e of await readdir(dir, { withFileTypes: true }).catch(() => [])) { const p = path.join(dir, e.name); if (e.isDirectory()) out.push(...await files(p)); else out.push(p); } return out; }
-/** Files a page points to beside itself, without queries and anchors. */
-export const localLinks = (html) => [...new Set([...html.replace(/<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '').matchAll(/\s(?:href|src|srcset)="([^"#?\s]+)/g)].map((m) => m[1]).filter((l) => !/^([a-z][a-z0-9+.-]*:|\/)/i.test(l)))];
 export const kb = async (f) => Math.round((await stat(f)).size / 1024);
 export const die = (m) => { console.error(m); process.exit(1); };
 
